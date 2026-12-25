@@ -5,7 +5,10 @@ import { settingsApi } from './api'
 import type { CreateSettingInput, SettingUpdate, SystemSetting } from './types'
 import { Field, firstError } from '@/shared/components/Field'
 import { FilterBar, TextFilter } from '@/shared/components/FilterBar'
+import { FirstLoad } from '@/shared/components/FirstLoad'
 import { Modal } from '@/shared/components/Modal'
+import { Presence } from '@/shared/components/Presence'
+import { Shape, TableShapes } from '@/shared/components/Shapes'
 import { SortableHeader } from '@/shared/components/SortableHeader'
 import { SortSelect } from '@/shared/components/SortSelect'
 import { splitErrors } from '@/shared/lib/formErrors'
@@ -193,118 +196,137 @@ export function SystemConfigPage() {
         <SortSelect id="settings-sort" columns={columns} sort={sort} onSort={setSort} phoneOnly />
       </FilterBar>
 
-      {settings.isPending && <p role="status">Loading settings…</p>}
-      {settings.isError && (
-        <div role="alert" className="alert alert--error">
-          Could not load settings. Please try again.
-        </div>
-      )}
-
-      {settings.data && (
-        <form className="stack" onSubmit={onSubmit} noValidate>
-          <div className="row row--actions">
-            <button type="button" className="btn" onClick={discard} disabled={!dirty || saving}>
-              Discard
-            </button>
-            <button type="submit" className="btn btn-primary" disabled={!dirty || saving}>
-              Save
-            </button>
+      <FirstLoad pending={settings.isPending} label="Loading settings…" shapes={<SettingsShapes />}>
+        {settings.isError && (
+          <div role="alert" className="alert alert--error">
+            Could not load settings. Please try again.
           </div>
+        )}
 
-          {formError && (
-            <div role="alert" className="alert alert--error">
-              {formError}
+        {settings.data && (
+          <form className="stack" onSubmit={onSubmit} noValidate>
+            <div className="row row--actions">
+              <button type="button" className="btn" onClick={discard} disabled={!dirty || saving}>
+                Discard
+              </button>
+              <button type="submit" className="btn btn-primary" disabled={!dirty || saving}>
+                Save
+              </button>
             </div>
-          )}
 
-          <table className="settings-table" role="table" aria-label="System settings">
-            <thead role="rowgroup">
-              <tr role="row">
-                {columns.map((column) => (
-                  <SortableHeader key={column.key} column={column} sort={sort} onSort={setSort} />
-                ))}
-              </tr>
-            </thead>
-            <tbody role="rowgroup">
-              {shown.map((setting) => {
-                const draft = drafts[setting.id]
-                const modified = isChanged(setting, draft)
-                const errors = rowErrors[setting.id] ?? {}
-                const valueId = `setting-${setting.id}-value`
-                const remarksId = `setting-${setting.id}-remarks`
-                return (
-                  <tr
-                    key={setting.id}
-                    role="row"
-                    className={modified ? 'settings-row settings-row--modified' : 'settings-row'}
-                    onBlur={(event) => {
-                      if (!event.currentTarget.contains(event.relatedTarget)) leaveRow(setting)
-                    }}
-                  >
-                    <th role="rowheader" scope="row" data-label="Name" className="settings-cell settings-cell--name">
-                      <span className="settings-name">{setting.name}</span>
-                      {modified && <span className="settings-badge">Modified</span>}
-                    </th>
-                    <td role="cell" data-label="Value" className="settings-cell">
-                      <input
-                        id={valueId}
-                        aria-label={`Value for ${setting.name}`}
-                        autoComplete="off"
-                        spellCheck={false}
-                        readOnly={saving}
-                        value={draft?.value ?? setting.value}
-                        onChange={(event) => edit(setting, 'value', event.target.value)}
-                        {...(errors.value ? { 'aria-invalid': true, 'aria-describedby': `${valueId}-error` } : {})}
-                      />
-                      {errors.value && (
-                        <span id={`${valueId}-error`} className="field-error">
-                          {errors.value}
-                        </span>
-                      )}
-                    </td>
-                    <td role="cell" data-label="Remarks" className="settings-cell">
-                      <input
-                        id={remarksId}
-                        aria-label={`Remarks for ${setting.name}`}
-                        autoComplete="off"
-                        readOnly={saving}
-                        value={draft?.remarks ?? setting.remarks ?? ''}
-                        onChange={(event) => edit(setting, 'remarks', event.target.value)}
-                        {...(errors.remarks ? { 'aria-invalid': true, 'aria-describedby': `${remarksId}-error` } : {})}
-                      />
-                      {errors.remarks && (
-                        <span id={`${remarksId}-error`} className="field-error">
-                          {errors.remarks}
-                        </span>
-                      )}
-                    </td>
-                    <td role="cell" data-label="Modified On" className="settings-cell settings-cell--modified">
-                      <time dateTime={setting.modifiedOn}>{formatLocalDateTime(setting.modifiedOn)}</time>
-                    </td>
-                  </tr>
-                )
-              })}
-            </tbody>
-          </table>
-          {shown.length === 0 && <p>No settings match.</p>}
-        </form>
-      )}
+            {formError && (
+              <div role="alert" className="alert alert--error">
+                {formError}
+              </div>
+            )}
 
-      {adding && (
-        <AddSettingDialog
-          returnFocusTo={addButton}
-          onClose={() => setAdding(false)}
-          onAdded={(created) => {
-            queryClient.setQueryData<SystemSetting[]>(SETTINGS_KEY, (current) => [...(current ?? []), created].sort(byName))
-            // The new row must be in view, whatever was filtered.
-            setFilters(noFilters)
-            notify.success('Setting added.')
-            setFormError(null)
-            setAdding(false)
-          }}
-        />
-      )}
+            <table className="settings-table" role="table" aria-label="System settings">
+              <thead role="rowgroup">
+                <tr role="row">
+                  {columns.map((column) => (
+                    <SortableHeader key={column.key} column={column} sort={sort} onSort={setSort} />
+                  ))}
+                </tr>
+              </thead>
+              <tbody role="rowgroup">
+                {shown.map((setting) => {
+                  const draft = drafts[setting.id]
+                  const modified = isChanged(setting, draft)
+                  const errors = rowErrors[setting.id] ?? {}
+                  const valueId = `setting-${setting.id}-value`
+                  const remarksId = `setting-${setting.id}-remarks`
+                  return (
+                    <tr
+                      key={setting.id}
+                      role="row"
+                      className={modified ? 'settings-row settings-row--modified' : 'settings-row'}
+                      onBlur={(event) => {
+                        if (!event.currentTarget.contains(event.relatedTarget)) leaveRow(setting)
+                      }}
+                    >
+                      <th role="rowheader" scope="row" data-label="Name" className="settings-cell settings-cell--name">
+                        <span className="settings-name">{setting.name}</span>
+                        {modified && <span className="settings-badge">Modified</span>}
+                      </th>
+                      <td role="cell" data-label="Value" className="settings-cell">
+                        <input
+                          id={valueId}
+                          aria-label={`Value for ${setting.name}`}
+                          autoComplete="off"
+                          spellCheck={false}
+                          readOnly={saving}
+                          value={draft?.value ?? setting.value}
+                          onChange={(event) => edit(setting, 'value', event.target.value)}
+                          {...(errors.value ? { 'aria-invalid': true, 'aria-describedby': `${valueId}-error` } : {})}
+                        />
+                        {errors.value && (
+                          <span id={`${valueId}-error`} className="field-error">
+                            {errors.value}
+                          </span>
+                        )}
+                      </td>
+                      <td role="cell" data-label="Remarks" className="settings-cell">
+                        <input
+                          id={remarksId}
+                          aria-label={`Remarks for ${setting.name}`}
+                          autoComplete="off"
+                          readOnly={saving}
+                          value={draft?.remarks ?? setting.remarks ?? ''}
+                          onChange={(event) => edit(setting, 'remarks', event.target.value)}
+                          {...(errors.remarks ? { 'aria-invalid': true, 'aria-describedby': `${remarksId}-error` } : {})}
+                        />
+                        {errors.remarks && (
+                          <span id={`${remarksId}-error`} className="field-error">
+                            {errors.remarks}
+                          </span>
+                        )}
+                      </td>
+                      <td role="cell" data-label="Modified On" className="settings-cell settings-cell--modified">
+                        <time dateTime={setting.modifiedOn}>{formatLocalDateTime(setting.modifiedOn)}</time>
+                      </td>
+                    </tr>
+                  )
+                })}
+              </tbody>
+            </table>
+            {shown.length === 0 && <p>No settings match.</p>}
+          </form>
+        )}
+      </FirstLoad>
+
+      <Presence>
+        {adding && (
+          <AddSettingDialog
+            returnFocusTo={addButton}
+            onClose={() => setAdding(false)}
+            onAdded={(created) => {
+              queryClient.setQueryData<SystemSetting[]>(SETTINGS_KEY, (current) => [...(current ?? []), created].sort(byName))
+              // The new row must be in view, whatever was filtered.
+              setFilters(noFilters)
+              notify.success('Setting added.')
+              setFormError(null)
+              setAdding(false)
+            }}
+          />
+        )}
+      </Presence>
     </div>
+  )
+}
+
+/** The settings while they load: the two buttons, then a row of inputs per setting. */
+function SettingsShapes() {
+  return (
+    <>
+      <div className="row row--actions">
+        <Shape kind="control" width="5.5rem" />
+        <Shape kind="control" width="4.25rem" />
+      </div>
+      <TableShapes
+        className="settings-table"
+        columns={columns.map(({ key, label, className }) => ({ label, className, kind: key === 'value' || key === 'remarks' ? 'control' : 'text' }))}
+      />
+    </>
   )
 }
 

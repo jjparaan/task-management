@@ -5,6 +5,7 @@ import { CALENDAR_KEY, calendarApi, calendarKey } from './api'
 import { AutoAssignModal } from './AutoAssignModal'
 import { CalendarDayList } from './CalendarDayList'
 import { CalendarGrid } from './CalendarGrid'
+import { CalendarShapes } from './CalendarShapes'
 import { DayModal } from './DayModal'
 import { DaysOffModal } from './DaysOffModal'
 import { addMonths, isMonth, monthLabel } from './month'
@@ -15,6 +16,8 @@ import { useAuth } from '@/features/auth'
 import { ApiError } from '@/shared/api/client'
 import { ConfirmModal } from '@/shared/components/ConfirmModal'
 import { SelectFilter } from '@/shared/components/FilterBar'
+import { FirstLoad } from '@/shared/components/FirstLoad'
+import { Presence } from '@/shared/components/Presence'
 import { formatDateOnly, todayInManila } from '@/shared/lib/format'
 import { notify } from '@/shared/lib/notify'
 import { saveFailure } from '@/shared/lib/saveFailure'
@@ -47,7 +50,8 @@ export function CalendarPage() {
 
   const teams = useQuery({ queryKey: [...CALENDAR_KEY, 'teams'], queryFn: calendarApi.teams })
   const team = teams.data?.find((t) => t.id === params.get('team')) ?? teams.data?.find((t) => t.isMine) ?? teams.data?.[0]
-  const thisMonth = todayInManila().slice(0, 7)
+  const today = todayInManila()
+  const thisMonth = today.slice(0, 7)
   const asked = params.get('month')
   const month = isMonth(asked) ? asked : thisMonth
   const query = useQuery({ queryKey: calendarKey(team?.id, month), queryFn: () => calendarApi.month(team!.id, month), enabled: team !== undefined })
@@ -95,7 +99,6 @@ export function CalendarPage() {
     setDialog(next)
   }
 
-  if (teams.isPending) return <Shell>{<p role="status">Loading the calendar…</p>}</Shell>
   if (teams.isError)
     return (
       <Shell>
@@ -104,7 +107,7 @@ export function CalendarPage() {
         </div>
       </Shell>
     )
-  if (!team)
+  if (teams.data && !team)
     return (
       <Shell>
         {can('teams') ? (
@@ -117,7 +120,8 @@ export function CalendarPage() {
       </Shell>
     )
 
-  const manages = calendar?.canManage === true && !shown
+  // Before the month is there, the team says whether the buttons belong; they stay in place and wait for it.
+  const manages = (calendar?.canManage ?? team?.canManage ?? false) && !shown
   const lastMonth = calendar?.lastDay.slice(0, 7)
   const viewProps = { meId: user?.id, preview: shown?.plan ?? null }
 
@@ -127,11 +131,11 @@ export function CalendarPage() {
         <h1>Calendar</h1>
         {manages && (
           <div className="row">
-            <button type="button" className="btn" onClick={(event) => open({ kind: 'off' }, event.currentTarget)}>
+            <button type="button" className="btn" disabled={!calendar} onClick={(event) => open({ kind: 'off' }, event.currentTarget)}>
               Add days off
             </button>
-            {month >= calendar.today.slice(0, 7) && (
-              <button type="button" className="btn btn-primary" onClick={(event) => open({ kind: 'auto' }, event.currentTarget)}>
+            {month >= (calendar?.today.slice(0, 7) ?? thisMonth) && (
+              <button type="button" className="btn btn-primary" disabled={!calendar} onClick={(event) => open({ kind: 'auto' }, event.currentTarget)}>
                 Auto-assign
               </button>
             )}
@@ -139,41 +143,50 @@ export function CalendarPage() {
         )}
       </div>
 
-      <div className="cal-toolbar">
-        {teams.data.length > 1 ? (
-          <SelectFilter
-            id="calendar-team"
-            label="Team"
-            value={team.id}
-            onChange={(teamId) => go(teamId, month)}
-            options={teams.data.map((t) => ({ value: t.id, label: t.name }))}
-          />
-        ) : (
-          <p className="cal-toolbar__team">{team.name}</p>
-        )}
-        <div className="cal-toolbar__month">
-          {/* First, so that the arrows stay where they are when it appears. */}
-          {month !== thisMonth && (
-            <button type="button" className="btn cal-toolbar__today" onClick={() => go(team.id, thisMonth)}>
-              This month
-            </button>
+      {team && teams.data ? (
+        <div className="cal-toolbar">
+          {teams.data.length > 1 ? (
+            <SelectFilter
+              id="calendar-team"
+              label="Team"
+              value={team.id}
+              onChange={(teamId) => go(teamId, month)}
+              options={teams.data.map((t) => ({ value: t.id, label: t.name }))}
+            />
+          ) : (
+            <p className="cal-toolbar__team">{team.name}</p>
           )}
-          <button type="button" className="btn cal-toolbar__arrow" aria-label="Previous month" title="Previous month" disabled={month <= '2000-01'} onClick={() => go(team.id, addMonths(month, -1))}>
-            <Arrow back />
-          </button>
-          <h2 aria-live="polite">{monthLabel(month)}</h2>
-          <button
-            type="button"
-            className="btn cal-toolbar__arrow"
-            aria-label="Next month"
-            title="Next month"
-            disabled={lastMonth !== undefined && month >= lastMonth}
-            onClick={() => go(team.id, addMonths(month, 1))}
-          >
-            <Arrow />
-          </button>
+          <div className="cal-toolbar__month">
+            {/* First, so that the arrows stay where they are when it appears. */}
+            {month !== thisMonth && (
+              <button type="button" className="btn cal-toolbar__today" onClick={() => go(team.id, thisMonth)}>
+                This month
+              </button>
+            )}
+            <button type="button" className="btn cal-toolbar__arrow" aria-label="Previous month" title="Previous month" disabled={month <= '2000-01'} onClick={() => go(team.id, addMonths(month, -1))}>
+              <Arrow back />
+            </button>
+            <h2 aria-live="polite">{monthLabel(month)}</h2>
+            <button
+              type="button"
+              className="btn cal-toolbar__arrow"
+              aria-label="Next month"
+              title="Next month"
+              disabled={lastMonth !== undefined && month >= lastMonth}
+              onClick={() => go(team.id, addMonths(month, 1))}
+            >
+              <Arrow />
+            </button>
+          </div>
         </div>
-      </div>
+      ) : (
+        <div className="cal-toolbar">
+          <span className={can('all_teams') ? 'cal-toolbar__team cal-toolbar__team--choice' : 'cal-toolbar__team'} />
+          <div className="cal-toolbar__month">
+            <h2>{monthLabel(month)}</h2>
+          </div>
+        </div>
+      )}
 
       {shown && (
         <PreviewBar
@@ -186,66 +199,75 @@ export function CalendarPage() {
         />
       )}
 
-      {query.isPending && <p role="status">Loading {monthLabel(month)}…</p>}
-      {query.isError && (
-        <div role="alert" className="alert alert--error">
-          Could not load the calendar. Please try again.
-        </div>
-      )}
-      {calendar && (
-        <>
-          {calendar.canManage && !calendar.members.some((member) => member.canAssign) && (
-            <p className="alert alert--info">
-              {calendar.teamName} has no active members yet. {can('teams') ? <Link to="/teams">Add members</Link> : 'Ask your PM to add members.'}
-            </p>
-          )}
-          <CalendarView wide={wide} calendar={calendar} {...viewProps} onOpenDay={(day, from) => open({ kind: 'day', day }, from)} />
-          <TotalsTable calendar={calendar} {...viewProps} />
-        </>
-      )}
+      <FirstLoad pending={query.isPending} label={`Loading ${monthLabel(month)}…`} framed shapes={<CalendarShapes month={month} today={today} wide={wide} />}>
+        {query.isError && (
+          <div role="alert" className="alert alert--error">
+            Could not load the calendar. Please try again.
+          </div>
+        )}
+        {calendar && (
+          <>
+            {calendar.canManage && !calendar.members.some((member) => member.canAssign) && (
+              <p className="alert alert--info">
+                {calendar.teamName} has no active members yet. {can('teams') ? <Link to="/teams">Add members</Link> : 'Ask your PM to add members.'}
+              </p>
+            )}
+            <CalendarView wide={wide} calendar={calendar} {...viewProps} onOpenDay={(day, from) => open({ kind: 'day', day }, from)} />
+            <TotalsTable calendar={calendar} {...viewProps} />
+          </>
+        )}
+      </FirstLoad>
 
-      {calendar && dialog?.kind === 'day' && (
-        <DayModal
-          key={dialog.day.date}
-          calendar={calendar}
-          day={dialog.day}
-          returnFocusTo={opener}
-          onStale={async () => (await query.refetch()).data}
-          onClose={() => setDialog(null)}
-          onSaved={() => {
-            setDialog(null)
-            notify.success(`${formatDateOnly(dialog.day.date)} saved.`)
-            refresh()
-          }}
-        />
-      )}
-      {calendar && dialog?.kind === 'off' && <DaysOffModal calendar={calendar} returnFocusTo={opener} onClose={() => setDialog(null)} onChanged={refresh} />}
-      {calendar && dialog?.kind === 'auto' && (
-        <AutoAssignModal
-          calendar={calendar}
-          returnFocusTo={opener}
-          onClose={() => setDialog(null)}
-          onPlanned={(options, plan) => {
-            setDialog(null)
-            setPreview({ teamId: calendar.teamId, options, plan, message: null })
-          }}
-        />
-      )}
-      {dialog?.kind === 'leave' && (
-        <ConfirmModal
-          title="Discard this plan?"
-          action="Discard plan"
-          cancel="Keep looking"
-          onConfirm={() => {
-            setPreview(null)
-            setDialog(null)
-            show(dialog.teamId, dialog.month)
-          }}
-          onClose={() => setDialog(null)}
-        >
-          <p>The plan for {monthLabel(month)} is not saved.</p>
-        </ConfirmModal>
-      )}
+      <Presence>
+        {calendar && dialog?.kind === 'day' && (
+          <DayModal
+            key={dialog.day.date}
+            calendar={calendar}
+            day={dialog.day}
+            returnFocusTo={opener}
+            onStale={async () => (await query.refetch()).data}
+            onClose={() => setDialog(null)}
+            onSaved={() => {
+              setDialog(null)
+              notify.success(`${formatDateOnly(dialog.day.date)} saved.`)
+              refresh()
+            }}
+          />
+        )}
+      </Presence>
+      <Presence>
+        {calendar && dialog?.kind === 'off' && <DaysOffModal calendar={calendar} returnFocusTo={opener} onClose={() => setDialog(null)} onChanged={refresh} />}
+      </Presence>
+      <Presence>
+        {calendar && dialog?.kind === 'auto' && (
+          <AutoAssignModal
+            calendar={calendar}
+            returnFocusTo={opener}
+            onClose={() => setDialog(null)}
+            onPlanned={(options, plan) => {
+              setDialog(null)
+              setPreview({ teamId: calendar.teamId, options, plan, message: null })
+            }}
+          />
+        )}
+      </Presence>
+      <Presence>
+        {dialog?.kind === 'leave' && (
+          <ConfirmModal
+            title="Discard this plan?"
+            action="Discard plan"
+            cancel="Keep looking"
+            onConfirm={() => {
+              setPreview(null)
+              setDialog(null)
+              show(dialog.teamId, dialog.month)
+            }}
+            onClose={() => setDialog(null)}
+          >
+            <p>The plan for {monthLabel(month)} is not saved.</p>
+          </ConfirmModal>
+        )}
+      </Presence>
     </div>
   )
 }

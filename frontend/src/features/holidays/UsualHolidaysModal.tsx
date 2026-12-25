@@ -2,7 +2,9 @@ import { useMutation, useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import type { RefObject } from 'react'
 import { HOLIDAYS_KEY, holidaysApi } from './api'
+import { FirstLoad } from '@/shared/components/FirstLoad'
 import { Modal } from '@/shared/components/Modal'
+import { Shape } from '@/shared/components/Shapes'
 import { formatDateOnly } from '@/shared/lib/format'
 import { saveFailure } from '@/shared/lib/saveFailure'
 
@@ -42,28 +44,42 @@ export function UsualHolidaysModal({ year, returnFocusTo, onClose, onAdded }: Pr
               : 'Could not load the usual holidays. Please try again.'}
           </div>
         )}
-        {usual.isPending && <p role="status">Loading…</p>}
-        {usual.data && (
-          <ul className="people__list people__list--tall" aria-label={`Usual holidays in ${year}`}>
-            {usual.data.map((holiday) => (
-              <li key={holiday.date} className="people__row">
-                <input
-                  id={`usual-${holiday.date}`}
-                  type="checkbox"
-                  checked={!holiday.alreadyListed && !unticked.has(holiday.date)}
-                  disabled={holiday.alreadyListed}
-                  aria-describedby={`usual-${holiday.date}-note`}
-                  onChange={() => toggle(holiday.date)}
-                />
-                <label htmlFor={`usual-${holiday.date}`}>{holiday.name}</label>
-                <span id={`usual-${holiday.date}-note`} className="people__note">
-                  {formatDateOnly(holiday.date)}
-                  {holiday.alreadyListed && ', already listed'}
-                </span>
-              </li>
-            ))}
-          </ul>
-        )}
+        <FirstLoad
+          pending={usual.isPending}
+          label="Loading…"
+          shapes={
+            <ul className="people__list people__list--tall">
+              {Array.from({ length: 14 }, (_, row) => (
+                <li key={row} className="people__row people__row--shape">
+                  <Shape width="55%" />
+                  <Shape width="4.5rem" />
+                </li>
+              ))}
+            </ul>
+          }
+        >
+          {usual.data && (
+            <ul className="people__list people__list--tall" aria-label={`Usual holidays in ${year}`}>
+              {usual.data.map((holiday) => (
+                <li key={holiday.date} className="people__row">
+                  <input
+                    id={`usual-${holiday.date}`}
+                    type="checkbox"
+                    checked={!holiday.alreadyListed && !unticked.has(holiday.date)}
+                    disabled={holiday.alreadyListed}
+                    aria-describedby={`usual-${holiday.date}-note`}
+                    onChange={() => toggle(holiday.date)}
+                  />
+                  <label htmlFor={`usual-${holiday.date}`}>{holiday.name}</label>
+                  <span id={`usual-${holiday.date}-note`} className="people__note">
+                    {formatDateOnly(holiday.date)}
+                    {holiday.alreadyListed && ', already listed'}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </FirstLoad>
         <div className="row row--actions">
           <button type="button" className="btn" onClick={onClose} disabled={add.isPending}>
             Cancel

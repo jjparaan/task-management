@@ -39,7 +39,7 @@ ul { margin: 0; padding: 0; list-style: none; }
 /* ---- helpers ---- */
 .stack > * + * { margin-top: 0.75rem; }
 .row { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
-.row--between { justify-content: space-between; }
+.row--between { justify-content: space-between; min-height: 44px; }
 .row--end { align-items: flex-end; }
 .muted { color: var(--color-muted); }
 .card { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius); padding: 1rem; }
@@ -96,8 +96,17 @@ input[type='checkbox']:disabled { opacity: 0.55; cursor: not-allowed; }
 @media (forced-colors: active) { input[type='checkbox']:checked { background-color: CanvasText; border-color: CanvasText; } }
 
 /* A checkbox with its label beside it, in a 44px-high touch row (the label is the click target, so it is the same colour and weight as other labels). */
-.field--check, .check-row { display: flex; flex-direction: row; align-items: center; gap: 0.625rem; min-height: 44px; }
-.field--check label, .check-row label { display: flex; flex: 1; align-items: center; min-height: 44px; margin: 0; font-weight: 600; cursor: pointer; }
+.check-row, .toggle { display: flex; flex-direction: row; align-items: center; gap: 0.625rem; min-height: 44px; }
+.check-row label, .toggle label { display: flex; flex: 1; align-items: center; min-height: 44px; margin: 0; font-weight: 600; cursor: pointer; }
+
+/* An on/off choice: a switch. The knob stretches a little while pressed, then slides across. */
+.toggle input[type='checkbox'] { width: 2.75rem; height: 1.5rem; border-radius: 999px; }
+.toggle input[type='checkbox']:checked { background-image: none; }
+.toggle input[type='checkbox']::before { content: ''; display: block; width: 1rem; height: 1rem; margin: 2px; border-radius: 999px; background: var(--color-muted); transition: transform 0.16s ease-out; }
+.toggle input[type='checkbox']:checked::before { background: #fff; transform: translateX(20px); }
+.toggle:active input[type='checkbox']:not(:disabled)::before { transform: translateX(2px) scaleX(1.25); }
+.toggle:active input[type='checkbox']:checked:not(:disabled)::before { transform: translateX(18px) scaleX(1.25); }
+@media (forced-colors: active) { .toggle input[type='checkbox']::before { background: CanvasText; } .toggle input[type='checkbox']:checked::before { background: Canvas; } }
 .field-error { color: var(--color-danger); font-size: 0.875rem; }
 .form-grid { display: grid; gap: 0.75rem; }
 @media (min-width: 640px) { .form-grid--2 { grid-template-columns: 1fr 1fr; } }
@@ -115,6 +124,8 @@ input[type='checkbox']:disabled { opacity: 0.55; cursor: not-allowed; }
 .datepicker__button:hover, .datepicker__button[aria-expanded='true'] { border-color: var(--color-primary); }
 .datepicker__icon { flex: none; color: var(--color-primary); }
 .datepicker__popup { padding: 0.75rem; border: 1px solid var(--color-border); border-radius: var(--radius); background: var(--color-surface); box-shadow: 0 6px 18px rgba(20, 32, 43, 0.1); }
+.datepicker__popup { transform-origin: top left; animation: popup-in 0.15s ease-out; }
+.datepicker__popup.datepicker__popup--closing { animation: popup-out 0.12s ease-out forwards; }
 .datepicker__head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.25rem; }
 .datepicker__title { font-weight: 700; }
 .datepicker__nav { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border: 0; border-radius: 999px; background: transparent; color: var(--color-primary-dark); font: inherit; font-size: 1.5rem; line-height: 1; cursor: pointer; }
@@ -140,13 +151,12 @@ input[type='checkbox']:disabled { opacity: 0.55; cursor: not-allowed; }
 .filters__date-control { display: flex; align-items: flex-start; gap: 0.5rem; }
 .filters__date-control .datepicker { position: relative; flex: 1 1 0; min-width: 0; }
 .filters__date .datepicker__popup { position: absolute; top: calc(100% + 0.25rem); left: 0; z-index: 30; box-sizing: border-box; width: 21rem; max-width: calc(100vw - 2rem); }
-.filters__date--end .datepicker__popup { left: auto; right: 0; }
+.filters__date--end .datepicker__popup { left: auto; right: 0; transform-origin: top right; }
 .filters__clear { flex: none; width: 44px; padding: 0; }
-.filters .field--check { padding-bottom: 0; }
 /* The filter row of an admin list (FilterBar): fields sized to what they hold, never stretched over the row, so the filters fit on
    one line on a wide screen and wrap on a narrower one. On a phone every field takes the full width. */
 .filter-bar .filters__search, .filter-bar .filters__select { flex: 1 1 13rem; max-width: 16rem; }
-.filter-bar .field--check { flex: none; }
+.filter-bar .toggle { flex: none; }
 /* Pills take a row of their own, above the fields: they have no label, so beside them they would sit out of line. */
 .filter-bar .chips { flex: 1 0 100%; min-width: 0; max-width: 100%; }
 @media (max-width: 719px) {
@@ -169,7 +179,7 @@ input[type='checkbox']:disabled { opacity: 0.55; cursor: not-allowed; }
   .field select { align-items: center; color: inherit; cursor: pointer; }
   .field select:disabled { cursor: default; }
   .field select::picker-icon { display: none; }
-  .field select::picker(select) { max-height: min(20rem, 60vh); margin-block: 0.25rem; padding: 0.25rem; overflow-y: auto; border: 1px solid var(--color-border); border-radius: var(--radius); background: var(--color-surface); box-shadow: 0 8px 24px rgb(16 32 40 / 0.16); }
+  .field select::picker(select) { max-height: min(20rem, 60vh); margin-block: 0.25rem; padding: 0.25rem; overflow-y: auto; border: 1px solid var(--color-border); border-radius: var(--radius); background: var(--color-surface); box-shadow: 0 8px 24px rgb(16 32 40 / 0.16); transform-origin: top; animation: popup-in 0.15s ease-out; }
   .field select option { display: flex; align-items: center; min-height: 40px; padding: 0.375rem 0.75rem; border-radius: 6px; cursor: pointer; }
   .field select option::checkmark { display: none; }
   .field select option:hover, .field select option:focus-visible { background: #e6f2f0; outline: none; }
@@ -251,8 +261,24 @@ input[type='checkbox']:disabled { opacity: 0.55; cursor: not-allowed; }
   .roles-list-card { max-height: 14rem; }
 }
 
-.modal-backdrop { position: fixed; inset: 0; z-index: 50; display: flex; align-items: flex-start; justify-content: center; padding: 1rem; overflow-y: auto; background: rgba(20, 32, 43, 0.55); }
+.modal-backdrop { position: fixed; inset: 0; margin: 0; z-index: 50; display: flex; align-items: flex-start; justify-content: center; padding: 1rem; overflow-y: auto; background: rgba(20, 32, 43, 0.55); }
 .modal { width: 100%; max-width: 32rem; margin-top: max(0px, 6vh); }
+
+/* ---- motion: panels open from their button ----
+   Only transform and opacity move, 120 to 200ms, closing faster than opening. Modal.tsx measures once and sets --from-x and --from-y. */
+@keyframes fade-in { from { opacity: 0; } }
+@keyframes fade-out { to { opacity: 0; } }
+@keyframes modal-grow { from { transform: translate(var(--from-x), var(--from-y)) scale(0.96); } }
+@keyframes modal-shrink { to { transform: translate(var(--from-x), var(--from-y)) scale(0.96); } }
+@keyframes popup-in { from { opacity: 0; transform: scale(0.94); } }
+@keyframes popup-out { to { opacity: 0; transform: scale(0.94); } }
+.modal-backdrop[data-opening] { animation: fade-in 0.18s ease-out; }
+.modal-backdrop.modal-backdrop--closing { animation: fade-out 0.12s ease-out forwards; }
+/* A phone only fades. */
+@media (min-width: 720px) {
+  .modal[data-grows] { animation: modal-grow 0.18s ease-out; }
+  .modal-backdrop--closing .modal[data-grows] { animation: modal-shrink 0.12s ease-out forwards; }
+}
 
 /* Text for screen readers only (e.g. a column header that is just buttons). */
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
@@ -350,7 +376,7 @@ input[type='checkbox']:disabled { opacity: 0.55; cursor: not-allowed; }
 /* The filter bar is the shared FilterBar; the open calendar floats under its day field, so a day field can stay small. */
 .audit-filters { align-items: flex-start; }
 @media (max-width: 719px) {
-  .filters__date--end .datepicker__popup { left: 0; right: auto; }
+  .filters__date--end .datepicker__popup { left: 0; right: auto; transform-origin: top left; }
 }
 .audit-filters + * { margin-top: 1.25rem; }
 .audit-grid { width: 100%; border-collapse: separate; border-spacing: 0; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius); overflow: hidden; }
@@ -499,3 +525,23 @@ input[type='radio']:focus-visible { outline: 3px solid var(--color-primary); out
 .preview-bar h2 { margin: 0; }
 @media (min-width: 900px) { .preview-bar { position: sticky; top: calc(56px + 0.5rem); z-index: 30; } }
 @media (max-width: 719px) { .cal-toolbar__month { flex: 1 1 100%; } .cal-toolbar__month h2 { flex: 1; min-width: 0; } .cal-toolbar__today { order: 1; flex: 1 1 100%; } .cal-toolbar .field { flex: 1 1 100%; } }
+
+/* ---- loading: grey shapes in the layout of what is coming (FirstLoad.tsx, Shapes.tsx) ---- */
+.shape { display: inline-block; max-width: 100%; height: 0.875rem; border-radius: 6px; background: #e1e7eb; vertical-align: middle; }
+.shape--badge { height: 1.375rem; }
+.shape--control { height: 44px; border-radius: 8px; }
+/* As tall as headings with a sort button. */
+.shapes-head > th { height: 45px; padding-block: 0; }
+.shapes-waiting:not(.framed), .shapes-waiting.framed .shape { visibility: hidden; }
+.fade-in:not(.framed), .fade-in.framed :is(.shape, .cal-people, .cal-count, .cal-holiday, .cal-off) { animation: fade-in 0.16s ease-out; }
+.people__row--shape { justify-content: space-between; min-height: 44px; }
+.roles-shape { display: flex; flex-direction: column; justify-content: center; gap: 0.5rem; min-height: 3.75rem; padding: 0 0.75rem; }
+.roles-detail__head .roles-shape { width: 100%; min-height: 0; padding: 0.375rem 0; }
+.admin-topbar--shape { --admin-topbar-height: 56px; }
+.cal-toolbar__team--choice { min-height: 72px; }
+
+/* Someone who asks for less motion gets none: panels, switches and shapes change at once. Last, so that it wins. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .field select::picker(select) { animation: none !important; }
+}

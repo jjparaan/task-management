@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react'
-import type { RefObject } from 'react'
+import type { KeyboardEvent, ReactNode, RefObject } from 'react'
+import { Presence, useClosing } from './Presence'
 import { formatDateOnly } from '@/shared/lib/format'
 
 const WEEKDAYS = ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su']
@@ -95,7 +96,7 @@ export function DatePicker({ id, labelId, value, onChange, min, max, today, open
   const canGoBack = !min || addDays(first, -1) >= min
   const canGoForward = !max || addMonths(first, 1) <= max
 
-  function onKeyDown(event: React.KeyboardEvent) {
+  function onKeyDown(event: KeyboardEvent) {
     const keys: Record<string, string> = {
       ArrowLeft: addDays(cursor, -1),
       ArrowRight: addDays(cursor, 1),
@@ -148,72 +149,87 @@ export function DatePicker({ id, labelId, value, onChange, min, max, today, open
           />
         </svg>
       </button>
-      {open && (
-        <div
-          role="dialog"
-          aria-label="Choose a date"
-          className="datepicker__popup"
-          onKeyDown={onKeyDown}
-          // Keep focus inside the picker when a click lands on its padding or the month name.
-          onMouseDown={(event) => event.preventDefault()}
-        >
-          <div className="datepicker__head">
-            <button
-              type="button"
-              className="datepicker__nav"
-              aria-label="Previous month"
-              disabled={!canGoBack}
-              onClick={() => setCursor(clamp(addMonths(first, -1)))}
-            >
-              ‹
-            </button>
-            <span className="datepicker__title" aria-live="polite">
-              {monthTitle.format(toDate(first))}
-            </span>
-            <button
-              type="button"
-              className="datepicker__nav"
-              aria-label="Next month"
-              disabled={!canGoForward}
-              onClick={() => setCursor(clamp(addMonths(first, 1)))}
-            >
-              ›
-            </button>
-          </div>
-          <div className="datepicker__grid">
-            {WEEKDAYS.map((weekday) => (
-              <span key={weekday} className="datepicker__weekday" aria-hidden="true">
-                {weekday}
+      <Presence>
+        {open && (
+          <Popup onKeyDown={onKeyDown}>
+            <div className="datepicker__head">
+              <button
+                type="button"
+                className="datepicker__nav"
+                aria-label="Previous month"
+                disabled={!canGoBack}
+                onClick={() => setCursor(clamp(addMonths(first, -1)))}
+              >
+                ‹
+              </button>
+              <span className="datepicker__title" aria-live="polite">
+                {monthTitle.format(toDate(first))}
               </span>
-            ))}
-            {Array.from({ length: leading }, (_, index) => (
-              <span key={`blank-${index}`} />
-            ))}
-            {Array.from({ length: daysInMonth }, (_, index) => {
-              const day = addDays(first, index)
-              const disabled = Boolean((min && day < min) || (max && day > max))
-              return (
-                <button
-                  key={day}
-                  type="button"
-                  className={`datepicker__day${day === today ? ' datepicker__day--today' : ''}`}
-                  data-date={day}
-                  aria-label={dayName.format(toDate(day))}
-                  aria-pressed={day === value}
-                  disabled={disabled}
-                  tabIndex={day === cursor ? 0 : -1}
-                  onClick={() => {
-                    onChange(day)
-                    closeCalendar(true)
-                  }}
-                >
-                  {index + 1}
-                </button>
-              )
-            })}
-          </div>
-        </div>
-      )}
+              <button
+                type="button"
+                className="datepicker__nav"
+                aria-label="Next month"
+                disabled={!canGoForward}
+                onClick={() => setCursor(clamp(addMonths(first, 1)))}
+              >
+                ›
+              </button>
+            </div>
+            <div className="datepicker__grid">
+              {WEEKDAYS.map((weekday) => (
+                <span key={weekday} className="datepicker__weekday" aria-hidden="true">
+                  {weekday}
+                </span>
+              ))}
+              {Array.from({ length: leading }, (_, index) => (
+                <span key={`blank-${index}`} />
+              ))}
+              {Array.from({ length: daysInMonth }, (_, index) => {
+                const day = addDays(first, index)
+                const disabled = Boolean((min && day < min) || (max && day > max))
+                return (
+                  <button
+                    key={day}
+                    type="button"
+                    className={`datepicker__day${day === today ? ' datepicker__day--today' : ''}`}
+                    data-date={day}
+                    aria-label={dayName.format(toDate(day))}
+                    aria-pressed={day === value}
+                    disabled={disabled}
+                    tabIndex={day === cursor ? 0 : -1}
+                    onClick={() => {
+                      onChange(day)
+                      closeCalendar(true)
+                    }}
+                  >
+                    {index + 1}
+                  </button>
+                )
+              })}
+            </div>
+          </Popup>
+        )}
+      </Presence>
+    </div>
+  )
+}
+
+/** Grows from the corner nearest its button (see .datepicker__popup in global.css). */
+function Popup({ onKeyDown, children }: { onKeyDown: (event: KeyboardEvent) => void; children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null)
+  const closing = useClosing(ref)
+  return (
+    <div
+      ref={ref}
+      role="dialog"
+      aria-label="Choose a date"
+      className={closing ? 'datepicker__popup datepicker__popup--closing' : 'datepicker__popup'}
+      inert={closing}
+      onKeyDown={onKeyDown}
+      // Keep focus inside the picker when a click lands on its padding or the month name.
+      onMouseDown={(event) => event.preventDefault()}
+    >
+      {children}
     </div>
   )
 }

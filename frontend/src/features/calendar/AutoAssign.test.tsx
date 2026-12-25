@@ -38,8 +38,8 @@ describe('auto-assign', () => {
     const user = userEvent.setup()
     const api = serve()
     const dialog = await options(user)
-    expect(within(dialog).getByRole('checkbox', { name: 'Include weekends' })).not.toBeChecked()
-    expect(within(dialog).getByRole('checkbox', { name: 'Include holidays' })).not.toBeChecked()
+    expect(within(dialog).getByRole('switch', { name: 'Include weekends' })).not.toBeChecked()
+    expect(within(dialog).getByRole('switch', { name: 'Include holidays' })).not.toBeChecked()
     expect(within(dialog).getByRole('radio', { name: 'Fill empty places' })).toBeChecked()
 
     await user.click(within(dialog).getByRole('button', { name: 'Preview plan' }))
@@ -52,8 +52,8 @@ describe('auto-assign', () => {
     const user = userEvent.setup()
     const api = serve()
     const dialog = await options(user)
-    await user.click(within(dialog).getByRole('checkbox', { name: 'Include weekends' }))
-    await user.click(within(dialog).getByRole('checkbox', { name: 'Include holidays' }))
+    await user.click(within(dialog).getByRole('switch', { name: 'Include weekends' }))
+    await user.click(within(dialog).getByRole('switch', { name: 'Include holidays' }))
     await user.click(within(dialog).getByRole('radio', { name: 'Start over' }))
     await user.click(within(dialog).getByRole('button', { name: 'Preview plan' }))
 

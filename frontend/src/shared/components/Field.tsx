@@ -43,26 +43,3 @@ export function Field({ id, label, error, hint, children, className }: FieldProp
     </div>
   )
 }
-
-interface CheckFieldProps {
-  id: string
-  label: string
-  checked: boolean
-  onChange: (checked: boolean) => void
-  disabled?: boolean
-}
-
-export function CheckField({ id, label, checked, onChange, disabled }: CheckFieldProps) {
-  return (
-    <div className="field field--check">
-      <input
-        id={id}
-        type="checkbox"
-        checked={checked}
-        disabled={disabled}
-        onChange={(event) => onChange(event.target.checked)}
-      />
-      <label htmlFor={id}>{label}</label>
-    </div>
-  )
-}

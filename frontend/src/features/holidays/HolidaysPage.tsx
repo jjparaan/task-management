@@ -1,4 +1,4 @@
-import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useRef, useState } from 'react'
 import { HOLIDAYS_KEY, holidaysApi } from './api'
 import { DeleteHolidayModal } from './DeleteHolidayModal'
@@ -6,6 +6,9 @@ import { HolidayModal } from './HolidayModal'
 import type { Holiday } from './types'
 import { UsualHolidaysModal } from './UsualHolidaysModal'
 import { FilterBar, SelectFilter, TextFilter } from '@/shared/components/FilterBar'
+import { FirstLoad } from '@/shared/components/FirstLoad'
+import { Presence } from '@/shared/components/Presence'
+import { TableShapes } from '@/shared/components/Shapes'
 import { SortableHeader } from '@/shared/components/SortableHeader'
 import { SortSelect } from '@/shared/components/SortSelect'
 import { formatDate, formatWeekday, todayInManila } from '@/shared/lib/format'
@@ -37,7 +40,7 @@ export function HolidaysPage() {
   const [dialog, setDialog] = useState<Dialog | null>(null)
   const opener = useRef<HTMLElement | null>(null)
 
-  const holidays = useQuery({ queryKey: [...HOLIDAYS_KEY, year], queryFn: () => holidaysApi.holidays(year) })
+  const holidays = useQuery({ queryKey: [...HOLIDAYS_KEY, year], queryFn: () => holidaysApi.holidays(year), placeholderData: keepPreviousData })
   const all = holidays.data ?? []
   const shown = sortRows(all, sort, sortValues).filter((holiday) => matches(holiday.name, name))
 
@@ -79,71 +82,78 @@ export function HolidaysPage() {
         <SortSelect id="holidays-sort" columns={columns} sort={sort} onSort={setSort} phoneOnly />
       </FilterBar>
 
-      {holidays.isPending && <p role="status">Loading holidays…</p>}
-      {holidays.isError && (
-        <div role="alert" className="alert alert--error">
-          Could not load holidays. Please try again.
-        </div>
-      )}
-      {holidays.data && shown.length === 0 && (
-        <p>{all.length === 0 ? `No holidays in ${year} yet. Start with "Add usual holidays".` : 'No holidays match.'}</p>
-      )}
-      {shown.length > 0 && (
-        <table className="data-table" aria-label={`Holidays in ${year}`}>
-          <thead>
-            <tr>
-              {columns.map((column) => (
-                <SortableHeader key={column.key} column={column} sort={sort} onSort={setSort} />
-              ))}
-              <th scope="col" className="data-col--actions">
-                <span className="sr-only">Actions</span>
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {shown.map((holiday) => (
-              <tr key={holiday.id}>
-                <th scope="row" data-label="Date">
-                  {formatDate(holiday.date)}
+      <FirstLoad pending={holidays.isPending} label="Loading holidays…" shapes={<TableShapes columns={columns} rows={8} actions={2} />}>
+        {holidays.isError && (
+          <div role="alert" className="alert alert--error">
+            Could not load holidays. Please try again.
+          </div>
+        )}
+        {holidays.data && !holidays.isPlaceholderData && shown.length === 0 && (
+          <p>{all.length === 0 ? `No holidays in ${year} yet. Start with "Add usual holidays".` : 'No holidays match.'}</p>
+        )}
+        {shown.length > 0 && (
+          <table className="data-table" aria-label={`Holidays in ${year}`}>
+            <thead>
+              <tr>
+                {columns.map((column) => (
+                  <SortableHeader key={column.key} column={column} sort={sort} onSort={setSort} />
+                ))}
+                <th scope="col" className="data-col--actions">
+                  <span className="sr-only">Actions</span>
                 </th>
-                <td data-label="Day">{formatWeekday(holiday.date)}</td>
-                <td data-label="Name">{holiday.name}</td>
-                <td className="data-cell--actions">
-                  <span className="row row--nowrap">
-                    <button type="button" className="btn" aria-label={`Edit ${holiday.name}`} onClick={open({ kind: 'edit', holiday })}>
-                      Edit
-                    </button>
-                    <button type="button" className="btn" aria-label={`Delete ${holiday.name}`} onClick={open({ kind: 'delete', holiday })}>
-                      Delete
-                    </button>
-                  </span>
-                </td>
               </tr>
-            ))}
-          </tbody>
-        </table>
-      )}
+            </thead>
+            <tbody>
+              {shown.map((holiday) => (
+                <tr key={holiday.id}>
+                  <th scope="row" data-label="Date">
+                    {formatDate(holiday.date)}
+                  </th>
+                  <td data-label="Day">{formatWeekday(holiday.date)}</td>
+                  <td data-label="Name">{holiday.name}</td>
+                  <td className="data-cell--actions">
+                    <span className="row row--nowrap">
+                      <button type="button" className="btn" aria-label={`Edit ${holiday.name}`} onClick={open({ kind: 'edit', holiday })}>
+                        Edit
+                      </button>
+                      <button type="button" className="btn" aria-label={`Delete ${holiday.name}`} onClick={open({ kind: 'delete', holiday })}>
+                        Delete
+                      </button>
+                    </span>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+      </FirstLoad>
 
-      {dialog?.kind === 'edit' && (
-        <HolidayModal
-          holiday={dialog.holiday}
-          year={year}
-          returnFocusTo={opener}
-          onClose={() => setDialog(null)}
-          onSaved={() => finished(dialog.holiday ? 'Holiday saved.' : 'Holiday added.')}
-        />
-      )}
-      {dialog?.kind === 'delete' && (
-        <DeleteHolidayModal holiday={dialog.holiday} returnFocusTo={opener} onClose={() => setDialog(null)} onDeleted={() => finished('Holiday deleted.')} />
-      )}
-      {dialog?.kind === 'usual' && (
-        <UsualHolidaysModal
-          year={year}
-          returnFocusTo={opener}
-          onClose={() => setDialog(null)}
-          onAdded={(count) => finished(`Added ${count} ${count === 1 ? 'holiday' : 'holidays'}.`)}
-        />
-      )}
+      <Presence>
+        {dialog?.kind === 'edit' && (
+          <HolidayModal
+            holiday={dialog.holiday}
+            year={year}
+            returnFocusTo={opener}
+            onClose={() => setDialog(null)}
+            onSaved={() => finished(dialog.holiday ? 'Holiday saved.' : 'Holiday added.')}
+          />
+        )}
+      </Presence>
+      <Presence>
+        {dialog?.kind === 'delete' && (
+          <DeleteHolidayModal holiday={dialog.holiday} returnFocusTo={opener} onClose={() => setDialog(null)} onDeleted={() => finished('Holiday deleted.')} />
+        )}
+      </Presence>
+      <Presence>
+        {dialog?.kind === 'usual' && (
+          <UsualHolidaysModal
+            year={year}
+            returnFocusTo={opener}
+            onClose={() => setDialog(null)}
+            onAdded={(count) => finished(`Added ${count} ${count === 1 ? 'holiday' : 'holidays'}.`)}
+          />
+        )}
+      </Presence>
     </div>
   )
 }

@@ -18,6 +18,10 @@ Slices: `auth`, `calendar`, `teams`, `holidays`, `users`, `roles`, `settings`, `
 - **Server data** goes through TanStack Query. Admin lists start with the key `['admin', ...]`, everything on the calendar with `['calendar', ...]`. A change elsewhere that shows on the calendar (a team, a holiday, a setting, a user) invalidates `['calendar']`.
 - **Forms.** `saveFailure` splits a failed save into field errors and one message for the form.
 - **Confirmations.** `ConfirmModal`, with a button named after the action. `ConfirmAssignmentsModal` answers the server's "are you sure?" and lists the days. Only one modal is open at a time: the question replaces the form, which keeps what was typed.
+- **Dialogs and popups.** Render them inside `Presence`, which keeps them on screen until their closing animation has ended. `Modal` measures its button and itself once, before the first paint, and grows from there; on a phone it only fades. Focus and scrolling are given back at once. A dialog that replaces another does not animate, so the page behind does not flicker.
+- **On/off choices.** `Toggle`, a checkbox announced as a switch. Ticking items in a list stays with plain checkboxes.
+- **First load.** `FirstLoad` with shapes in the layout of the page (`TableShapes`, or a slice's own such as `RolesShapes`). They show after 200 ms. A new filter, sort, page or year keeps the old rows (`keepPreviousData`); a new month shows its own dates at once and only the names wait.
+- **Motion.** Only `transform` and `opacity`, 120 to 200 ms, closing faster than opening, in plain CSS. The last rule of `global.css` turns all of it off for `prefers-reduced-motion`.
 - **Tables.** `data-table` with `SortableHeader` and `FilterBar`. Below 720px each row becomes a card and `SortSelect` replaces the headers.
 - **Styles.** One file, `shared/styles/global.css`. Colour is never the only sign: "New", "Removed", "You" and "Today" are also written.
 

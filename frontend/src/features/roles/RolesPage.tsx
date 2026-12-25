@@ -6,12 +6,15 @@ import { DeleteRoleModal } from './DeleteRoleModal'
 import { rolesApi } from './api'
 import { RoleDetail } from './RoleDetail'
 import { RoleList } from './RoleList'
+import { RolesShapes } from './RolesShapes'
 import { ACTIONS_HINT_ID, errorId, isReserved, plural } from './roleHelpers'
 import { ApiError } from '@/shared/api/client'
 import type { PermissionInfo, RoleAccess, RoleUpdate, RolesMatrix } from './types'
 import type { PermissionKey } from '@/features/auth'
 import { useAuth } from '@/features/auth'
 import { firstError } from '@/shared/components/Field'
+import { FirstLoad } from '@/shared/components/FirstLoad'
+import { Presence } from '@/shared/components/Presence'
 import { splitErrors } from '@/shared/lib/formErrors'
 import { notify } from '@/shared/lib/notify'
 
@@ -160,82 +163,87 @@ export function RolesPage() {
         changed.
       </p>
 
-      {matrix.isPending && <p role="status">Loading roles…</p>}
-      {matrix.isError && (
-        <div role="alert" className="alert alert--error">
-          Could not load roles. Please try again.
-        </div>
-      )}
-
-      {data && (
-        <form className="stack" onSubmit={onSubmit} noValidate>
-          <div className="row row--actions">
-            <button type="button" className="btn" onClick={discard} disabled={!dirty || saving}>
-              Discard
-            </button>
-            <button type="submit" className="btn btn-primary" disabled={!dirty || saving}>
-              Save
-            </button>
+      <FirstLoad pending={matrix.isPending} label="Loading roles…" shapes={<RolesShapes />}>
+        {matrix.isError && (
+          <div role="alert" className="alert alert--error">
+            Could not load roles. Please try again.
           </div>
-          {dirty && (
-            <p className="muted" id={ACTIONS_HINT_ID}>
-              Save or discard your changes before adding or deleting roles.
-            </p>
-          )}
+        )}
 
-          {formError && (
-            <div role="alert" className="alert alert--error">
-              {formError}
+        {data && (
+          <form className="stack" onSubmit={onSubmit} noValidate>
+            <div className="row row--actions">
+              <button type="button" className="btn" onClick={discard} disabled={!dirty || saving}>
+                Discard
+              </button>
+              <button type="submit" className="btn btn-primary" disabled={!dirty || saving}>
+                Save
+              </button>
             </div>
-          )}
-          {Object.keys(roleErrors).length > 0 && (
-            <ul className="roles-errors" aria-label="Role errors">
-              {data.roles.map((role, index) =>
-                roleErrors[role.name] ? (
-                  <li key={role.name} id={errorId(index)} className="field-error">
-                    {role.name}: {roleErrors[role.name]}
-                  </li>
-                ) : null,
-              )}
-            </ul>
-          )}
+            {dirty && (
+              <p className="muted" id={ACTIONS_HINT_ID}>
+                Save or discard your changes before adding or deleting roles.
+              </p>
+            )}
 
-          {selectedRole && (
-            <div className="roles-layout">
-              <RoleList data={data} selected={selectedRole.name} granted={granted} roleChanged={roleChanged} onSelect={setSelected} />
-              <RoleDetail
-                role={selectedRole}
-                index={data.roles.indexOf(selectedRole)}
-                permissions={data.permissions}
-                granted={granted(selectedRole)}
-                changed={roleChanged(selectedRole)}
-                cellChanged={(key) => cellChanged(selectedRole, key)}
-                error={roleErrors[selectedRole.name]}
-                onToggle={(role, key, checked) => toggle(role, data.permissions, key, checked)}
-                canChange={canChangeRoles}
-                onDelete={(role, event) => openDialog({ kind: 'delete', role }, event)}
-              />
-            </div>
-          )}
-        </form>
-      )}
+            {formError && (
+              <div role="alert" className="alert alert--error">
+                {formError}
+              </div>
+            )}
+            {Object.keys(roleErrors).length > 0 && (
+              <ul className="roles-errors" aria-label="Role errors">
+                {data.roles.map((role, index) =>
+                  roleErrors[role.name] ? (
+                    <li key={role.name} id={errorId(index)} className="field-error">
+                      {role.name}: {roleErrors[role.name]}
+                    </li>
+                  ) : null,
+                )}
+              </ul>
+            )}
 
-      {dialog?.kind === 'add' && (
-        <AddRoleModal
-          returnFocusTo={opener}
-          onClose={() => setDialog(null)}
-          onSaved={(updated) => onRolesChanged(updated, 'Role added.', newRoleName(updated))}
-        />
-      )}
-      {dialog?.kind === 'delete' && (
-        <DeleteRoleModal
-          key={dialog.role.name}
-          role={dialog.role}
-          returnFocusTo={opener}
-          onClose={() => setDialog(null)}
-          onDeleted={(updated) => onRolesChanged(updated, 'Role deleted.')}
-        />
-      )}
+            {selectedRole && (
+              <div className="roles-layout">
+                <RoleList data={data} selected={selectedRole.name} granted={granted} roleChanged={roleChanged} onSelect={setSelected} />
+                <RoleDetail
+                  role={selectedRole}
+                  index={data.roles.indexOf(selectedRole)}
+                  permissions={data.permissions}
+                  granted={granted(selectedRole)}
+                  changed={roleChanged(selectedRole)}
+                  cellChanged={(key) => cellChanged(selectedRole, key)}
+                  error={roleErrors[selectedRole.name]}
+                  onToggle={(role, key, checked) => toggle(role, data.permissions, key, checked)}
+                  canChange={canChangeRoles}
+                  onDelete={(role, event) => openDialog({ kind: 'delete', role }, event)}
+                />
+              </div>
+            )}
+          </form>
+        )}
+      </FirstLoad>
+
+      <Presence>
+        {dialog?.kind === 'add' && (
+          <AddRoleModal
+            returnFocusTo={opener}
+            onClose={() => setDialog(null)}
+            onSaved={(updated) => onRolesChanged(updated, 'Role added.', newRoleName(updated))}
+          />
+        )}
+      </Presence>
+      <Presence>
+        {dialog?.kind === 'delete' && (
+          <DeleteRoleModal
+            key={dialog.role.name}
+            role={dialog.role}
+            returnFocusTo={opener}
+            onClose={() => setDialog(null)}
+            onDeleted={(updated) => onRolesChanged(updated, 'Role deleted.')}
+          />
+        )}
+      </Presence>
     </div>
   )
 }

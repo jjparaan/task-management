@@ -8,6 +8,7 @@ import { ApiError } from '@/shared/api/client'
 import { ConfirmAssignmentsModal } from '@/shared/components/ConfirmAssignmentsModal'
 import { Field, firstError } from '@/shared/components/Field'
 import { Modal } from '@/shared/components/Modal'
+import { Toggle } from '@/shared/components/Toggle'
 import { notify } from '@/shared/lib/notify'
 
 const detailKeys = ['fullName', 'role', 'isActive']
@@ -171,26 +172,14 @@ export function EditUserModal({ user, returnFocusTo, onClose, onSaved }: EditUse
               ))}
             </select>
           </Field>
-          <div className="field">
-            <div className="check-row">
-              <input
-                id="editUserActive"
-                type="checkbox"
-                checked={isActive}
-                aria-describedby={['editUserActive-hint', firstError(errors, 'isActive') && 'editUserActive-error'].filter(Boolean).join(' ')}
-                onChange={(event) => setIsActive(event.target.checked)}
-              />
-              <label htmlFor="editUserActive">Active</label>
-            </div>
-            <span id="editUserActive-hint" className="field-hint">
-              Account can sign in. Unticking it signs the person out and they cannot sign in again until the account is reactivated.
-            </span>
-            {firstError(errors, 'isActive') && (
-              <span id="editUserActive-error" className="field-error">
-                {firstError(errors, 'isActive')}
-              </span>
-            )}
-          </div>
+          <Toggle
+            id="editUserActive"
+            label="Active"
+            checked={isActive}
+            onChange={setIsActive}
+            hint="Account can sign in. Switching it off signs the person out, and they cannot sign in again until it is switched back on."
+            error={firstError(errors, 'isActive')}
+          />
           <div className="row row--end">
             <button type="button" className="btn" onClick={onClose} disabled={busy}>
               Cancel

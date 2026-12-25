@@ -163,14 +163,14 @@ describe('Edit user dialog', () => {
     expect(screen.queryByText('Sam Santos')).not.toBeInTheDocument()
   })
 
-  it('deactivates through the Active checkbox, which explains the sign-out', async () => {
+  it('deactivates through the Active switch, which explains the sign-out', async () => {
     const user = userEvent.setup()
     const api = mockApi({ ...signedIn('PM'), [ROLES]: () => ['Lead', 'Member'], [USERS]: () => [person({})], [UPDATE]: () => person({ isActive: false }) })
     renderApp('/users')
 
     const dialog = await openEditor(user)
-    const active = within(dialog).getByLabelText('Active')
-    expect(active).toHaveAccessibleDescription(/signs the person out.*cannot sign in.*reactivated/i)
+    const active = within(dialog).getByRole('switch', { name: 'Active' })
+    expect(active).toHaveAccessibleDescription(/signs the person out.*cannot sign in.*switched back on/i)
     await user.click(active)
     await user.click(within(dialog).getByRole('button', { name: 'Save' }))
 

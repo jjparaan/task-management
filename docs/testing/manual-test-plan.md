@@ -65,6 +65,19 @@ About 30 minutes. Use a local database, not real data.
 | 6.2 | Open the menu, a day, days off and Auto-assign | Everything fits and can be tapped |
 | 6.3 | Teams, Holidays, Users | Rows are cards, with a sort choice in the filter bar |
 
+## 7. Motion
+
+| # | Do | Expect |
+|---|---|---|
+| 7.1 | Open and close `Auto-assign`, `Edit` on a user, and a day of the calendar | The dialog grows a little from its button and goes back faster. No flicker, and the page behind does not move sideways |
+| 7.2 | Close a dialog and press another button straight away | The button works at once |
+| 7.3 | Record days off for someone already assigned | The question takes the place of the form, without the page flashing |
+| 7.4 | `Edit` a user, press and hold `Active`, then let go | The knob stretches, then slides. Nothing is saved until `Save` |
+| 7.5 | In the browser's developer tools choose a slow network (Network > Slow 4G), then reload each page | Grey shapes in the layout of the page, then the content, which does not jump |
+| 7.6 | At normal speed, go from page to page and from month to month | No grey flash when a page is quick |
+| 7.7 | Phone width: open a dialog | It only fades |
+| 7.8 | Windows Settings > Accessibility > Visual effects > Animation effects off, then reload | Nothing moves; everything still works |
+
 ## Known limits
 
 - A Superadmin account cannot be put in a team: PMs never see Superadmin accounts. A Superadmin can open every team's calendar.

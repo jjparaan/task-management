@@ -3,6 +3,8 @@ import { useState } from 'react'
 import { adminAuditApi } from './api'
 import { AuditEntryRow } from './AuditEntryRow'
 import { AuditFilters, type AuditFilterValues } from './AuditFilters'
+import { AuditShapes } from './AuditShapes'
+import { FirstLoad } from '@/shared/components/FirstLoad'
 import { Pagination } from '@/shared/components/Pagination'
 import { SortableHeader } from '@/shared/components/SortableHeader'
 import { SortSelect } from '@/shared/components/SortSelect'
@@ -68,31 +70,33 @@ export function AuditLogPage() {
         <SortSelect id="audit-sort" columns={columns} sort={sort} onSort={changeSort} phoneOnly />
       </AuditFilters>
 
-      {list.isPending && <p role="status">Loading the audit log…</p>}
-      {list.isError && (
-        <div role="alert" className="alert alert--error">
-          Could not load the audit log. Please try again.
-        </div>
-      )}
-      {data && data.items.length === 0 && <p>No entries match.</p>}
-      {data && data.items.length > 0 && (
-        <>
-          <table className="audit-grid" role="table" aria-label="Audit entries">
-            <thead role="rowgroup">
-              <tr role="row">
-                {columns.map((column) => (
-                  <SortableHeader key={column.key} column={column} sort={sort} onSort={changeSort} />
-                ))}
-                <th role="columnheader" scope="col"><span className="sr-only">Show details</span></th>
-              </tr>
-            </thead>
-            {data.items.map((entry) => (
-              <AuditEntryRow key={entry.id} entry={entry} />
-            ))}
-          </table>
-          <Pagination page={page} pageSize={data.pageSize} total={data.total} onChange={setPage} />
-        </>
-      )}
+      <FirstLoad pending={list.isPending} label="Loading the audit log…" shapes={<AuditShapes />}>
+        {list.isError && (
+          <div role="alert" className="alert alert--error">
+            Could not load the audit log. Please try again.
+          </div>
+        )}
+        {data && data.items.length === 0 && <p>No entries match.</p>}
+        {data && data.items.length > 0 && (
+          <>
+            <table className="audit-grid" role="table" aria-label="Audit entries">
+              <thead role="rowgroup">
+                <tr role="row">
+                  {columns.map((column) => (
+                    <SortableHeader key={column.key} column={column} sort={sort} onSort={changeSort} />
+                  ))}
+                  <th role="columnheader" scope="col"><span className="sr-only">Show details</span></th>
+                </tr>
+              </thead>
+              {data.items.map((entry) => (
+                <AuditEntryRow key={entry.id} entry={entry} />
+              ))}
+            </table>
+            <Pagination page={page} pageSize={data.pageSize} total={data.total} onChange={setPage} />
+          </>
+        )}
+      </FirstLoad>
+
     </div>
   )
 }

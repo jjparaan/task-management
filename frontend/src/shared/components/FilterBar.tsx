@@ -10,7 +10,7 @@ interface FilterBarProps {
 
 /**
  * The filters above an admin list: one light row on a wide screen, wrapping on a narrower one and one field per line on a phone.
- * Put in `TextFilter`, `SelectFilter`, `CheckField`, a `chips` group or a `Field` with a `filters__*` width class.
+ * Put in `TextFilter`, `SelectFilter`, `Toggle`, a `chips` group or a `Field` with a `filters__*` width class.
  */
 export function FilterBar({ label, className, children }: FilterBarProps) {
   return (

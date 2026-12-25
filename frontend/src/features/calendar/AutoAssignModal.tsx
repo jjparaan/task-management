@@ -4,8 +4,8 @@ import type { FormEvent, RefObject } from 'react'
 import { calendarApi } from './api'
 import { monthLabel } from './month'
 import type { AutoAssignMode, AutoAssignOptions, Calendar, Plan } from './types'
-import { CheckField } from '@/shared/components/Field'
 import { Modal } from '@/shared/components/Modal'
+import { Toggle } from '@/shared/components/Toggle'
 import { saveFailure } from '@/shared/lib/saveFailure'
 
 interface Props {
@@ -50,8 +50,8 @@ export function AutoAssignModal({ calendar, returnFocusTo, onClose, onPlanned }:
           </div>
         )}
         <div>
-          <CheckField id="auto-weekends" label="Include weekends" checked={includeWeekends} onChange={setIncludeWeekends} />
-          <CheckField id="auto-holidays" label="Include holidays" checked={includeHolidays} onChange={setIncludeHolidays} />
+          <Toggle id="auto-weekends" label="Include weekends" checked={includeWeekends} onChange={setIncludeWeekends} />
+          <Toggle id="auto-holidays" label="Include holidays" checked={includeHolidays} onChange={setIncludeHolidays} />
         </div>
         <fieldset className="choices">
           <legend>What to do with days already set</legend>

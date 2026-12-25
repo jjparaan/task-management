@@ -138,7 +138,9 @@ describe('teams and months', () => {
     serve('Lead', { [MONTH]: () => calendar({ month: '2026-12', days: [] }) })
     renderApp('/calendar?team=t1&month=2026-12')
 
-    expect(await screen.findByRole('button', { name: 'Add days off' })).toBeInTheDocument()
+    // The buttons are in place before the month is, and wait for it.
+    const daysOff = await screen.findByRole('button', { name: 'Add days off' })
+    await waitFor(() => expect(daysOff).toBeEnabled())
     expect(screen.queryByRole('button', { name: 'Auto-assign' })).not.toBeInTheDocument()
   })
 

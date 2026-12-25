@@ -34,6 +34,24 @@ describe('HolidaysPage', () => {
     await waitFor(() => expect(api.callsTo(LIST).slice(-1)[0].url.searchParams.get('year')).toBe(String(year + 1)))
   })
 
+  it('keeps the old rows until the chosen year has loaded, and never calls it empty meanwhile', async () => {
+    const user = userEvent.setup()
+    let answer: (holidays: Holiday[]) => void = () => {}
+    const api = serve({
+      [LIST]: (request) =>
+        request.url.searchParams.get('year') === String(year) ? [rizal] : new Promise<Holiday[]>((resolve) => (answer = resolve)),
+    })
+    renderApp('/holidays')
+    await screen.findByText('Rizal Day')
+    await user.selectOptions(screen.getByRole('combobox', { name: 'Year' }), String(year + 1))
+    await waitFor(() => expect(api.callsTo(LIST)).toHaveLength(2))
+    expect(screen.getByText('Rizal Day')).toBeInTheDocument()
+
+    answer([])
+    expect(await screen.findByText(/^No holidays in/)).toBeInTheDocument()
+    expect(screen.queryByText('Rizal Day')).not.toBeInTheDocument()
+  })
+
   it('adds a holiday in the year on screen', async () => {
     const user = userEvent.setup()
     const api = serve({ 'POST /api/admin/holidays': () => rizal })

@@ -5,6 +5,9 @@ import { ArchiveTeamModal } from './ArchiveTeamModal'
 import { TeamModal } from './TeamModal'
 import type { Person, Team } from './types'
 import { FilterBar, SelectFilter, TextFilter } from '@/shared/components/FilterBar'
+import { FirstLoad } from '@/shared/components/FirstLoad'
+import { Presence } from '@/shared/components/Presence'
+import { TableShapes } from '@/shared/components/Shapes'
 import { SortableHeader } from '@/shared/components/SortableHeader'
 import { SortSelect } from '@/shared/components/SortSelect'
 import { matches } from '@/shared/lib/matches'
@@ -21,6 +24,7 @@ const columns: SortColumn<SortKey>[] = [
   { key: 'status', label: 'Status' },
 ]
 const names = (people: Person[]) => people.map((person) => person.name).join(', ')
+const shapes = columns.map(({ key, label }) => ({ label, kind: key === 'status' ? ('badge' as const) : ('text' as const) }))
 const sortValues: Record<SortKey, (team: Team) => string | number> = {
   name: (team) => team.name,
   leads: (team) => names(team.leads),
@@ -92,74 +96,79 @@ export function TeamsPage() {
         <SortSelect id="teams-sort" columns={columns} sort={sort} onSort={setSort} phoneOnly />
       </FilterBar>
 
-      {query.isPending && <p role="status">Loading teams…</p>}
-      {query.isError && (
-        <div role="alert" className="alert alert--error">
-          Could not load teams. Please try again.
-        </div>
-      )}
-      {query.data && shown.length === 0 && <p>{all.length === 0 ? 'No teams yet. Add one to start its calendar.' : 'No teams match.'}</p>}
-      {shown.length > 0 && (
-        <table className="data-table" aria-label="Teams">
-          <thead>
-            <tr>
-              {columns.map((column) => (
-                <SortableHeader key={column.key} column={column} sort={sort} onSort={setSort} />
-              ))}
-              <th scope="col" className="data-col--actions">
-                <span className="sr-only">Actions</span>
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {shown.map((team) => (
-              <tr key={team.id} className={team.isArchived ? 'data-row--inactive' : undefined}>
-                <th scope="row" data-label="Name">
-                  {team.name}
+      <FirstLoad pending={query.isPending} label="Loading teams…" shapes={<TableShapes columns={shapes} rows={3} actions={2} />}>
+        {query.isError && (
+          <div role="alert" className="alert alert--error">
+            Could not load teams. Please try again.
+          </div>
+        )}
+        {query.data && shown.length === 0 && <p>{all.length === 0 ? 'No teams yet. Add one to start its calendar.' : 'No teams match.'}</p>}
+        {shown.length > 0 && (
+          <table className="data-table" aria-label="Teams">
+            <thead>
+              <tr>
+                {columns.map((column) => (
+                  <SortableHeader key={column.key} column={column} sort={sort} onSort={setSort} />
+                ))}
+                <th scope="col" className="data-col--actions">
+                  <span className="sr-only">Actions</span>
                 </th>
-                <td data-label="Leads">{names(team.leads) || <span className="muted">None</span>}</td>
-                <td data-label="Members">
-                  {team.members.length > 0 ? `${team.members.length}: ${names(team.members)}` : <span className="muted">None</span>}
-                </td>
-                <td data-label="Status">
-                  <span className={`badge ${team.isArchived ? '' : 'badge--good'}`}>{team.isArchived ? 'Archived' : 'Active'}</span>
-                </td>
-                <td className="data-cell--actions">
-                  <span className="row row--nowrap">
-                    {team.isArchived ? (
-                      <button type="button" className="btn" aria-label={`Restore ${team.name}`} disabled={restore.isPending} onClick={() => restore.mutate(team)}>
-                        Restore
-                      </button>
-                    ) : (
-                      <>
-                        <button type="button" className="btn" aria-label={`Edit ${team.name}`} onClick={open({ kind: 'edit', team })}>
-                          Edit
-                        </button>
-                        <button type="button" className="btn" aria-label={`Archive ${team.name}`} onClick={open({ kind: 'archive', team })}>
-                          Archive
-                        </button>
-                      </>
-                    )}
-                  </span>
-                </td>
               </tr>
-            ))}
-          </tbody>
-        </table>
-      )}
+            </thead>
+            <tbody>
+              {shown.map((team) => (
+                <tr key={team.id} className={team.isArchived ? 'data-row--inactive' : undefined}>
+                  <th scope="row" data-label="Name">
+                    {team.name}
+                  </th>
+                  <td data-label="Leads">{names(team.leads) || <span className="muted">None</span>}</td>
+                  <td data-label="Members">
+                    {team.members.length > 0 ? `${team.members.length}: ${names(team.members)}` : <span className="muted">None</span>}
+                  </td>
+                  <td data-label="Status">
+                    <span className={`badge ${team.isArchived ? '' : 'badge--good'}`}>{team.isArchived ? 'Archived' : 'Active'}</span>
+                  </td>
+                  <td className="data-cell--actions">
+                    <span className="row row--nowrap">
+                      {team.isArchived ? (
+                        <button type="button" className="btn" aria-label={`Restore ${team.name}`} disabled={restore.isPending} onClick={() => restore.mutate(team)}>
+                          Restore
+                        </button>
+                      ) : (
+                        <>
+                          <button type="button" className="btn" aria-label={`Edit ${team.name}`} onClick={open({ kind: 'edit', team })}>
+                            Edit
+                          </button>
+                          <button type="button" className="btn" aria-label={`Archive ${team.name}`} onClick={open({ kind: 'archive', team })}>
+                            Archive
+                          </button>
+                        </>
+                      )}
+                    </span>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+      </FirstLoad>
 
-      {dialog?.kind === 'edit' && (
-        <TeamModal
-          team={dialog.team}
-          people={query.data?.people ?? []}
-          returnFocusTo={opener}
-          onClose={() => setDialog(null)}
-          onSaved={() => finished(dialog.team ? 'Team saved.' : 'Team added.')}
-        />
-      )}
-      {dialog?.kind === 'archive' && (
-        <ArchiveTeamModal team={dialog.team} returnFocusTo={opener} onClose={() => setDialog(null)} onArchived={() => finished(`${dialog.team.name} is archived.`)} />
-      )}
+      <Presence>
+        {dialog?.kind === 'edit' && (
+          <TeamModal
+            team={dialog.team}
+            people={query.data?.people ?? []}
+            returnFocusTo={opener}
+            onClose={() => setDialog(null)}
+            onSaved={() => finished(dialog.team ? 'Team saved.' : 'Team added.')}
+          />
+        )}
+      </Presence>
+      <Presence>
+        {dialog?.kind === 'archive' && (
+          <ArchiveTeamModal team={dialog.team} returnFocusTo={opener} onClose={() => setDialog(null)} onArchived={() => finished(`${dialog.team.name} is archived.`)} />
+        )}
+      </Presence>
     </div>
   )
 }
