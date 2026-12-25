@@ -20,6 +20,7 @@ const SLICES = {
   auth: [],
   calendar: ['auth'],
   holidays: [],
+  notifications: ['auth'],
   roles: ['auth'],
   settings: [],
   teams: [],

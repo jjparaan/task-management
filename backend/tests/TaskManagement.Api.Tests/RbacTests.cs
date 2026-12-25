@@ -128,7 +128,7 @@ public class RbacMatrixTests(ApiFactory factory) : IClassFixture<ApiFactory>
         Assert.Equal(HttpStatusCode.Forbidden, (await client.GetAsync("/api/admin/users")).StatusCode);
     }
 
-    // Every /api/admin and /api/calendar endpoint and the permission it requires ("a&b": it takes both). Adding an admin route without a row here, removing a row's
+    // Every /api/admin, /api/calendar and /api/notifications endpoint and the permission it requires ("a&b": it takes both). Adding an admin route without a row here, removing a row's
     // route, or changing (or dropping) a route's permission makes the test below fail.
     private static readonly string[] ExpectedAdminRoutes =
     [
@@ -140,6 +140,9 @@ public class RbacMatrixTests(ApiFactory factory) : IClassFixture<ApiFactory>
         "POST /api/calendar/{teamId:guid}/auto-assign/preview => calendar_manage",
         "POST /api/calendar/{teamId:guid}/auto-assign => calendar_manage",
         "POST /api/calendar/{teamId:guid}/clear => calendar_manage",
+        "GET /api/notifications => calendar_manage",
+        "POST /api/notifications/read => calendar_manage",
+        "POST /api/notifications/read-all => calendar_manage",
         "GET /api/admin/teams => teams",
         "POST /api/admin/teams => teams",
         "PUT /api/admin/teams/{id:guid} => teams",
@@ -176,7 +179,8 @@ public class RbacMatrixTests(ApiFactory factory) : IClassFixture<ApiFactory>
             .SelectMany(s => s.Endpoints)
             .OfType<Microsoft.AspNetCore.Routing.RouteEndpoint>()
             .Where(e => e.RoutePattern.RawText!.StartsWith("/api/admin", StringComparison.OrdinalIgnoreCase)
-                || e.RoutePattern.RawText!.StartsWith("/api/calendar", StringComparison.OrdinalIgnoreCase))
+                || e.RoutePattern.RawText!.StartsWith("/api/calendar", StringComparison.OrdinalIgnoreCase)
+                || e.RoutePattern.RawText!.StartsWith("/api/notifications", StringComparison.OrdinalIgnoreCase))
             .ToList();
 
         var actual = new List<string>();

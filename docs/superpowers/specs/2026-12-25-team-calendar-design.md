@@ -69,6 +69,8 @@ guard tests. Only the choices it leaves to each project are listed here.
 | `calendar_fairness_months` | 3 | 0 to 12 | Earlier months auto-assign looks at to break ties; 0 turns this off |
 | `calendar_leave_lowers_share` | 0 | 0 to 1 | 0 = days off are made up later in the month, so totals stay equal. 1 = days off lower a person's share |
 | `calendar_max_months_ahead` | 12 | 1 to 24 | How far ahead days can be assigned, by hand or automatically |
+| `notification_empty_month_days` | 7 | 0 to 365 | Days before a month starts when the bell warns that nobody is assigned in it; 0 = only once it has started |
+| `notification_read_retention_hours` | 48 | 1 to 720 | Hours a notification stays in the bell after it is read |
 | `audit_page_size` | 25 | 1 to 100 | Entries per page in the audit log |
 
 Changing `calendar_members_per_day` never changes saved assignments. It applies to the next auto-assign and to the "1 of 2" count shown
@@ -153,6 +155,16 @@ the included days on which they are not off (and the same for special days). Som
 short days. Nothing is stored until `Save plan`. On saving, the server works the plan out again: if the calendar, team, holidays or settings
 changed in a way that alters it, saving is refused and the new preview is shown.
 
+### Notification bell
+
+- One notification per team and month in which nobody is assigned on any day. A month is listed from `notification_empty_month_days`
+  days before it starts, and while it is the current month. Months too far ahead to plan are not listed.
+- Only people who can manage the team's calendar get it. A team without members is left out. Others see no bell.
+- Choosing one marks it read and opens that team and month. `Mark all as read` marks every one.
+- Read marks are per person. A read one stays for `notification_read_retention_hours`, then stays hidden while the month is empty.
+  Once somebody is assigned it disappears for everyone; if the month is emptied again, it is new again.
+- Reading is personal screen state, so it is not in the audit log.
+
 ### When people or teams change
 
 - **Moving or removing a member, or deactivating an account:** assignments after today are removed after a confirmation that says how
@@ -195,6 +207,7 @@ All screens follow the UI rules in `project-stack`. Everyone lands on Calendar.
 | `Assignments` | Id, TeamId, UserId, Date, Source (`Manual`, `Auto`), CreatedAt, CreatedBy | UserId and Date are unique together; index on TeamId and Date |
 | `DaysOff` | UserId, Date, CreatedAt, CreatedBy | UserId and Date are unique together; a range is stored as one row per day |
 | `Holidays` | Id, Date, Name | Date is unique |
+| `NotificationReads` | UserId, TeamId, Month, ReadAt | One per person, team and month; notifications themselves are not stored |
 
 Plus the Identity tables, `RolePermissions`, `SystemSettings` and `AuditEntries` from the standard. A lead takes part in the rotation only if
 they are also added as a member of the team.
@@ -212,6 +225,8 @@ Errors are problem details, with validation errors keyed by field.
 | `POST /api/calendar/{teamId}/auto-assign/preview` | `calendar_manage`: returns the plan and its fingerprint; stores nothing |
 | `POST /api/calendar/{teamId}/auto-assign` | `calendar_manage`: the same inputs plus the fingerprint; 409 when the plan has changed |
 | `POST /api/calendar/{teamId}/days-off`, `DELETE /api/calendar/{teamId}/days-off` | `calendar_manage`: one member, from and to |
+| `POST /api/calendar/{teamId}/clear` | `calendar_manage`: the month and the number of assignments shown; 409 when that number has changed |
+| `GET /api/notifications`, `POST /api/notifications/read`, `POST /api/notifications/read-all` | `calendar_manage`: the caller's own bell |
 | `GET`, `POST /api/admin/teams`, `PUT /api/admin/teams/{id}`, `POST .../{id}/archive`, `POST .../{id}/restore` | `teams` |
 | `GET`, `POST /api/admin/holidays`, `PUT`, `DELETE .../{id}`, `GET .../usual?year=2027`, `POST .../bulk` | `holidays` |
 | `/api/admin/users`, `/roles`, `/settings`, `/audit` | as the standard |
@@ -246,4 +261,4 @@ vertical slices in `frontend/src/features` (`auth`, `calendar`, `teams`, `holida
 ## 12. Not in this release
 
 Tasks and assigning work, shifts within a day, a different number per team or per weekday, members requesting days off or swapping days,
-notifications, exporting or printing, being in two teams at once, and people changing their own password.
+notifications by email or for anything but empty months, exporting or printing, being in two teams at once, and people changing their own password.

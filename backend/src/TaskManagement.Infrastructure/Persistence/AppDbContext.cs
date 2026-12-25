@@ -7,6 +7,7 @@ using TaskManagement.Application.Abstractions;
 using TaskManagement.Domain.Audit;
 using TaskManagement.Domain.Auth;
 using TaskManagement.Domain.Calendar;
+using TaskManagement.Domain.Notifications;
 using TaskManagement.Domain.Settings;
 using TaskManagement.Domain.Teams;
 using TaskManagement.Infrastructure.Identity;
@@ -21,6 +22,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityDbCo
     public DbSet<Assignment> Assignments => Set<Assignment>();
     public DbSet<DayOff> DaysOff => Set<DayOff>();
     public DbSet<Holiday> Holidays => Set<Holiday>();
+    public DbSet<NotificationRead> NotificationReads => Set<NotificationRead>();
     public DbSet<SystemSetting> SystemSettings => Set<SystemSetting>();
     public DbSet<RolePermission> RolePermissions => Set<RolePermission>();
     public DbSet<AuditEntry> AuditEntries => Set<AuditEntry>();
@@ -51,7 +53,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityDbCo
             e.HasIndex(t => t.NormalizedName).IsUnique();
         });
 
-        // Accounts and teams are never deleted, so nothing here cascades.
+        // Accounts and teams are never deleted, so nothing cascades, except read marks: screen state worth nothing alone.
         builder.Entity<TeamLead>(e =>
         {
             e.HasKey(l => new { l.TeamId, l.UserId });
@@ -89,6 +91,13 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityDbCo
         {
             e.Property(h => h.Name).HasMaxLength(100).IsRequired();
             e.HasIndex(h => h.Date).IsUnique();
+        });
+
+        builder.Entity<NotificationRead>(e =>
+        {
+            e.HasKey(r => new { r.UserId, r.TeamId, r.Month });
+            e.HasOne<AppUser>().WithMany().HasForeignKey(r => r.UserId).OnDelete(DeleteBehavior.Cascade);
+            e.HasOne<Team>().WithMany().HasForeignKey(r => r.TeamId).OnDelete(DeleteBehavior.Cascade);
         });
 
         builder.Entity<SystemSetting>(e =>

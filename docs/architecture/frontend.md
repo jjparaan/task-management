@@ -8,7 +8,7 @@ Vertical slices. `@/` means `src/`.
 | `src/features/<name>` | One capability: its pages, components, `api.ts`, `types.ts` and tests. `index.ts` is its public face |
 | `src/shared` | The API client, components, helpers and styles used by more than one slice |
 
-Slices: `auth`, `calendar`, `teams`, `holidays`, `users`, `roles`, `settings`, `audit`.
+Slices: `auth`, `calendar`, `teams`, `holidays`, `users`, `roles`, `settings`, `audit`, `notifications`.
 
 **Dependency rules, enforced by ESLint:** `app` may use features and shared; a feature may use shared, and another feature only through its `index.ts` and only if it is on the list in `eslint.config.js`; `shared` uses neither.
 
@@ -21,6 +21,7 @@ Slices: `auth`, `calendar`, `teams`, `holidays`, `users`, `roles`, `settings`, `
 - **Dialogs and popups.** Render them inside `Presence`, which keeps them on screen until their closing animation has ended. `Modal` measures its button and itself once, before the first paint, and grows from there; on a phone it only fades. Focus and scrolling are given back at once. A dialog that replaces another does not animate, so the page behind does not flicker.
 - **On/off choices.** `Toggle`, a checkbox announced as a switch. Ticking items in a list stays with plain checkboxes.
 - **First load.** `FirstLoad` with shapes in the layout of the page (`TableShapes`, or a slice's own such as `RolesShapes`). They show after 200 ms. A new filter, sort, page or year keeps the old rows (`keepPreviousData`); a new month shows its own dates at once and only the names wait.
+- **The bell.** `NotificationBell` sits in the top bar for those with `calendar_manage` and asks again every minute. Its key is `['calendar', 'notifications']`, so everything that refreshes the calendar refreshes it.
 - **Motion.** Only `transform` and `opacity`, 120 to 200 ms, closing faster than opening, in plain CSS. The last rule of `global.css` turns all of it off for `prefers-reduced-motion`.
 - **Tables.** `data-table` with `SortableHeader` and `FilterBar`. Below 720px each row becomes a card and `SortSelect` replaces the headers.
 - **Styles.** One file, `shared/styles/global.css`. Colour is never the only sign: "New", "Removed", "You" and "Today" are also written.
@@ -45,4 +46,4 @@ Slices: `auth`, `calendar`, `teams`, `holidays`, `users`, `roles`, `settings`, `
 
 ## Tests
 
-`renderApp(url)` renders the whole app at an address. `mockApi(routes)` replaces `fetch` and fails on any call without a route, and `signedIn(role)` provides the signed-in user. Tests find things the way a person does: by label, role and text.
+`renderApp(url)` renders the whole app at an address. `mockApi(routes)` replaces `fetch` and fails on any call without a route, and `signedIn(role)` provides the signed-in user and an empty bell. Tests find things the way a person does: by label, role and text.

@@ -13,7 +13,11 @@ public class AuditGuardTests
     private static readonly string[] ReadPrefixes = ["Get", "List", "Is"];
 
     // The use cases allowed to write without an audit entry. Each entry needs a reason; adding one is a design decision.
-    private static readonly Dictionary<string, string> Exempt = [];
+    private static readonly Dictionary<string, string> Exempt = new()
+    {
+        ["MarkNotificationRead"] = "which notifications a person has read is their own screen state, not a business change",
+        ["MarkAllNotificationsRead"] = "the same, for all of them",
+    };
 
     // A whole word, not just a prefix: GetSaleDraft and IsOverdue read, but IssueRefund, Isolate and Getaway do not.
     private static bool HasReadPrefix(string name) =>

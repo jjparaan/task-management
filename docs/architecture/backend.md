@@ -30,6 +30,12 @@ Api  ->  Infrastructure  ->  Application  ->  Domain
 - The preview returns a **fingerprint** of the plan. Saving locks the team's row, works the plan out again and compares fingerprints. If they differ, nothing is saved and the client shows the new plan. So what is saved is always what was on screen.
 - Every change to a team's days takes the same row lock, so two people saving at once cannot both win.
 
+## Notifications
+
+- They are worked out on every request by `NotificationFeed` and never stored, so there is no background job. Only what a person has read is stored (`NotificationReads`).
+- `GetNotifications` also deletes the read marks of months that are no longer listed, for everyone, so the same month emptied later is unread again.
+- The two calls that mark as read are exempt from the audit rule: they change a person's own screen, not the business data.
+
 ## Adding a feature
 
 1. Entity and rules in Domain; its table in Infrastructure, then a migration:

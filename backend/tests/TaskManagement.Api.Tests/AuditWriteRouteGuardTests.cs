@@ -39,6 +39,10 @@ public class AuditWriteRouteGuardTests(ApiFactory factory) : IClassFixture<ApiFa
 
         // Not audited: works out a plan and stores nothing.
         "POST /api/calendar/{teamId:guid}/auto-assign/preview",
+
+        // Not audited: a person's own read marks.
+        "POST /api/notifications/read",
+        "POST /api/notifications/read-all",
     ];
 
     [Fact]

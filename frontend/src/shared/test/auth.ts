@@ -11,7 +11,7 @@ export const defaultPermissions: Record<Role, PermissionKey[]> = {
 }
 
 /**
- * Pretends a user with the given role is signed in: stores a token and returns the /auth/me route for mockApi.
+ * Pretends a user with the given role is signed in: stores a token and returns the routes every signed-in page needs for mockApi.
  * `permissions` defaults to the role's default grants; pass a list to model a changed (or emptied) role.
  */
 export function signedIn(role: Role, fullName = `Test ${role}`, permissions: PermissionKey[] = defaultPermissions[role]) {
@@ -24,5 +24,7 @@ export function signedIn(role: Role, fullName = `Test ${role}`, permissions: Per
       roles: [role],
       permissions,
     }),
+    // The bell in the top bar asks on every page.
+    'GET /api/notifications': () => ({ items: [], unreadCount: 0, totalCount: 0 }),
   }
 }

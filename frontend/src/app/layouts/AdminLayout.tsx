@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { KeyboardEvent as ReactKeyboardEvent } from 'react'
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { LOGIN_PATH, useAuth } from '@/features/auth'
+import { NotificationBell } from '@/features/notifications'
 import { AdminNavList } from './AdminNavList'
 import { lockBodyScroll } from '@/shared/lib/scrollLock'
 import { useMediaQuery } from '@/shared/lib/useMediaQuery'
@@ -98,6 +99,7 @@ export function AdminLayout() {
           Task Management
         </Link>
         <div className="admin-topbar__actions">
+          <NotificationBell />
           {!isDesktop && (
             <button
               ref={menuButtonRef}

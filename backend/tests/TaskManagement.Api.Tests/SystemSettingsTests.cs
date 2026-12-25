@@ -136,7 +136,7 @@ public class SystemSettingsTests(ApiFactory factory) : IClassFixture<ApiFactory>
             Assert.True(row.ModifiedOn > DateTimeOffset.UtcNow.AddHours(-1));
             Assert.Equal(definition.DefaultValue, row.Value);
         }
-        Assert.Equal(5, SettingDefinitions.All.Count);
+        Assert.Equal(7, SettingDefinitions.All.Count);
         Assert.Equal(
             list.Select(s => s.Name.ToUpperInvariant()).OrderBy(n => n, StringComparer.Ordinal),
             list.Select(s => s.Name.ToUpperInvariant()));

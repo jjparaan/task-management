@@ -32,6 +32,11 @@ export const formatDay = (isoDate: string): string => fullDay.format(new Date(`$
 /** The weekday of a yyyy-MM-dd calendar date, e.g. "Monday". */
 export const formatWeekday = (isoDate: string): string => weekday.format(new Date(`${isoDate}T00:00:00Z`))
 
+const monthOfYear = new Intl.DateTimeFormat('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' })
+
+/** A yyyy-MM month, e.g. "January 2027". */
+export const formatMonth = (month: string): string => monthOfYear.format(new Date(`${month}-01T00:00:00Z`))
+
 /** Today's calendar day in the Philippines as yyyy-MM-dd, whatever the viewer's own time zone is. */
 export function todayInManila(): string {
   const parts = manilaToday.formatToParts(new Date())

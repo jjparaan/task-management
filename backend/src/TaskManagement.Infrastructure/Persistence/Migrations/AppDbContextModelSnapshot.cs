@@ -323,6 +323,27 @@ namespace TaskManagement.Infrastructure.Persistence.Migrations
                     b.ToTable("Holidays");
                 });
 
+            modelBuilder.Entity("TaskManagement.Domain.Notifications.NotificationRead", b =>
+                {
+                    b.Property<string>("UserId")
+                        .HasColumnType("text");
+
+                    b.Property<Guid>("TeamId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateOnly>("Month")
+                        .HasColumnType("date");
+
+                    b.Property<DateTimeOffset>("ReadAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("UserId", "TeamId", "Month");
+
+                    b.HasIndex("TeamId");
+
+                    b.ToTable("NotificationReads");
+                });
+
             modelBuilder.Entity("TaskManagement.Domain.Settings.SystemSetting", b =>
                 {
                     b.Property<Guid>("Id")
@@ -566,6 +587,21 @@ namespace TaskManagement.Infrastructure.Persistence.Migrations
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("TaskManagement.Domain.Notifications.NotificationRead", b =>
+                {
+                    b.HasOne("TaskManagement.Domain.Teams.Team", null)
+                        .WithMany()
+                        .HasForeignKey("TeamId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("TaskManagement.Infrastructure.Identity.AppUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
 

@@ -119,6 +119,8 @@ public class SettingDefinitionTests
     [InlineData("calendar_fairness_months", "3", 0, 12)]
     [InlineData("calendar_leave_lowers_share", "0", 0, 1)]
     [InlineData("calendar_max_months_ahead", "12", 1, 24)]
+    [InlineData("notification_empty_month_days", "7", 0, 365)]
+    [InlineData("notification_read_retention_hours", "48", 1, 720)]
     [InlineData("audit_page_size", "25", 1, 100)]
     public void The_built_in_settings_have_the_documented_defaults_and_ranges(string name, string value, int min, int max)
     {
@@ -126,6 +128,6 @@ public class SettingDefinitionTests
 
         Assert.NotNull(definition);
         Assert.Equal((value, SettingKind.Integer, (decimal)min, (decimal)max), (definition.DefaultValue, definition.Kind, definition.Min, definition.Max));
-        Assert.Equal(5, SettingDefinitions.All.Count);
+        Assert.Equal(7, SettingDefinitions.All.Count);
     }
 }

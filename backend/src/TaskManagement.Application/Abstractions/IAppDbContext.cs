@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore.Storage;
 using TaskManagement.Domain.Audit;
 using TaskManagement.Domain.Auth;
 using TaskManagement.Domain.Calendar;
+using TaskManagement.Domain.Notifications;
 using TaskManagement.Domain.Settings;
 using TaskManagement.Domain.Teams;
 
@@ -21,6 +22,7 @@ public interface IAppDbContext
     DbSet<Assignment> Assignments { get; }
     DbSet<DayOff> DaysOff { get; }
     DbSet<Holiday> Holidays { get; }
+    DbSet<NotificationRead> NotificationReads { get; }
     DbSet<SystemSetting> SystemSettings { get; }
     DbSet<RolePermission> RolePermissions { get; }
     DbSet<AuditEntry> AuditEntries { get; }

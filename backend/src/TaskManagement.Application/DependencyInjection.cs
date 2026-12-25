@@ -4,6 +4,7 @@ using TaskManagement.Application.Audit;
 using TaskManagement.Application.Auth;
 using TaskManagement.Application.Calendar;
 using TaskManagement.Application.Holidays;
+using TaskManagement.Application.Notifications;
 using TaskManagement.Application.Rbac;
 using TaskManagement.Application.Settings;
 using TaskManagement.Application.Teams;
@@ -34,6 +35,12 @@ public static class DependencyInjection
         services.AddScoped<AutoAssign>();
         services.AddScoped<ClearMonth>();
         services.AddScoped<FutureAssignments>();
+
+        // Notifications
+        services.AddScoped<NotificationFeed>();
+        services.AddScoped<GetNotifications>();
+        services.AddScoped<MarkNotificationRead>();
+        services.AddScoped<MarkAllNotificationsRead>();
 
         // Teams
         services.AddScoped<ListTeams>();

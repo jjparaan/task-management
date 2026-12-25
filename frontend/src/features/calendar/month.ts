@@ -1,6 +1,5 @@
 export const WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
 
-const label = new Intl.DateTimeFormat('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' })
 const firstDay = (month: string) => new Date(`${month}-01T00:00:00Z`)
 
 /** The days (yyyy-MM-dd) of a month (yyyy-MM) in whole weeks, Monday first; null where a week reaches into another month. */
@@ -20,8 +19,7 @@ export function addMonths(month: string, count: number): string {
   return date.toISOString().slice(0, 7)
 }
 
-/** "January 2027" */
-export const monthLabel = (month: string): string => label.format(firstDay(month))
+export { formatMonth as monthLabel } from '@/shared/lib/format'
 
 /** Whether text from the address is a month this app can show. */
 export const isMonth = (text: string | null): text is string => /^20\d\d-(0[1-9]|1[0-2])$/.test(text ?? '')

@@ -42,11 +42,21 @@ About 30 minutes. Use a local database, not real data.
 | 3.12 | `Clear` on this month, then `Clear month` | The question says how many assignments go. After it, today and earlier days, days off and holidays are still there |
 | 3.13 | `Clear` on a month with nobody after today | "Nobody is assigned after today in this month", and only `Cancel` works |
 
+### The bell
+
+| # | Do | Expect |
+|---|---|---|
+| 3.14 | As the Superadmin, set `notification_empty_month_days` to 31. As the Lead, `Clear` next month | The bell shows 1. Its list says "Alpha: nobody is assigned in" and the month |
+| 3.15 | Go to another month, then choose the notification | It opens next month. The badge goes, and the row is no longer shaded |
+| 3.16 | Assign one person on any day of next month | The notification disappears |
+| 3.17 | Empty that day again | It is back, unread |
+| 3.18 | Set `notification_empty_month_days` to 0 | Next month is not in the bell |
+
 ## 4. Member
 
 | # | Do | Expect |
 |---|---|---|
-| 4.1 | Sign in as a Member | Only Calendar. Their own days are highlighted and marked "You" |
+| 4.1 | Sign in as a Member | Only Calendar, and no bell. Their own days are highlighted and marked "You" |
 | 4.2 | Look for buttons on days, days off, Auto-assign | None. Who is off is not shown |
 | 4.3 | Open `/users` in the address bar | "Access denied" |
 | 4.4 | Sign in as someone in no team | "You are not in a team yet. Ask your PM to add you." |
@@ -84,4 +94,4 @@ About 30 minutes. Use a local database, not real data.
 
 - A Superadmin account cannot be put in a team: PMs never see Superadmin accounts. A Superadmin can open every team's calendar.
 - Eid'l Fitr, Eid'l Adha, Chinese New Year and one-off holidays are added by hand once announced.
-- There are no notifications.
+- The bell only tells about months with nobody at all, not about days that are short.
