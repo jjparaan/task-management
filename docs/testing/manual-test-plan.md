@@ -23,7 +23,7 @@ About 30 minutes. Use a local database, not real data.
 | 2.2 | Users | The Superadmin is not listed. A PM account cannot be added |
 | 2.3 | Teams: add "Beta" and move a member of Alpha to it | The list says "Moves from Alpha". If they had later assignments, a question lists the days first |
 | 2.4 | Calendar: change the team | Both teams can be chosen and changed |
-| 2.5 | Teams: `Edit` Alpha, also in a low browser window | One list with a `Lead` and a `Member` tick per person, the team's own people first. Only the list scrolls, and `Save` stays in view |
+| 2.5 | Teams: `Edit` Alpha, also in a low browser window | The name and the chosen leads and members on the left, everyone to pick from in columns on the right, each with a `Lead` and a `Member` tick. On a normal screen nothing scrolls; in a low window only the list does, and `Save` stays in view |
 
 ## 3. Lead: the calendar
 

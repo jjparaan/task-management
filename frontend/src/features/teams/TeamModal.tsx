@@ -68,7 +68,7 @@ export function TeamModal({ team, people, returnFocusTo, onClose, onSaved }: Pro
   }
 
   return (
-    <Modal labelledBy="team-heading" returnFocusTo={returnFocusTo} onClose={() => !save.isPending && onClose()}>
+    <Modal wide labelledBy="team-heading" returnFocusTo={returnFocusTo} onClose={() => !save.isPending && onClose()}>
       <form className="stack modal-fill" onSubmit={onSubmit} noValidate>
         <h2 id="team-heading">{team ? `Edit ${team.name}` : 'Add a team'}</h2>
         {formError && (
@@ -76,9 +76,6 @@ export function TeamModal({ team, people, returnFocusTo, onClose, onSaved }: Pro
             {formError}
           </div>
         )}
-        <Field id="teamName" label="Name" error={firstError(errors, 'name')}>
-          <input id="teamName" autoComplete="off" value={name} onChange={(event) => setName(event.target.value)} />
-        </Field>
         <TeamPeople
           team={team}
           people={people}
@@ -87,8 +84,11 @@ export function TeamModal({ team, people, returnFocusTo, onClose, onSaved }: Pro
           onLeads={setLeads}
           onMembers={setMembers}
           errors={[firstError(errors, 'leadIds'), firstError(errors, 'memberIds')].filter((error) => error !== undefined)}
-        />
-        <p className="field-hint">Leads manage the calendar. Members take turns on it. Someone can be both.</p>
+        >
+          <Field id="teamName" label="Name" error={firstError(errors, 'name')}>
+            <input id="teamName" autoComplete="off" value={name} onChange={(event) => setName(event.target.value)} />
+          </Field>
+        </TeamPeople>
         <div className="row row--actions">
           <button type="button" className="btn" onClick={onClose} disabled={save.isPending}>
             Cancel

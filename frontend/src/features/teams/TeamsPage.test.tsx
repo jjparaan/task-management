@@ -26,6 +26,7 @@ function serve(routes: Parameters<typeof mockApi>[0] = {}) {
   return mockApi({ ...signedIn('PM'), 'GET /api/admin/teams': () => data, ...routes })
 }
 const rows = () => within(screen.getByRole('table', { name: 'Teams' })).getAllByRole('row').slice(1)
+const chosen = (dialog: HTMLElement, who: 'leads' | 'members') => within(dialog).getByRole('region', { name: `Chosen ${who}` })
 const tick = (dialog: HTMLElement, name: string) => within(dialog).getByRole('checkbox', { name })
 
 describe('TeamsPage', () => {
@@ -59,8 +60,7 @@ describe('TeamsPage', () => {
     expect(tick(dialog, 'Ben Diaz, member')).toHaveAccessibleDescription('In Alpha')
     await user.click(tick(dialog, 'Ben Diaz, member'))
     expect(tick(dialog, 'Ben Diaz, member')).toHaveAccessibleDescription('Moves from Alpha')
-    expect(within(dialog).getByText('1 lead, 1 member')).toBeInTheDocument()
-    expect(within(dialog).queryByText('In this team')).not.toBeInTheDocument()
+    expect(chosen(dialog, 'members')).toHaveTextContent('Ben DiazMoves from Alpha')
     await user.click(within(dialog).getByRole('button', { name: 'Add team' }))
 
     expect(await screen.findByText('Team added.')).toBeInTheDocument()
@@ -93,20 +93,24 @@ describe('TeamsPage', () => {
     expect(api.callsTo('PUT /api/admin/teams/t1')[1].body).toEqual({ name: 'Alpha', leadIds: ['a'], memberIds: ['o'], confirm: true })
   })
 
-  it('lists the people of the team first, leads on top, and a row stays put when it is ticked', async () => {
+  it('lists everyone once by name, and always shows who is chosen', async () => {
     const user = userEvent.setup()
-    serve({ 'GET /api/admin/teams': () => ({ ...data, teams: [{ ...alpha, leads: [{ id: 'z', name: 'Zed Lead', isActive: true }], members: [ana, ben, old] }], people: [...data.people, { id: 'z', name: 'Zed Lead', username: 'zed', teamId: null, teamName: null }] }) })
+    serve()
     renderApp('/teams')
     await user.click(await screen.findByRole('button', { name: 'Edit Alpha' }))
     const dialog = await screen.findByRole('dialog', { name: 'Edit Alpha' })
-    const list = () => within(within(dialog).getByRole('table', { name: 'People' })).getAllByRole('rowheader').map((cell) => cell.firstChild!.textContent)
-    const order = ['In this team', 'Zed Lead', 'Ana Cruz', 'Ben Diaz', 'Olga Old', 'Everyone else', 'Cara Lim']
+    const list = within(dialog).getByRole('list', { name: 'People' })
+    const names = () => within(list).getAllByRole('listitem').map((row) => row.querySelector('.team-pick__name')!.firstChild!.textContent)
 
-    expect(list()).toEqual(order)
+    expect(names()).toEqual(['Ana Cruz', 'Ben Diaz', 'Cara Lim', 'Olga Old'])
+    expect(chosen(dialog, 'leads')).toHaveTextContent('Leads 1Ana Cruz')
+    expect(chosen(dialog, 'members')).toHaveTextContent('Members 2Ben DiazOlga Old')
+
     await user.click(tick(dialog, 'Cara Lim, member'))
-    await user.click(tick(dialog, 'Zed Lead, lead'))
-    expect(list()).toEqual(order)
-    expect(within(dialog).getByRole('status')).toHaveTextContent('0 leads, 4 members')
+    await user.click(tick(dialog, 'Ana Cruz, lead'))
+    expect(names()).toHaveLength(4)
+    expect(chosen(dialog, 'leads')).toHaveTextContent('Leads 0None yet')
+    expect(chosen(dialog, 'members')).toHaveTextContent('Members 3Ben DiazCara LimOlga Old')
   })
 
   it('searches a long list, and keeps ticks that the search hides', async () => {
@@ -124,6 +128,7 @@ describe('TeamsPage', () => {
     await user.clear(search)
     await user.type(search, 'zzz')
     expect(within(dialog).getByText('Nobody matches.')).toBeInTheDocument()
+    expect(chosen(dialog, 'members')).toHaveTextContent('More 3')
     await user.click(within(dialog).getByRole('button', { name: 'Save' }))
 
     expect(await screen.findByText('Team saved.')).toBeInTheDocument()
