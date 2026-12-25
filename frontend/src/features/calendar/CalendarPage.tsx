@@ -1,15 +1,18 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useRef, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { CALENDAR_KEY, calendarApi, calendarKey } from './api'
 import { AutoAssignModal } from './AutoAssignModal'
 import { CalendarDayList } from './CalendarDayList'
 import { CalendarGrid } from './CalendarGrid'
+import type { CalendarViewProps, Moving } from './CalendarGrid'
 import { CalendarShapes } from './CalendarShapes'
 import { ClearMonthModal } from './ClearMonthModal'
 import { DayModal } from './DayModal'
 import { DaysOffModal } from './DaysOffModal'
 import { addMonths, isMonth, monthLabel } from './month'
+import { canPick, draftOf, dropCheck } from './moves'
+import type { Draft, Move } from './moves'
 import { PreviewBar } from './PreviewBar'
 import { TotalsTable } from './TotalsTable'
 import { UnexpectedLeaveModal } from './UnexpectedLeaveModal'
@@ -26,10 +29,12 @@ import { notify } from '@/shared/lib/notify'
 import { saveFailure } from '@/shared/lib/saveFailure'
 import { useMediaQuery, WIDE_TABLE } from '@/shared/lib/useMediaQuery'
 
+/** Changes on screen that are not saved yet: a plan from auto-assign, names moved by hand, or both. */
 interface Preview {
   teamId: string
-  options: AutoAssignOptions
-  plan: Plan
+  month: string
+  auto: { options: AutoAssignOptions; plan: Plan } | null
+  moves: Move[]
   message: string | null
 }
 
@@ -61,13 +66,15 @@ export function CalendarPage() {
   const calendar = query.data
 
   // A plan belongs to one team and month: with another on screen (the browser's Back) it is not shown.
-  const shown = preview && preview.teamId === team?.id && preview.options.month === month ? preview : null
+  const shown = preview && preview.teamId === team?.id && preview.month === month ? preview : null
+  const draft = useMemo(() => (shown && calendar ? draftOf(calendar, shown.auto?.plan ?? null, shown.moves) : null), [shown, calendar])
+  const unsaved = draft !== null && draft.plan.added.length + draft.plan.removed.length > 0
 
   const refresh = () => void queryClient.invalidateQueries({ queryKey: CALENDAR_KEY })
   const show = (teamId: string, nextMonth: string) => setParams({ team: teamId, month: nextMonth }, { replace: true })
 
   function go(teamId: string, nextMonth: string) {
-    if (shown && shown.plan.added.length + shown.plan.removed.length > 0) setDialog({ kind: 'leave', teamId, month: nextMonth })
+    if (unsaved) setDialog({ kind: 'leave', teamId, month: nextMonth })
     else {
       setPreview(null)
       show(teamId, nextMonth)
@@ -75,29 +82,44 @@ export function CalendarPage() {
   }
 
   const savePlan = useMutation({
-    mutationFn: ({ teamId, options, plan }: Preview) => calendarApi.savePlan(teamId, options, plan.fingerprint),
-    onSuccess: async (_, { teamId, options }) => {
+    mutationFn: async ({ teamId, auto, days }: Preview & Pick<Draft, 'days'>) => {
+      if (auto) await calendarApi.savePlan(teamId, auto.options, auto.plan.fingerprint, days)
+      else await calendarApi.saveDays(teamId, days)
+    },
+    onSuccess: async (_, { teamId, month }) => {
       refresh()
       // The plan stays until the saved month is here (joining the request just started). Without it the old days would show in between.
-      await queryClient.refetchQueries({ queryKey: calendarKey(teamId, options.month), exact: true }, { cancelRefetch: false })
+      await queryClient.refetchQueries({ queryKey: calendarKey(teamId, month), exact: true }, { cancelRefetch: false })
       setPreview(null)
       notify.success('Plan saved.')
     },
     onError: async (error, current) => {
-      if (!(error instanceof ApiError) || error.status !== 409) {
-        notify.error(saveFailure(error, [], 'Could not save the plan. Please try again.').formMessage ?? '')
-        return
-      }
-      // The calendar changed since the preview: show a new plan in place of the old one, on fresh days.
+      const message = saveFailure(error, [], 'Could not save the plan. Please try again.').formMessage ?? ''
+      const { teamId, month, auto, moves } = current
+      if (!(error instanceof ApiError) || (error.status !== 409 && error.status !== 400)) return notify.error(message)
+      // A move the server will not take, such as onto a day someone has in another team: it says which.
+      if (error.status === 400) return setPreview({ teamId, month, auto, moves, message })
+      // The calendar changed meanwhile: show a new plan in place of the old one, on fresh days, with the moves that still fit.
       try {
-        const [plan] = await Promise.all([calendarApi.preview(current.teamId, current.options), queryClient.invalidateQueries({ queryKey: CALENDAR_KEY })])
-        setPreview({ ...current, plan, message: error.message })
+        const [plan] = await Promise.all([auto && calendarApi.preview(teamId, auto.options), queryClient.invalidateQueries({ queryKey: CALENDAR_KEY })])
+        const fresh = queryClient.getQueryData<Calendar>(calendarKey(teamId, month))
+        const fits = auto !== null || (fresh !== undefined && draftOf(fresh, null, moves).moved > 0)
+        setPreview(fits ? { teamId, month, auto: auto && plan && { ...auto, plan }, moves, message } : null)
+        if (!fits) notify.warning('Someone else changed this calendar, and your moves no longer fit.')
       } catch (again) {
         setPreview(null)
         notify.error(saveFailure(again, [], 'The calendar changed and a new plan could not be made. Please try again.').formMessage ?? '')
       }
     },
   })
+
+  /** Puts these moves on screen in place of the ones there. Without a plan, moves that cancel out leave nothing to save. */
+  function setMoves(moves: Move[]) {
+    if (!calendar) return
+    const auto = shown?.auto ?? null
+    const keep = auto !== null || draftOf(calendar, null, moves).moved > 0
+    setPreview(keep ? { teamId: calendar.teamId, month: calendar.month, auto, moves, message: null } : null)
+  }
 
   const open = (next: Dialog, from: HTMLElement) => {
     opener.current = from
@@ -136,7 +158,16 @@ export function CalendarPage() {
   const manages = (calendar?.canManage ?? team.canManage) && !shown
   const ahead = month >= (calendar?.today.slice(0, 7) ?? thisMonth)
   const lastMonth = calendar?.lastDay.slice(0, 7)
-  const viewProps = { meId: user?.id, preview: shown?.plan ?? null }
+  const viewProps = { meId: user?.id, preview: draft?.plan ?? null }
+  const moving: Moving | undefined =
+    calendar?.canManage && !savePlan.isPending
+      ? {
+          canPick: (picked) => canPick(calendar, picked),
+          check: (held) => dropCheck(calendar, shown?.auto?.plan ?? null, shown?.moves ?? [], held),
+          onMove: (move) => setMoves([...(shown?.moves ?? []), move]),
+        }
+      : undefined
+  const canMove = wide && calendar !== undefined && calendar.days.some((day) => day.people.some((p) => canPick(calendar, { userId: p.userId, from: day.date })))
 
   return (
     <div className="stack">
@@ -208,13 +239,16 @@ export function CalendarPage() {
         </div>
       </div>
 
-      {shown && (
+      {shown && draft && (
         <PreviewBar
           month={month}
-          plan={shown.plan}
+          plan={shown.auto?.plan ?? null}
+          draft={draft}
+          canMove={wide}
           message={shown.message}
           busy={savePlan.isPending}
-          onSave={() => savePlan.mutate(shown)}
+          onSave={() => savePlan.mutate({ ...shown, days: draft.days })}
+          onUndo={() => setMoves(shown.moves.slice(0, -1))}
           onDiscard={() => setPreview(null)}
         />
       )}
@@ -232,7 +266,8 @@ export function CalendarPage() {
                 {calendar.teamName} has no active members yet. {can('teams') ? <Link to="/teams">Add members</Link> : 'Ask your PM to add members.'}
               </p>
             )}
-            <CalendarView wide={wide} calendar={calendar} {...viewProps} onOpenDay={(day, from) => open({ kind: 'day', day }, from)} />
+            {canMove && !shown && <p className="muted">Drag a name to another day to move it, or onto another name to swap them.</p>}
+            <CalendarView wide={wide} calendar={calendar} {...viewProps} moving={moving} onOpenDay={(day, from) => open({ kind: 'day', day }, from)} />
             <TotalsTable calendar={calendar} {...viewProps} />
           </>
         )}
@@ -271,7 +306,7 @@ export function CalendarPage() {
             onClose={() => setDialog(null)}
             onPlanned={(options, plan) => {
               setDialog(null)
-              setPreview({ teamId: calendar.teamId, options, plan, message: null })
+              setPreview({ teamId: calendar.teamId, month: options.month, auto: { options, plan }, moves: [], message: null })
             }}
           />
         )}
@@ -323,6 +358,6 @@ function Shell({ children }: { children: React.ReactNode }) {
   )
 }
 
-function CalendarView({ wide, ...props }: { wide: boolean; calendar: Calendar; meId: string | undefined; preview: Plan | null; onOpenDay: (day: CalendarDay, opener: HTMLElement) => void }) {
-  return wide ? <CalendarGrid {...props} /> : <CalendarDayList {...props} />
+function CalendarView({ wide, moving, ...props }: CalendarViewProps & { wide: boolean; moving: Moving | undefined }) {
+  return wide ? <CalendarGrid {...props} moving={moving} /> : <CalendarDayList {...props} />
 }

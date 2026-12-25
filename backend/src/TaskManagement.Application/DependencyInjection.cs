@@ -28,6 +28,7 @@ public static class DependencyInjection
         services.AddScoped<GetCalendarTeams>();
         services.AddScoped<GetCalendar>();
         services.AddScoped<UpdateCalendarDay>();
+        services.AddScoped<MovePeople>();
         services.AddScoped<LeaveCover>();
         services.AddScoped<GetLeaveCover>();
         services.AddScoped<AddUnexpectedLeave>();

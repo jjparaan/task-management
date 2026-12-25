@@ -39,7 +39,7 @@ public sealed class UpdateCalendarDay(
         var added = wanted.Except(before).Order(StringComparer.Ordinal).ToList();
         var accounts = await identity.ListUsersAsync();
         var names = CalendarRules.Names(accounts);
-        await CheckAsync(teamId, day, added, accounts, names, errors);
+        await MovedDays.CheckFreeAsync(db, teamId, added.Select(userId => new PlannedAssignment(userId, day)).ToList(), accounts, errors, "userIds", _ => "that day");
         if (errors.Any) return errors;
         if (wanted.SetEquals(before)) return true;
 
@@ -61,23 +61,5 @@ public sealed class UpdateCalendarDay(
         }
         await transaction.CommitAsync();
         return true;
-    }
-
-    /// <summary>Only people being added are checked: someone already there may stay although they have since left the team.</summary>
-    private async Task CheckAsync(
-        Guid teamId, DateOnly day, List<string> added, IReadOnlyList<UserAccount> accounts, Dictionary<string, string> names, ValidationErrors errors)
-    {
-        var members = await db.TeamMembers.Where(m => m.TeamId == teamId && added.Contains(m.UserId)).Select(m => m.UserId).ToListAsync();
-        var off = await db.DaysOff.Where(d => d.Date == day && added.Contains(d.UserId)).Select(d => d.UserId).ToListAsync();
-        var elsewhere = await db.Assignments.Where(a => a.Date == day && a.TeamId != teamId && added.Contains(a.UserId)).Select(a => a.UserId).ToListAsync();
-        foreach (var userId in added)
-        {
-            if (!members.Contains(userId) || !accounts.Any(a => a.Id == userId && a.IsActive))
-                errors.Add("userIds", names.TryGetValue(userId, out var name) && members.Contains(userId)
-                    ? $"{name}'s account is not active."
-                    : "Someone chosen is not in this team. Refresh the page and choose again.");
-            else if (off.Contains(userId)) errors.Add("userIds", $"{names.NameOf(userId)} is off that day.");
-            else if (elsewhere.Contains(userId)) errors.Add("userIds", $"{names.NameOf(userId)} was assigned that day in another team.");
-        }
     }
 }

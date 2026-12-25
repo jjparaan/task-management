@@ -506,7 +506,12 @@ input[type='checkbox']:disabled { opacity: 0.55; cursor: not-allowed; }
 .modal-columns__main { display: flex; flex-direction: column; gap: 1.25rem; min-width: 0; min-height: 0; }
 .modal-columns__main > * { flex: none; }
 .modal-columns__main > .panel { flex: 0 1 auto; min-height: 8rem; }
-.recorded { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; padding-block: 0.5rem; }
+.recorded { padding-block: 0.5rem; }
+.recorded__row { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; }
+.recorded__days { display: grid; margin: 0.5rem 0 0; padding: 0; border: 0; }
+.recorded__days legend { padding: 0; font-weight: 600; }
+.recorded__days label { display: flex; align-items: center; gap: 0.625rem; min-height: 40px; cursor: pointer; }
+.recorded__days .btn { margin-top: 0.5rem; }
 .recorded:first-child { padding-top: 0; }
 .recorded:last-child { padding-bottom: 0; }
 .recorded + .recorded { border-top: 1px solid var(--color-border); }
@@ -633,6 +638,17 @@ input[type='radio']:focus-visible { outline: 3px solid var(--color-primary); out
 .cal-person--new { border-left-color: var(--color-success-text); background: var(--color-success-bg); color: var(--color-success-text); }
 .cal-person--removed { border-left-color: var(--color-danger); background: var(--color-danger-bg); color: var(--color-danger); }
 .cal-person--removed .cal-person__name { text-decoration: line-through; }
+/* Names that can be dragged lie above the button that fills the day. */
+.cal-person--pick { position: relative; z-index: 1; cursor: grab; }
+.cal-person--pick:hover { box-shadow: 0 0 0 1px var(--color-primary); }
+.cal-person--held { opacity: 0.45; }
+.cal-person--swap { box-shadow: 0 0 0 2px var(--color-primary); }
+.cal-day--closed { opacity: 0.45; }
+.cal-day:has(> .cal-drop:not(.cal-drop--no)) { outline: 2px dashed var(--color-primary); outline-offset: -3px; }
+.cal-drop { position: absolute; right: 0.25rem; bottom: 0.25rem; left: 0.25rem; z-index: 2; padding: 0.125rem 0.5rem; border-radius: 6px; background: var(--color-primary); color: #fff; font-size: 0.8125rem; font-weight: 600; text-align: center; pointer-events: none; }
+.cal-drop--no { background: var(--color-danger); }
+.cal-day--closed:has(> .cal-drop) { opacity: 1; }
+.preview-bar__warnings { margin-top: 0.25rem; padding-left: 1.25rem; list-style: disc; }
 .cal-tag { font-size: 0.6875rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.02em; }
 .cal-tag--today { color: var(--color-primary-dark); }
 .cal-off { margin-top: 0.25rem; color: var(--color-muted); font-size: 0.8125rem; overflow-wrap: anywhere; }

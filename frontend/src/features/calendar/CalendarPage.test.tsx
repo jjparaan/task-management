@@ -277,9 +277,9 @@ describe('days off', () => {
     expect(api.callsTo(`POST ${OFF}`)).toHaveLength(2)
   })
 
-  it('lists what is recorded this month in runs, and takes one back', async () => {
+  it('lists what is recorded this month in runs, and takes back only the days that are ticked', async () => {
     const user = userEvent.setup()
-    const api = serve('Lead', { [`DELETE ${OFF}`]: () => ({ days: 2 }) })
+    const api = serve('Lead', { [`POST ${OFF}/remove`]: ({ body }) => ({ days: (body as { dates: string[] }).dates.length }) })
     renderApp(URL)
     await user.click(await screen.findByRole('button', { name: 'Add days off' }))
     const recorded = within(await screen.findByRole('region', { name: 'Recorded in January 2027' }))
@@ -290,7 +290,24 @@ describe('days off', () => {
     ])
     await user.click(recorded.getByRole('button', { name: 'Remove Ben Diaz, Mon, Jan 18 to Tue, Jan 19' }))
 
-    expect(await screen.findByText('Removed 2 days off for Ben Diaz.')).toBeInTheDocument()
-    expect(Object.fromEntries(api.callsTo(`DELETE ${OFF}`)[0].url.searchParams)).toEqual({ userId: 'u2', from: '2027-01-18', to: '2027-01-19' })
+    // Nothing goes before days are ticked.
+    const days = within(recorded.getByRole('group', { name: 'Which days to remove?' }))
+    expect(days.getByRole('button', { name: 'Choose the days' })).toBeDisabled()
+    await user.click(days.getByRole('checkbox', { name: 'All 2 days' }))
+    expect(days.getByRole('button', { name: 'Remove 2 days' })).toBeEnabled()
+    await user.click(days.getByRole('checkbox', { name: 'Mon, Jan 18' }))
+    expect(days.getByRole('checkbox', { name: 'All 2 days' })).not.toBeChecked()
+    await user.click(days.getByRole('button', { name: 'Remove 1 day' }))
+
+    expect(await screen.findByText('Removed 1 day off for Ben Diaz.')).toBeInTheDocument()
+    expect(recorded.queryByRole('group')).not.toBeInTheDocument()
+
+    // A single day needs no choosing.
+    await user.click(recorded.getByRole('button', { name: 'Remove Ben Diaz, Fri, Jan 15' }))
+    await waitFor(() => expect(api.callsTo(`POST ${OFF}/remove`)).toHaveLength(2))
+    expect(api.callsTo(`POST ${OFF}/remove`).map((call) => call.body)).toEqual([
+      { userId: 'u2', dates: ['2027-01-19'] },
+      { userId: 'u2', dates: ['2027-01-15'] },
+    ])
   })
 })

@@ -15,11 +15,12 @@ public class CalendarAccessTests(ApiFactory factory) : IClassFixture<ApiFactory>
         [
             (await client.GetAsync(url)).StatusCode,
             (await client.PutJsonAsync($"{url}/days/{day}", new { userIds = Array.Empty<string>(), expectedUserIds = Array.Empty<string>() })).StatusCode,
+            (await client.PutJsonAsync($"{url}/days", new { days = Array.Empty<object>() })).StatusCode,
             (await client.PostJsonAsync($"{url}/days-off", new { userId = member, from = day })).StatusCode,
-            (await client.DeleteAsync($"{url}/days-off?userId={member}&from={day}")).StatusCode,
+            (await client.PostJsonAsync($"{url}/days-off/remove", new { userId = member, dates = new[] { day } })).StatusCode,
             (await client.GetAsync($"{url}/unexpected-leave?userId={member}&from={day}")).StatusCode,
             (await client.PostJsonAsync($"{url}/unexpected-leave", new { userId = member, from = day, covers = Array.Empty<object>() })).StatusCode,
-            (await client.DeleteAsync($"{url}/days-off?userId={member}&from={day}")).StatusCode,
+            (await client.PostJsonAsync($"{url}/days-off/remove", new { userId = member, dates = new[] { day } })).StatusCode,
             (await client.PostJsonAsync($"{url}/auto-assign/preview", new { month = day[..7] })).StatusCode,
             (await client.PostJsonAsync($"{url}/auto-assign", new { month = day[..7], fingerprint = "old" })).StatusCode,
             (await client.PostJsonAsync($"{url}/clear", new { month = day[..7], expected = 0 })).StatusCode,
@@ -27,10 +28,10 @@ public class CalendarAccessTests(ApiFactory factory) : IClassFixture<ApiFactory>
     }
 
     private static readonly HttpStatusCode[] Everything =
-        [HttpStatusCode.OK, HttpStatusCode.NoContent, HttpStatusCode.OK, HttpStatusCode.OK, HttpStatusCode.OK, HttpStatusCode.OK, HttpStatusCode.OK, HttpStatusCode.OK, HttpStatusCode.Conflict, HttpStatusCode.OK];
+        [HttpStatusCode.OK, HttpStatusCode.NoContent, HttpStatusCode.NoContent, HttpStatusCode.OK, HttpStatusCode.OK, HttpStatusCode.OK, HttpStatusCode.OK, HttpStatusCode.OK, HttpStatusCode.OK, HttpStatusCode.Conflict, HttpStatusCode.OK];
 
     /// <summary>The first route is the view; the others are for those who manage.</summary>
-    private static HttpStatusCode[] Refused(HttpStatusCode view, HttpStatusCode change) => [view, .. Enumerable.Repeat(change, 9)];
+    private static HttpStatusCode[] Refused(HttpStatusCode view, HttpStatusCode change) => [view, .. Enumerable.Repeat(change, 10)];
 
     [Fact]
     public async Task Each_caller_reaches_exactly_their_own_teams()

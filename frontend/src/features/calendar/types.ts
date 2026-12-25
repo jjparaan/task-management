@@ -80,6 +80,13 @@ export interface AutoAssignOptions {
   mode: AutoAssignMode
 }
 
+/** A day changed by hand: who it should have, and who it had on screen before that. */
+export interface DayPeople {
+  date: string
+  userIds: string[]
+  expectedUserIds: string[]
+}
+
 export interface PlannedPerson {
   date: string
   userId: string

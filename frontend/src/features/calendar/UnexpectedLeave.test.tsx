@@ -118,14 +118,14 @@ describe('unexpected leave', () => {
 
   it('is marked apart from planned days off, on the calendar and in each list', async () => {
     const user = userEvent.setup()
-    serve({ 'DELETE /api/calendar/t1/days-off': () => ({ days: 1 }) })
+    serve({ 'POST /api/calendar/t1/days-off/remove': () => ({ days: 1 }) })
     const dialog = await openIt(user)
     expect(screen.getByText('Unexpected leave: Ben Diaz')).toBeInTheDocument()
 
     const recorded = within(within(dialog).getByRole('region', { name: 'Recorded in January 2027' }))
     expect(recorded.getAllByRole('button').map((button) => button.getAttribute('aria-label'))).toEqual(['Remove Ben Diaz, Mon, Jan 18'])
     await user.click(recorded.getByRole('button'))
-    expect(await screen.findByText('Removed the leave for Ben Diaz. Anyone covering stays assigned.')).toBeInTheDocument()
+    expect(await screen.findByText('Removed 1 day of leave for Ben Diaz. Anyone covering stays assigned.')).toBeInTheDocument()
     await user.click(within(dialog).getByRole('button', { name: 'Cancel' }))
 
     await user.click(screen.getByRole('button', { name: 'Add days off' }))

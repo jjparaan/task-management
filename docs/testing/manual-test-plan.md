@@ -47,16 +47,23 @@ About 30 minutes. Use a local database, not real data.
 | 3.16 | The same for several days, with `No replacement` on one | The message says one day has no replacement, and that day shows as short |
 | 3.17 | `Remove` it under "Recorded in" | The mark goes; whoever covered stays |
 | 3.18 | In any date field, page to another month and choose `Today` | Today is filled in |
+| 3.19 | On a computer, drag a name to another day | `Changes to` and the month appear above the calendar. The name is "New" there and "Removed" where it was |
+| 3.20 | Drag a name onto a name on another day | The two swap |
+| 3.21 | Hold a name over a day off of that person, then over a day they already have | The day says why, and letting go changes nothing |
+| 3.22 | Move a name so that a day is short, or one person gets two more weekend days than another | A light yellow list names what is off. `Save plan` still works |
+| 3.23 | `Undo last move`, then `Discard` | One step back, then the calendar as it was |
+| 3.24 | `Auto-assign`, `Preview plan`, drag a name, `Save plan`, reload | The plan is saved with the moved name |
+| 3.25 | `Add days off`: `Remove` on a leave of several days, tick two, `Remove 2 days` | Only those two go |
 
 ### The bell
 
 | # | Do | Expect |
 |---|---|---|
-| 3.19 | As the Superadmin, set `notification_empty_month_days` to 31. As the Lead, `Clear` next month | The bell shows 1. Its list says "Alpha: nobody is assigned in" and the month |
-| 3.20 | Go to another month, then choose the notification | It opens next month. The badge goes, and the row is no longer shaded |
-| 3.21 | Assign one person on any day of next month | The notification disappears |
-| 3.22 | Empty that day again | It is back, unread |
-| 3.23 | Set `notification_empty_month_days` to 0 | Next month is not in the bell |
+| 3.26 | As the Superadmin, set `notification_empty_month_days` to 31. As the Lead, `Clear` next month | The bell shows 1. Its list says "Alpha: nobody is assigned in" and the month |
+| 3.27 | Go to another month, then choose the notification | It opens next month. The badge goes, and the row is no longer shaded |
+| 3.28 | Assign one person on any day of next month | The notification disappears |
+| 3.29 | Empty that day again | It is back, unread |
+| 3.30 | Set `notification_empty_month_days` to 0 | Next month is not in the bell |
 
 ## 4. Member
 

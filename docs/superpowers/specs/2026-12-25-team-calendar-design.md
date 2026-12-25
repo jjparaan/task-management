@@ -82,6 +82,7 @@ on today and later days.
 |---|---|
 | `calendar.day_changed` | The team and date, with the names before and after |
 | `calendar.auto_assigned` | One entry per run: team, month, the options used, days filled, and each person's total before and after |
+| `calendar.people_moved` | One entry per save: team, month, and the names before and after on each changed day |
 | `calendar.month_cleared` | One entry: team, month, and whose assignments went on which days |
 | `calendar.days_off_added`, `calendar.days_off_removed` | The person, the dates, and any assignments removed as a result |
 | `calendar.unexpected_leave_added` | The person, the dates, and who covers each day |
@@ -104,12 +105,27 @@ list.
 - A person can hold only one assignment per date.
 - If someone else changed the day while the dialog was open, saving is refused with a message and the dialog shows the current names.
 
+### Moving and swapping names
+
+- On a wide screen, a name can be dragged to another day of the month to move it, or onto another name to swap the two. On a phone, days
+  are changed by choosing them.
+- Moves collect on the calendar, marked "New" and "Removed", until `Save plan`. `Undo last move` takes back one step and `Discard` drops
+  them all. The same works on an auto-assign plan that is not saved yet; there, `Discard` drops the plan too.
+- A name cannot be dropped on a day that person already has or is off. The day says why while the name is held. Past days are not
+  changed this way.
+- A light warning lists what the moves have made worse: weekends and holidays no longer even, or a day now short or over. It never blocks saving. Moves
+  that harm nothing give no warning.
+- Moved names count as set by hand, so `Redo auto-assigned days` keeps them.
+- All moves are saved together or not at all. If the calendar changed meanwhile, or someone has that day in another team, saving is
+  refused with a message.
+
 ### Days off
 
 - Recorded for one member as a single date or a range, up to 90 days at a time. No reason is asked for or stored, to avoid
   keeping private information.
 - If the member is already assigned on one of those dates, the dialog names the dates and asks for confirmation. Saving removes
   those assignments, and the days then show as short.
+- `Remove` on a leave of several days lists its days, to remove all or only some. A single day goes at once.
 - Only people who can manage the calendar see days off. Members do not see each other's.
 
 ### Unexpected leave
@@ -205,6 +221,7 @@ All screens follow the UI rules in `project-stack`. Everyone lands on Calendar.
 
 - Teams, Holidays, Users, Roles, System Config and Audit log sit under a collapsible Administration group in the sidebar.
 - Auto-assign opens a modal for the options, then shows the preview on the calendar itself with `Save plan` and `Discard`.
+- Dragging a name shows `Changes to January 2027` above the grid, with the warning, `Undo last move`, `Discard` and `Save plan`.
 - On a phone the grid becomes a list of days, with today in view.
 - Someone in no team sees "You are not in a team yet. Ask your PM to add you."
 
@@ -233,9 +250,11 @@ Errors are problem details, with validation errors keyed by field.
 | `GET /api/calendar/teams` | `calendar_view`: the teams the caller may open, and whether they can manage each |
 | `GET /api/calendar/{teamId}?month=2027-01` | `calendar_view`: days, assignments, holidays and totals; days off only for those who can manage |
 | `PUT /api/calendar/{teamId}/days/{date}` | `calendar_manage`: the chosen people, plus the list the caller started from |
+| `PUT /api/calendar/{teamId}/days` | `calendar_manage`: several days after moving names, each with the list the caller started from; all or none, 409 when one has changed |
 | `POST /api/calendar/{teamId}/auto-assign/preview` | `calendar_manage`: returns the plan and its fingerprint; stores nothing |
-| `POST /api/calendar/{teamId}/auto-assign` | `calendar_manage`: the same inputs plus the fingerprint; 409 when the plan has changed |
-| `POST /api/calendar/{teamId}/days-off`, `DELETE /api/calendar/{teamId}/days-off` | `calendar_manage`: one member, from and to |
+| `POST /api/calendar/{teamId}/auto-assign` | `calendar_manage`: the same inputs plus the fingerprint, and any names moved on the plan; 409 when the plan has changed |
+| `POST /api/calendar/{teamId}/days-off` | `calendar_manage`: one member, from and to |
+| `POST /api/calendar/{teamId}/days-off/remove` | `calendar_manage`: one member and the chosen dates |
 | `GET /api/calendar/{teamId}/unexpected-leave?userId=&from=&to=` | `calendar_manage`: the days that person is assigned, and who is free for each |
 | `POST /api/calendar/{teamId}/unexpected-leave` | `calendar_manage`: one member, from and to, and who covers each of those days; 409 when they have changed |
 | `POST /api/calendar/{teamId}/clear` | `calendar_manage`: the month and the number of assignments shown; 409 when that number has changed |
@@ -268,7 +287,7 @@ vertical slices in `frontend/src/features` (`auth`, `calendar`, `teams`, `holida
 - **API, against a throwaway PostgreSQL database:** every route by role; a Lead refused on another team; a Member unable to change anything; a PM
   unable to create or manage a PM; stale day edits and stale plans refused; the unique rules; confirmations.
 - **Audit:** each action above writes the right entry, a refused change writes none, and both guard tests are in place.
-- **Front end:** calendar, day dialog, preview, phone list, and controls hidden without permission.
+- **Front end:** calendar, day dialog, preview, moving and swapping names with its warnings, phone list, and controls hidden without permission.
 - **By hand:** a test plan in `docs/testing/`, covering each role from sign-in onward.
 
 ## 12. Not in this release

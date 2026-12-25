@@ -34,11 +34,12 @@ Slices: `auth`, `calendar`, `teams`, `holidays`, `users`, `roles`, `settings`, `
 |---|---|
 | `CalendarPage` | The team and month (kept in the address), which dialog is open, and the plan being previewed |
 | `dayView.ts` | What one day shows, for the grid and the phone list alike |
-| `CalendarGrid`, `CalendarDayList` | The month on a wide screen, and on a phone |
+| `CalendarGrid`, `CalendarDayList` | The month on a wide screen, where names can be dragged, and on a phone |
+| `moves.ts` | The rules of dragging, without any screen: where a name may go, the month with the moves in it, and the warnings |
 | `DayModal`, `DaysOffModal` | Changing a day by hand; recording planned days off |
 | `UnexpectedLeaveModal` | Recording leave from today on, with who covers each day |
-| `OffDates`, `RecordedOff` | What those two share: From and To, and the month's list with Remove |
-| `AutoAssignModal`, `PreviewBar` | The choices, then the plan with Save and Discard |
+| `OffDates`, `RecordedOff` | What those two share: From and To, and the month's list with Remove, for all or some days of a leave |
+| `AutoAssignModal`, `PreviewBar` | The choices, then the plan or the moved names, with warnings, Undo, Save and Discard |
 | `ClearMonthModal` | The question before a month is cleared, with the numbers from `clearable.ts` |
 | `TotalsTable` | Days per person, before or with the plan |
 

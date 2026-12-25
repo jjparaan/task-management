@@ -15,8 +15,9 @@ public class AuditWriteRouteGuardTests(ApiFactory factory) : IClassFixture<ApiFa
         // Audited by their use cases.
         "POST /api/auth/login", // Login records sign-in success and failure
         "PUT /api/calendar/{teamId:guid}/days/{date}",
+        "PUT /api/calendar/{teamId:guid}/days",
         "POST /api/calendar/{teamId:guid}/days-off",
-        "DELETE /api/calendar/{teamId:guid}/days-off",
+        "POST /api/calendar/{teamId:guid}/days-off/remove",
         "POST /api/calendar/{teamId:guid}/unexpected-leave",
         "POST /api/calendar/{teamId:guid}/auto-assign",
         "POST /api/calendar/{teamId:guid}/clear",

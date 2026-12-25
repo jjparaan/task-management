@@ -9,7 +9,7 @@ namespace TaskManagement.Application.Calendar;
 
 /// <summary>
 /// Saves a plan that was previewed. The plan is worked out again under the team lock; if anything changed what it would do since
-/// the preview, nothing is saved and the caller is asked to look again.
+/// the preview, nothing is saved and the caller is asked to look again. Names dragged on the plan are saved with it.
 /// </summary>
 public sealed class AutoAssign(IAppDbContext db, TeamAccess access, AutoAssignBuilder builder, TimeProvider clock, IAuditLog audit)
 {
@@ -27,13 +27,16 @@ public sealed class AutoAssign(IAppDbContext db, TeamAccess access, AutoAssignBu
         if (!built.IsSuccess) return built.As<AutoAssignSavedDto>();
         var plan = built.Value;
         if (plan.Fingerprint != request.Fingerprint) return Result<AutoAssignSavedDto>.Conflict(Stale);
-        if (plan.Added.Count == 0 && plan.Removed.Count == 0) return new AutoAssignSavedDto(0, 0);
 
-        db.Assignments.RemoveRange(plan.Removed);
-        db.Assignments.AddRange(plan.Added.Select(a => new Assignment
-        {
-            TeamId = teamId, UserId = a.UserId, Date = a.Date, Source = AssignmentSource.Auto, CreatedAt = clock.GetUtcNow(), CreatedBy = CalendarRules.By(caller),
-        }));
+        var errors = new ValidationErrors();
+        var moves = MovedDays.Read(request.Moves, PhilippineTime.Today(clock), plan.Month.AddMonths(1).AddDays(-1), errors);
+        if (!errors.Any && moves.Any(m => m.Date < plan.Month)) errors.Add("days", "Move names within the month of the plan.");
+        if (errors.Any) return errors;
+        var assignments = new AssignmentChanges(plan.Added.ToDictionary(a => a, _ => AssignmentSource.Auto), plan.Removed.ToHashSet());
+        if (!await MovedDays.ApplyAsync(db, teamId, moves, assignments, plan.Accounts, errors)) return Result<AutoAssignSavedDto>.Conflict(Stale);
+        if (errors.Any) return errors;
+        if (assignments.Added.Count == 0 && assignments.Removed.Count == 0) return new AutoAssignSavedDto(0, 0);
+        db.Store(assignments, teamId, caller, clock);
 
         var changes = new ChangeSet()
             .Add("Mode", null, request.Mode == AutoAssignMode.StartOver ? "Redo auto-assigned days" : "Fill empty places")
@@ -41,6 +44,7 @@ public sealed class AutoAssign(IAppDbContext db, TeamAccess access, AutoAssignBu
             .Add("Include holidays", null, request.IncludeHolidays)
             .Add("Days filled", null, plan.Added.Select(a => a.Date).Distinct().Count());
         foreach (var total in plan.Totals) changes.Add(total.Name, total.DaysBefore, total.Days);
+        moves.AddTo(changes, plan.Names);
         audit.Record(new AuditRecord(
             AuditAreas.Calendar, "calendar.auto_assigned",
             $"Auto-assigned {plan.Month.ToString("MMMM yyyy", CultureInfo.InvariantCulture)} for {reach.Team.Name}", "Team", teamId.ToString(), reach.Team.Name,
@@ -54,6 +58,6 @@ public sealed class AutoAssign(IAppDbContext db, TeamAccess access, AutoAssignBu
             return Result<AutoAssignSavedDto>.Conflict(CalendarRules.LostRace);
         }
         await transaction.CommitAsync();
-        return new AutoAssignSavedDto(plan.Added.Count, plan.Removed.Count);
+        return new AutoAssignSavedDto(assignments.Added.Count, assignments.Removed.Count);
     }
 }

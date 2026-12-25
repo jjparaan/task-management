@@ -1,0 +1,199 @@
+import { createEvent, fireEvent, screen, waitFor, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import type { Calendar } from './types'
+import { signedIn } from '@/shared/test/auth'
+import { calendar, calendarTeam, plan } from '@/shared/test/calendar'
+import { jsonResponse, mockApi } from '@/shared/test/mockApi'
+import { renderApp } from '@/shared/test/render'
+import { stubPhone } from '@/shared/test/screenWidth'
+
+afterEach(() => vi.unstubAllGlobals())
+
+const MONTH = 'GET /api/calendar/t1'
+const SAVE = 'PUT /api/calendar/t1/days'
+const URL = '/calendar?team=t1&month=2027-01'
+
+function serve(routes: Parameters<typeof mockApi>[0] = {}, canManage = true) {
+  return mockApi({
+    ...signedIn(canManage ? 'Lead' : 'Member', 'Ana Cruz'),
+    'GET /api/calendar/teams': () => [calendarTeam({ canManage })],
+    [MONTH]: () => calendar({ canManage }),
+    [SAVE]: () => null,
+    ...routes,
+  })
+}
+const table = () => screen.findByRole('table', { name: 'Alpha, January 2027' })
+const cell = (day: number) => screen.getAllByRole('cell').find((td) => td.querySelector('.cal-day__open, .cal-day__number')?.textContent === String(day))!
+const person = (day: number, name: string) => within(cell(day)).getByText(name).closest('li')!
+
+/** jsdom has no DataTransfer: a stand-in goes along with every event. */
+function drag(from: HTMLElement, to: HTMLElement, drop = true) {
+  const dataTransfer = { setData: () => {}, effectAllowed: '', dropEffect: '' }
+  fireEvent.dragStart(from, { dataTransfer })
+  // Each has to be accepted: a quick drop comes after the first of them alone.
+  const enter = createEvent.dragEnter(to, { dataTransfer })
+  fireEvent(to, enter)
+  const over = createEvent.dragOver(to, { dataTransfer })
+  fireEvent(to, over)
+  expect(enter.defaultPrevented).toBe(over.defaultPrevented)
+  const note = to.closest('td')!.querySelector('.cal-drop')?.textContent
+  // A browser drops only where the drag over was accepted.
+  if (drop && over.defaultPrevented) fireEvent.drop(to, { dataTransfer })
+  else fireEvent.dragEnd(from, { dataTransfer })
+  return { accepted: over.defaultPrevented, note }
+}
+
+describe('dragging names', () => {
+  it('moves a name to another day, warns that the first is short, and saves only when told', async () => {
+    let month: Calendar = calendar()
+    const api = serve({
+      [MONTH]: () => month,
+      [SAVE]: () => {
+        month = { ...month, days: month.days.map((day) => (day.date === '2027-01-13' ? { ...day, people: calendar().days[13].people.slice(0, 1) } : day)) }
+        return null
+      },
+    })
+    const user = userEvent.setup()
+    renderApp(URL)
+    await table()
+
+    expect(drag(person(12, 'Ana Cruz'), cell(13))).toEqual({ accepted: true, note: 'Move here' })
+
+    const bar = await screen.findByRole('region', { name: 'Changes to January 2027' })
+    expect(bar).toHaveTextContent('1 name moved. Nothing is saved yet.')
+    expect(within(bar).getByRole('status')).toHaveTextContent('Tue, Jan 12 is short: 1 of 2.')
+    expect(person(12, 'Ana Cruz')).toHaveTextContent('Removed')
+    expect(person(13, 'Ana Cruz')).toHaveTextContent('New')
+    expect(api.callsTo(SAVE)).toHaveLength(0)
+
+    await user.click(within(bar).getByRole('button', { name: 'Save plan' }))
+    expect(await screen.findByText('Plan saved.')).toBeInTheDocument()
+    expect(api.callsTo(SAVE)[0].body).toEqual({
+      days: [
+        { date: '2027-01-12', userIds: ['u2'], expectedUserIds: ['u1', 'u2'] },
+        { date: '2027-01-13', userIds: ['u3', 'u1'], expectedUserIds: ['u3'] },
+      ],
+    })
+    expect(bar).not.toBeInTheDocument()
+  })
+
+  it('swaps when dropped on a name, without a warning when nothing is off, and can be undone or discarded', async () => {
+    const api = serve()
+    const user = userEvent.setup()
+    renderApp(URL)
+    await table()
+
+    expect(drag(person(12, 'Ana Cruz'), person(13, 'Cara Lim'))).toEqual({ accepted: true, note: 'Swap with Cara Lim' })
+    const bar = await screen.findByRole('region', { name: 'Changes to January 2027' })
+    expect(bar).toHaveTextContent('2 names moved.')
+    expect(within(bar).queryByRole('status')).not.toBeInTheDocument()
+    expect(person(12, 'Cara Lim')).toHaveTextContent('New')
+
+    drag(person(13, 'Ana Cruz'), cell(20))
+    expect(within(bar).getByRole('status')).toHaveTextContent('Wed, Jan 13 is short: 0 of 2.')
+    await user.click(within(bar).getByRole('button', { name: 'Undo last move' }))
+    expect(within(bar).queryByRole('status')).not.toBeInTheDocument()
+
+    await user.click(within(bar).getByRole('button', { name: 'Discard' }))
+    expect(bar).not.toBeInTheDocument()
+    expect(screen.queryByText('New')).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Auto-assign' })).toBeInTheDocument()
+    expect(api.callsTo(SAVE)).toHaveLength(0)
+  })
+
+  it('refuses a day off and says so, and a name put back leaves nothing to save', async () => {
+    serve()
+    renderApp(URL)
+    await table()
+
+    expect(drag(person(12, 'Ben Diaz'), cell(15))).toEqual({ accepted: false, note: 'Day off' })
+    expect(drag(person(12, 'Ben Diaz'), cell(5))).toEqual({ accepted: false, note: 'Day has passed' })
+    expect(screen.queryByRole('region', { name: /^Changes to/ })).not.toBeInTheDocument()
+
+    drag(person(12, 'Ben Diaz'), cell(13))
+    drag(within(cell(13)).getByText('Ben Diaz').closest('li')!, cell(12))
+    expect(screen.queryByRole('region', { name: /^Changes to/ })).not.toBeInTheDocument()
+  })
+
+  it('works on an auto-assign plan and saves the moves with it', async () => {
+    const api = serve({ 'POST /api/calendar/t1/auto-assign/preview': () => plan(), 'POST /api/calendar/t1/auto-assign': () => ({ added: 1, removed: 1 }) })
+    const user = userEvent.setup()
+    renderApp(URL)
+    await user.click(await screen.findByRole('button', { name: 'Auto-assign' }))
+    await user.click(await screen.findByRole('button', { name: 'Preview plan' }))
+    const bar = await screen.findByRole('region', { name: 'Plan for January 2027' })
+
+    drag(person(13, 'Ana Cruz'), cell(18))
+
+    expect(bar).toHaveTextContent('This plan adds 1 assignment and removes 1 assignment, with 1 name moved by hand. Nothing is saved yet.')
+    await user.click(within(bar).getByRole('button', { name: 'Save plan' }))
+    expect(await screen.findByText('Plan saved.')).toBeInTheDocument()
+    expect(api.callsTo('POST /api/calendar/t1/auto-assign')[0].body).toMatchObject({
+      fingerprint: 'fp-1',
+      moves: [
+        { date: '2027-01-13', userIds: ['u3'], expectedUserIds: ['u3', 'u1'] },
+        { date: '2027-01-18', userIds: ['u1'], expectedUserIds: [] },
+      ],
+    })
+    expect(api.callsTo(SAVE)).toHaveLength(0)
+  })
+
+  it('keeps the moves on fresh days when someone else changed the calendar, and shows why a save was refused', async () => {
+    let month = calendar()
+    const answers = [jsonResponse(409, { title: 'Someone else changed this calendar. Check your moves and save again.' }), jsonResponse(400, { title: 'Invalid', errors: { days: ['Ana Cruz was assigned on Wed, Jan 13, 2027 in another team.'] } })]
+    const api = serve({
+      [MONTH]: () => month,
+      [SAVE]: () => {
+        month = { ...month, days: month.days.map((day) => (day.date === '2027-01-13' ? { ...day, people: [] } : day)) }
+        return answers.shift()
+      },
+    })
+    const user = userEvent.setup()
+    renderApp(URL)
+    await table()
+    drag(person(12, 'Ana Cruz'), cell(13))
+    const bar = await screen.findByRole('region', { name: 'Changes to January 2027' })
+
+    await user.click(within(bar).getByRole('button', { name: 'Save plan' }))
+    expect(await within(bar).findByRole('alert')).toHaveTextContent('Someone else changed this calendar.')
+    expect(within(cell(13)).queryByText('Cara Lim')).not.toBeInTheDocument()
+    expect(person(13, 'Ana Cruz')).toHaveTextContent('New')
+
+    await waitFor(() => expect(within(bar).getByRole('button', { name: 'Save plan' })).toBeEnabled())
+    await user.click(within(bar).getByRole('button', { name: 'Save plan' }))
+    await waitFor(() => expect(within(bar).getByRole('alert')).toHaveTextContent('Ana Cruz was assigned on Wed, Jan 13, 2027 in another team.'))
+    expect((api.callsTo(SAVE)[1].body as { days: unknown[] }).days[1]).toEqual({ date: '2027-01-13', userIds: ['u1'], expectedUserIds: [] })
+  })
+
+  it('still opens the day when a name is clicked', async () => {
+    serve()
+    renderApp(URL)
+    await table()
+    await userEvent.setup().click(person(12, 'Ana Cruz'))
+    expect(await screen.findByRole('dialog')).toHaveTextContent('Tue, Jan 12, 2027')
+  })
+
+  it('is not there for a member, for past days or on a phone', async () => {
+    serve({}, false)
+    const { unmount } = renderApp(URL)
+    await table()
+    expect(document.querySelector('[draggable]')).toBeNull()
+    expect(screen.queryByText(/^Drag a name/)).not.toBeInTheDocument()
+    unmount()
+
+    vi.restoreAllMocks()
+    serve()
+    const again = renderApp(URL)
+    await table()
+    expect(screen.getByText(/^Drag a name/)).toBeInTheDocument()
+    expect(person(5, 'Ana Cruz')).not.toHaveAttribute('draggable')
+    again.unmount()
+
+    stubPhone()
+    renderApp(URL)
+    await screen.findByRole('list', { name: 'Alpha, January 2027' })
+    expect(document.querySelector('[draggable]')).toBeNull()
+    expect(screen.queryByText(/^Drag a name/)).not.toBeInTheDocument()
+  })
+})

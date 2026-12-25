@@ -13,6 +13,9 @@ public class DaysOffTests(ApiFactory factory) : IClassFixture<ApiFactory>
     private static Task<HttpResponseMessage> AddAsync(HttpClient client, Guid team, string userId, DateOnly from, DateOnly? to = null, bool confirm = false) =>
         client.PostJsonAsync($"/api/calendar/{team}/days-off", new { userId, from = from.Iso(), to = to?.Iso(), confirm });
 
+    private static Task<HttpResponseMessage> RemoveAsync(HttpClient client, Guid team, string userId, params DateOnly[] days) =>
+        client.PostJsonAsync($"/api/calendar/{team}/days-off/remove", new { userId, dates = days.Select(d => d.Iso()) });
+
     private Task<List<DateOnly>> OffAsync(string userId) =>
         factory.WithDbAsync(db => db.DaysOff.Where(d => d.UserId == userId).OrderBy(d => d.Date).Select(d => d.Date).ToListAsync());
 
@@ -28,7 +31,7 @@ public class DaysOffTests(ApiFactory factory) : IClassFixture<ApiFactory>
         Assert.Equal(new DaysOffSavedDto(0), await (await AddAsync(pm, team, person.Id, First, First.AddDays(2))).ReadAsAsync<DaysOffSavedDto>());
         Assert.Equal([First, First.AddDays(1), First.AddDays(2)], await OffAsync(person.Id));
 
-        var removed = await pm.DeleteAsync($"/api/calendar/{team}/days-off?userId={person.Id}&from={First.Iso()}&to={First.AddDays(1).Iso()}");
+        var removed = await RemoveAsync(pm, team, person.Id, First, First.AddDays(1));
         Assert.Equal(new DaysOffSavedDto(2), await removed.ReadAsAsync<DaysOffSavedDto>());
         Assert.Equal([First.AddDays(2)], await OffAsync(person.Id));
 
@@ -55,8 +58,32 @@ public class DaysOffTests(ApiFactory factory) : IClassFixture<ApiFactory>
         Assert.Equal(today.AddDays(-1), Assert.Single(await factory.StoredAsync(team)).Date);
         Assert.Contains(Assert.Single(await factory.CalendarEntriesAsync(team)).Changes, c => c.Field == "Assignments removed");
 
-        await pm.DeleteAsync($"/api/calendar/{team}/days-off?userId={person}&from={today.Iso()}&to={today.AddDays(1).Iso()}");
+        await RemoveAsync(pm, team, person, today, today.AddDays(1));
         Assert.Single(await factory.StoredAsync(team)); // taking the days off back does not assign them again
+    }
+
+    [Fact]
+    public async Task Any_days_of_a_longer_leave_can_be_taken_back_and_the_rest_stays()
+    {
+        var pm = await factory.ClientAsync(Roles.PM);
+        var (team, _, people) = await factory.TeamOfAsync(2);
+        var (person, other) = (people[0], people[1]);
+        await AddAsync(pm, team, person.Id, First, First.AddDays(4));
+        await AddAsync(pm, team, other.Id, First);
+
+        var removed = await RemoveAsync(pm, team, person.Id, First, First.AddDays(1), First.AddDays(3), First.AddDays(9));
+
+        Assert.Equal(new DaysOffSavedDto(3), await removed.ReadAsAsync<DaysOffSavedDto>()); // the last one was not a day off
+        Assert.Equal([First.AddDays(2), First.AddDays(4)], await OffAsync(person.Id));
+        Assert.Equal([First], await OffAsync(other.Id));
+        var summary = (await factory.CalendarEntriesAsync(team))[^1].Summary;
+        Assert.Matches($"^Removed days off for {person.Name}: .+ to .+; .+$", summary);
+
+        async Task<string> Field(Task<HttpResponseMessage> response) => Assert.Single((await SettingsApi.ErrorsAsync(await response)).Keys);
+        Assert.Equal("dates", await Field(RemoveAsync(pm, team, person.Id)));
+        Assert.Equal("userId", await Field(RemoveAsync(pm, team, (await factory.CreatePersonAsync()).Id, First)));
+        Assert.Equal("dates", await Field(pm.PostJsonAsync($"/api/calendar/{team}/days-off/remove", new { userId = person.Id, dates = new[] { "tomorrow" } })));
+        Assert.Equal(2, (await OffAsync(person.Id)).Count);
     }
 
     [Fact]

@@ -11,7 +11,7 @@ namespace TaskManagement.Application.Calendar;
 /// <summary>A worked-out plan against what is stored now: only the real differences.</summary>
 internal sealed record BuiltPlan(
     DateOnly Month, List<PlannedAssignment> Added, List<Assignment> Removed, IReadOnlyList<ShortDay> ShortDays, List<PlanTotalDto> Totals,
-    Dictionary<string, string> Names, string Fingerprint);
+    IReadOnlyList<UserAccount> Accounts, Dictionary<string, string> Names, string Fingerprint);
 
 /// <summary>
 /// Loads a team's month and has the planner share it out. The preview and the save both come through here, so what is saved is
@@ -67,7 +67,7 @@ public sealed class AutoAssignBuilder(IAppDbContext db, IIdentityService identit
         var names = CalendarRules.Names(accounts);
         var totals = plan.Totals.Select(t => new PlanTotalDto(t.UserId, names.NameOf(t.UserId), stored.Count(a => a.UserId == t.UserId), t.Days, t.SpecialDays))
             .OrderBy(t => t.Name, StringComparer.OrdinalIgnoreCase).ThenBy(t => t.UserId, StringComparer.Ordinal).ToList();
-        return new BuiltPlan(first, added, removed, plan.ShortDays, totals, names, FingerprintOf(added, removed));
+        return new BuiltPlan(first, added, removed, plan.ShortDays, totals, accounts, names, FingerprintOf(added, removed));
     }
 
     /// <summary>The same changes always give the same text, whatever order they were worked out in.</summary>

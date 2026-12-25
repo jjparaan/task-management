@@ -22,9 +22,16 @@ public record CalendarDto(
 /// <param name="ExpectedUserIds">Who was on the day when the caller opened it; the save is refused if that is no longer so.</param>
 public record UpdateCalendarDayRequest(List<string>? UserIds, List<string>? ExpectedUserIds);
 
+/// <param name="ExpectedUserIds">Who the caller saw on the day before their changes, the plan's people included.</param>
+public record DayPeopleRequest(string? Date, List<string>? UserIds, List<string>? ExpectedUserIds);
+
+public record MovePeopleRequest(List<DayPeopleRequest>? Days);
+
 /// <param name="To">Blank for a single day.</param>
 /// <param name="Confirm">Go ahead although the person is already assigned on some of the days.</param>
 public record DaysOffRequest(string? UserId, string? From, string? To, bool Confirm = false);
+
+public record RemoveDaysOffRequest(string? UserId, List<string>? Dates);
 
 public record DaysOffSavedDto(int Days);
 
@@ -54,7 +61,9 @@ public enum AutoAssignMode
 }
 
 /// <param name="Fingerprint">From the preview; needed to save, so what is saved is what was shown.</param>
-public record AutoAssignRequest(string? Month, bool IncludeWeekends, bool IncludeHolidays, AutoAssignMode Mode, string? Fingerprint = null);
+/// <param name="Moves">Days of the plan that were changed by hand before saving. The preview does not look at them.</param>
+public record AutoAssignRequest(
+    string? Month, bool IncludeWeekends, bool IncludeHolidays, AutoAssignMode Mode, string? Fingerprint = null, List<DayPeopleRequest>? Moves = null);
 
 public record PlannedPersonDto(DateOnly Date, string UserId, string Name);
 

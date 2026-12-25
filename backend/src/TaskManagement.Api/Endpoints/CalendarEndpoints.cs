@@ -19,10 +19,12 @@ public static class CalendarEndpoints
         var manage = app.MapGroup("/api/calendar/{teamId:guid}").RequirePermission(Permissions.CalendarManage);
         manage.MapPut("/days/{date}", async (Guid teamId, string date, UpdateCalendarDayRequest request, ClaimsPrincipal caller, UpdateCalendarDay updateCalendarDay) =>
             (await updateCalendarDay.ExecuteAsync(teamId, date, request, caller.ToCurrentUser())).ToHttp(_ => Results.NoContent()));
+        manage.MapPut("/days", async (Guid teamId, MovePeopleRequest request, ClaimsPrincipal caller, MovePeople movePeople) =>
+            (await movePeople.ExecuteAsync(teamId, request, caller.ToCurrentUser())).ToHttp(_ => Results.NoContent()));
         manage.MapPost("/days-off", async (Guid teamId, DaysOffRequest request, ClaimsPrincipal caller, AddDaysOff addDaysOff) =>
             (await addDaysOff.ExecuteAsync(teamId, request, caller.ToCurrentUser())).ToOk());
-        manage.MapDelete("/days-off", async (Guid teamId, ClaimsPrincipal caller, RemoveDaysOff removeDaysOff, string? userId = null, string? from = null, string? to = null) =>
-            (await removeDaysOff.ExecuteAsync(teamId, new DaysOffRequest(userId, from, to), caller.ToCurrentUser())).ToOk());
+        manage.MapPost("/days-off/remove", async (Guid teamId, RemoveDaysOffRequest request, ClaimsPrincipal caller, RemoveDaysOff removeDaysOff) =>
+            (await removeDaysOff.ExecuteAsync(teamId, request, caller.ToCurrentUser())).ToOk());
         manage.MapGet("/unexpected-leave", async (Guid teamId, ClaimsPrincipal caller, GetLeaveCover getLeaveCover, string? userId = null, string? from = null, string? to = null) =>
             (await getLeaveCover.ExecuteAsync(teamId, new DaysOffRequest(userId, from, to), caller.ToCurrentUser())).ToOk());
         manage.MapPost("/unexpected-leave", async (Guid teamId, UnexpectedLeaveRequest request, ClaimsPrincipal caller, AddUnexpectedLeave addUnexpectedLeave) =>

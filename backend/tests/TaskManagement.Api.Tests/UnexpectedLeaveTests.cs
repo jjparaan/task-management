@@ -82,7 +82,7 @@ public class UnexpectedLeaveTests(ApiFactory factory) : IClassFixture<ApiFactory
         Assert.Contains(cover.Name, change.After);
         Assert.Contains("nobody", change.After);
 
-        await pm.DeleteAsync($"/api/calendar/{team}/days-off?userId={away.Id}&from={First.Iso()}&to={First.AddDays(2).Iso()}");
+        await pm.PostJsonAsync($"/api/calendar/{team}/days-off/remove", new { userId = away.Id, dates = Enumerable.Range(0, 3).Select(i => First.AddDays(i).Iso()) });
         Assert.Empty(await OffAsync(away.Id));
         Assert.Equal(2, (await factory.StoredAsync(team)).Count); // the cover stays
         Assert.StartsWith("Removed unexpected leave for ", (await factory.CalendarEntriesAsync(team))[1].Summary);
