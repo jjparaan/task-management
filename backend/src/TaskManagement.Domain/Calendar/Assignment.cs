@@ -21,11 +21,21 @@ public class Assignment
     public string CreatedBy { get; set; } = "";
 }
 
-/// <summary>A day a person cannot be assigned. No reason is kept.</summary>
+public enum DayOffKind
+{
+    /// <summary>Known beforehand.</summary>
+    Planned,
+
+    /// <summary>The person suddenly could not come.</summary>
+    Unexpected,
+}
+
+/// <summary>A day a person cannot be assigned. No reason is kept, only whether it was planned.</summary>
 public class DayOff
 {
     public string UserId { get; set; } = "";
     public DateOnly Date { get; set; }
+    public DayOffKind Kind { get; set; }
     public DateTimeOffset CreatedAt { get; set; }
     public string CreatedBy { get; set; } = "";
 }

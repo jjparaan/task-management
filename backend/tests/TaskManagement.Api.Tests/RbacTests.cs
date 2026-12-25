@@ -137,6 +137,8 @@ public class RbacMatrixTests(ApiFactory factory) : IClassFixture<ApiFactory>
         "PUT /api/calendar/{teamId:guid}/days/{date} => calendar_manage",
         "POST /api/calendar/{teamId:guid}/days-off => calendar_manage",
         "DELETE /api/calendar/{teamId:guid}/days-off => calendar_manage",
+        "GET /api/calendar/{teamId:guid}/unexpected-leave => calendar_manage",
+        "POST /api/calendar/{teamId:guid}/unexpected-leave => calendar_manage",
         "POST /api/calendar/{teamId:guid}/auto-assign/preview => calendar_manage",
         "POST /api/calendar/{teamId:guid}/auto-assign => calendar_manage",
         "POST /api/calendar/{teamId:guid}/clear => calendar_manage",

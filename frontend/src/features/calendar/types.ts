@@ -22,6 +22,8 @@ export interface CalendarDay {
   people: CalendarPerson[]
   /** User ids; null for someone who may only view. */
   daysOff: string[] | null
+  /** Those of `daysOff` whose leave was unexpected; null in the same case. */
+  onLeave: string[] | null
 }
 
 export interface CalendarMember {
@@ -51,6 +53,21 @@ export interface DaysOffInput {
   from: string
   to: string
   confirm: boolean
+}
+
+/** A day someone on leave was assigned, and who is free to take it over, fewest days first. */
+export interface LeaveDay {
+  date: string
+  free: { userId: string; name: string; days: number }[]
+  suggestedUserId: string | null
+}
+
+export interface UnexpectedLeaveInput {
+  userId: string
+  from: string
+  to: string
+  /** One for each day that was shown; null leaves the place empty. */
+  covers: { date: string; userId: string | null }[]
 }
 
 /** `StartOver` is shown as "Redo auto-assigned days". */

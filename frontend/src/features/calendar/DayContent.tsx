@@ -31,6 +31,7 @@ export function DayContent({ holiday, view }: { holiday: string | null; view: Da
           ))}
         </ul>
       )}
+      {view.leave.length > 0 && <p className="cal-off cal-off--leave">Unexpected leave: {view.leave.join(', ')}</p>}
       {view.off.length > 0 && <p className="cal-off">Off: {view.off.join(', ')}</p>}
     </>
   )

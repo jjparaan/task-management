@@ -63,7 +63,7 @@ export function TeamPeople({ team, people, leads, members, onLeads, onMembers, e
 
   return (
     <div className="team-form">
-      <div className="team-form__side stack">
+      <div className="team-form__side">
         {children}
         <Chosen label="Leads" people={rows.filter((row) => leads.has(row.id)).map((row) => ({ ...row, note: null }))} />
         <Chosen label="Members" people={rows.filter((row) => members.has(row.id)).map((row) => ({ ...row, note: row.elsewhere && note(row) }))} />
@@ -72,24 +72,26 @@ export function TeamPeople({ team, people, leads, members, onLeads, onMembers, e
             {error}
           </p>
         ))}
-        <p className="field-hint">Leads manage the calendar. Members take turns on it. Someone can be both.</p>
       </div>
-      <div className="team-form__pick">
-        {rows.length >= SEARCH_FROM && (
-          <div className="field">
-            <input
-              type="search"
-              aria-label="Search people"
-              placeholder="Search by name"
-              autoComplete="off"
-              value={search}
-              onChange={(event) => onSearch(event.target.value)}
-              // Enter in a search box would submit the form around it.
-              onKeyDown={(event) => event.key === 'Enter' && event.preventDefault()}
-            />
-          </div>
-        )}
-        <div ref={listRef} className="team-pick" style={{ flexBasis: heldHeight }}>
+      <section className="panel team-form__pick" aria-labelledby="team-pick-heading">
+        <div className="panel__head">
+          <h3 id="team-pick-heading">People to choose from</h3>
+          {rows.length >= SEARCH_FROM && (
+            <div className="field team-form__search">
+              <input
+                type="search"
+                aria-label="Search people"
+                placeholder="Search by name"
+                autoComplete="off"
+                value={search}
+                onChange={(event) => onSearch(event.target.value)}
+                // Enter in a search box would submit the form around it.
+                onKeyDown={(event) => event.key === 'Enter' && event.preventDefault()}
+              />
+            </div>
+          )}
+        </div>
+        <div ref={listRef} className="panel__body team-pick" style={{ flexBasis: heldHeight }}>
           {rows.length === 0 ? (
             <p className="muted team-pick__empty">There is nobody to choose yet. Add accounts in Users first.</p>
           ) : shown.length === 0 ? (
@@ -137,7 +139,7 @@ export function TeamPeople({ team, people, leads, members, onLeads, onMembers, e
             </ul>
           )}
         </div>
-      </div>
+      </section>
     </div>
   )
 }
@@ -145,22 +147,25 @@ export function TeamPeople({ team, people, leads, members, onLeads, onMembers, e
 /** The names chosen so far, to check at a glance before saving. */
 function Chosen({ label, people }: { label: string; people: { id: string; name: string; note: string | null }[] }) {
   return (
-    <section className="team-chosen" aria-label={`Chosen ${label.toLowerCase()}`}>
-      <h3>
-        {label} <span className="people__count">{people.length}</span>
-      </h3>
-      {people.length === 0 ? (
-        <p className="muted">None yet</p>
-      ) : (
-        <ul>
-          {people.map((person) => (
-            <li key={person.id}>
-              {person.name}
-              {person.note && <span className="team-pick__note">{person.note}</span>}
-            </li>
-          ))}
-        </ul>
-      )}
+    <section className={`panel team-chosen team-chosen--${label.toLowerCase()}`} aria-label={`Chosen ${label.toLowerCase()}`}>
+      <div className="panel__head">
+        <h3>{label}</h3>
+        <span className="muted">{people.length}</span>
+      </div>
+      <div className="panel__body">
+        {people.length === 0 ? (
+          <p className="muted">None yet</p>
+        ) : (
+          <ul>
+            {people.map((person) => (
+              <li key={person.id}>
+                {person.name}
+                {person.note && <span className="team-pick__note">{person.note}</span>}
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
     </section>
   )
 }

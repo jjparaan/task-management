@@ -23,6 +23,10 @@ public static class CalendarEndpoints
             (await addDaysOff.ExecuteAsync(teamId, request, caller.ToCurrentUser())).ToOk());
         manage.MapDelete("/days-off", async (Guid teamId, ClaimsPrincipal caller, RemoveDaysOff removeDaysOff, string? userId = null, string? from = null, string? to = null) =>
             (await removeDaysOff.ExecuteAsync(teamId, new DaysOffRequest(userId, from, to), caller.ToCurrentUser())).ToOk());
+        manage.MapGet("/unexpected-leave", async (Guid teamId, ClaimsPrincipal caller, GetLeaveCover getLeaveCover, string? userId = null, string? from = null, string? to = null) =>
+            (await getLeaveCover.ExecuteAsync(teamId, new DaysOffRequest(userId, from, to), caller.ToCurrentUser())).ToOk());
+        manage.MapPost("/unexpected-leave", async (Guid teamId, UnexpectedLeaveRequest request, ClaimsPrincipal caller, AddUnexpectedLeave addUnexpectedLeave) =>
+            (await addUnexpectedLeave.ExecuteAsync(teamId, request, caller.ToCurrentUser())).ToOk());
         manage.MapPost("/auto-assign/preview", async (Guid teamId, AutoAssignRequest request, ClaimsPrincipal caller, GetAutoAssignPreview getAutoAssignPreview) =>
             (await getAutoAssignPreview.ExecuteAsync(teamId, request, caller.ToCurrentUser())).ToOk());
         manage.MapPost("/auto-assign", async (Guid teamId, AutoAssignRequest request, ClaimsPrincipal caller, AutoAssign autoAssign) =>

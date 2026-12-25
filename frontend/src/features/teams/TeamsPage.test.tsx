@@ -103,14 +103,14 @@ describe('TeamsPage', () => {
     const names = () => within(list).getAllByRole('listitem').map((row) => row.querySelector('.team-pick__name')!.firstChild!.textContent)
 
     expect(names()).toEqual(['Ana Cruz', 'Ben Diaz', 'Cara Lim', 'Olga Old'])
-    expect(chosen(dialog, 'leads')).toHaveTextContent('Leads 1Ana Cruz')
-    expect(chosen(dialog, 'members')).toHaveTextContent('Members 2Ben DiazOlga Old')
+    expect(chosen(dialog, 'leads')).toHaveTextContent('Leads1Ana Cruz')
+    expect(chosen(dialog, 'members')).toHaveTextContent('Members2Ben DiazOlga Old')
 
     await user.click(tick(dialog, 'Cara Lim, member'))
     await user.click(tick(dialog, 'Ana Cruz, lead'))
     expect(names()).toHaveLength(4)
-    expect(chosen(dialog, 'leads')).toHaveTextContent('Leads 0None yet')
-    expect(chosen(dialog, 'members')).toHaveTextContent('Members 3Ben DiazCara LimOlga Old')
+    expect(chosen(dialog, 'leads')).toHaveTextContent('Leads0None yet')
+    expect(chosen(dialog, 'members')).toHaveTextContent('Members3Ben DiazCara LimOlga Old')
   })
 
   it('searches a long list, and keeps ticks that the search hides', async () => {

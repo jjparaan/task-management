@@ -10,8 +10,10 @@ export interface DayPerson {
 
 export interface DayView {
   people: DayPerson[]
-  /** Names of those who are off; empty for someone who may only view. */
+  /** Names of those with a planned day off; empty for someone who may only view. */
   off: string[]
+  /** Names of those who suddenly could not come; empty in the same case. */
+  leave: string[]
   isMine: boolean
   /** How many there are against how many are needed; null where that is not worth saying (see `dayView`). */
   count: { text: string; status: 'short' | 'full' | 'over' } | null
@@ -34,9 +36,12 @@ export function dayView(day: CalendarDay, calendar: Calendar, meId: string | und
   const expected = !day.isWeekend && !day.holiday
   const plannedShort = plan?.shortDays.some((s) => s.date === day.date) ?? false
   const names = new Map(calendar.members.map((m) => [m.userId, m.name]))
+  const named = (ids: string[]) => ids.map((id) => names.get(id) ?? 'Someone').sort((a, b) => a.localeCompare(b))
+  const onLeave = day.onLeave ?? []
   return {
     people,
-    off: (day.daysOff ?? []).map((id) => names.get(id) ?? 'Someone').sort((a, b) => a.localeCompare(b)),
+    off: named((day.daysOff ?? []).filter((id) => !onLeave.includes(id))),
+    leave: named(onLeave),
     isMine: people.some((p) => p.mine && p.state !== 'removed'),
     count:
       day.date >= calendar.today && (present > 0 || expected || plannedShort)

@@ -83,6 +83,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityDbCo
         builder.Entity<DayOff>(e =>
         {
             e.HasKey(d => new { d.UserId, d.Date });
+            e.Property(d => d.Kind).HasConversion<string>().HasMaxLength(20);
             e.Property(d => d.CreatedBy).HasMaxLength(200).IsRequired();
             e.HasOne<AppUser>().WithMany().HasForeignKey(d => d.UserId).OnDelete(DeleteBehavior.Restrict);
         });

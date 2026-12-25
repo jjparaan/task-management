@@ -29,6 +29,7 @@ export function calendar(overrides: Partial<Calendar> = {}): Calendar {
         holiday: day === 25 ? 'Founders Day' : null,
         people: (assigned[day] ?? []).map((userId) => ({ userId, name: names[userId], source: 'Manual' as const })),
         daysOff: canManage ? (off[day] ?? []) : null,
+        onLeave: canManage ? [] : null,
       }
     }),
     members: [

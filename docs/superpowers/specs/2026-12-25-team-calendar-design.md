@@ -84,6 +84,7 @@ on today and later days.
 | `calendar.auto_assigned` | One entry per run: team, month, the options used, days filled, and each person's total before and after |
 | `calendar.month_cleared` | One entry: team, month, and whose assignments went on which days |
 | `calendar.days_off_added`, `calendar.days_off_removed` | The person, the dates, and any assignments removed as a result |
+| `calendar.unexpected_leave_added` | The person, the dates, and who covers each day |
 | `team.created`, `team.updated`, `team.archived`, `team.restored` | Name, leads and members before and after |
 | `holiday.created`, `holiday.updated`, `holiday.deleted` | Date and name. Adding the usual holidays for a year is one entry |
 
@@ -110,6 +111,16 @@ list.
 - If the member is already assigned on one of those dates, the dialog names the dates and asks for confirmation. Saving removes
   those assignments, and the days then show as short.
 - Only people who can manage the calendar see days off. Members do not see each other's.
+
+### Unexpected leave
+
+- For someone who suddenly cannot come: today or later, one day or a range. It is a day off marked as unexpected, so auto-assign skips
+  it too, and the calendar shows it apart ("Unexpected leave: ..."). Still no reason is stored.
+- The window lists each day the person is assigned, with the free members of the team, fewest days that month first. The first is
+  suggested, and over several days the suggestions take turns. A day that still has enough people without them gets no suggestion.
+- One save records the leave, takes the person off and puts the chosen people on, as assigned by hand. A day can be left without a
+  replacement. If the calendar changed meanwhile, nothing is saved and the window shows who is free now.
+- Removing the leave does not bring the person back, and whoever covers stays.
 
 ### Clearing a month
 
@@ -187,7 +198,7 @@ All screens follow the UI rules in `project-stack`. Everyone lands on Calendar.
 
 | Screen | Contents |
 |---|---|
-| Calendar | Team, month with previous and next, and the month grid, Monday first. `Auto-assign` beside the title and `Add days off` next to it, for those who can manage. Totals per person below the grid. Your own days are highlighted. The team and month stay in the address, so going back keeps them |
+| Calendar | Team, month with previous and next, and the month grid, Monday first. `Auto-assign`, `Add unexpected leave`, `Add days off` and `Clear` beside the title, for those who can manage. Totals per person below the grid. Your own days are highlighted. The team and month stay in the address, so going back keeps them |
 | Teams | Table: Name, Leads, Members, Status. Add and Edit are modals; an active team can be archived |
 | Holidays | Table: Date, Day, Name, filtered by year. `Add holiday` and `Add usual holidays` |
 | Users, Roles, System Config, Audit log | As the standard |
@@ -205,7 +216,7 @@ All screens follow the UI rules in `project-stack`. Everyone lands on Calendar.
 | `TeamLeads` | TeamId, UserId | A team can have several leads, and a person can lead several teams |
 | `TeamMembers` | UserId, TeamId, JoinedOn | UserId is unique: one team at a time |
 | `Assignments` | Id, TeamId, UserId, Date, Source (`Manual`, `Auto`), CreatedAt, CreatedBy | UserId and Date are unique together; index on TeamId and Date |
-| `DaysOff` | UserId, Date, CreatedAt, CreatedBy | UserId and Date are unique together; a range is stored as one row per day |
+| `DaysOff` | UserId, Date, Kind (`Planned`, `Unexpected`), CreatedAt, CreatedBy | UserId and Date are unique together; a range is stored as one row per day |
 | `Holidays` | Id, Date, Name | Date is unique |
 | `NotificationReads` | UserId, TeamId, Month, ReadAt | One per person, team and month; notifications themselves are not stored |
 
@@ -225,6 +236,8 @@ Errors are problem details, with validation errors keyed by field.
 | `POST /api/calendar/{teamId}/auto-assign/preview` | `calendar_manage`: returns the plan and its fingerprint; stores nothing |
 | `POST /api/calendar/{teamId}/auto-assign` | `calendar_manage`: the same inputs plus the fingerprint; 409 when the plan has changed |
 | `POST /api/calendar/{teamId}/days-off`, `DELETE /api/calendar/{teamId}/days-off` | `calendar_manage`: one member, from and to |
+| `GET /api/calendar/{teamId}/unexpected-leave?userId=&from=&to=` | `calendar_manage`: the days that person is assigned, and who is free for each |
+| `POST /api/calendar/{teamId}/unexpected-leave` | `calendar_manage`: one member, from and to, and who covers each of those days; 409 when they have changed |
 | `POST /api/calendar/{teamId}/clear` | `calendar_manage`: the month and the number of assignments shown; 409 when that number has changed |
 | `GET /api/notifications`, `POST /api/notifications/read`, `POST /api/notifications/read-all` | `calendar_manage`: the caller's own bell |
 | `GET`, `POST /api/admin/teams`, `PUT /api/admin/teams/{id}`, `POST .../{id}/archive`, `POST .../{id}/restore` | `teams` |

@@ -23,8 +23,8 @@ interface ModalProps {
   onClose: () => void
   /** Where focus goes when the dialog closes (the control that opened it). Defaults to whatever had focus before it opened. */
   returnFocusTo?: RefObject<HTMLElement | null>
-  /** For a form in columns, so that it needs no scrolling on a normal screen. */
-  wide?: boolean
+  /** Wider for a form in columns, so that it needs no scrolling on a normal screen. */
+  size?: 'wide' | 'widest'
   children: ReactNode
 }
 
@@ -33,7 +33,7 @@ interface ModalProps {
  * and focus goes back to the opener afterwards. Render it next to (not inside) any form that opened it, inside a `Presence`
  * so that it can animate out: it grows from the button that opened it and shrinks back, or only fades on a phone.
  */
-export function Modal({ labelledBy, onClose, returnFocusTo, wide = false, children }: ModalProps) {
+export function Modal({ labelledBy, onClose, returnFocusTo, size, children }: ModalProps) {
   const backdropRef = useRef<HTMLDivElement>(null)
   const dialogRef = useRef<HTMLDivElement>(null)
   const closing = useClosing(backdropRef)
@@ -131,7 +131,7 @@ export function Modal({ labelledBy, onClose, returnFocusTo, wide = false, childr
         pressedBackdrop.current = false
       }}
     >
-      <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby={labelledBy} className={wide ? 'modal modal--wide card' : 'modal card'}>
+      <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby={labelledBy} className={size ? `modal modal--${size} card` : 'modal card'}>
         {children}
       </div>
     </div>

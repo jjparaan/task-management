@@ -12,6 +12,7 @@ import { DaysOffModal } from './DaysOffModal'
 import { addMonths, isMonth, monthLabel } from './month'
 import { PreviewBar } from './PreviewBar'
 import { TotalsTable } from './TotalsTable'
+import { UnexpectedLeaveModal } from './UnexpectedLeaveModal'
 import type { AutoAssignOptions, Calendar, CalendarDay, Plan } from './types'
 import { useAuth } from '@/features/auth'
 import { ApiError } from '@/shared/api/client'
@@ -32,7 +33,7 @@ interface Preview {
   message: string | null
 }
 
-type Dialog = { kind: 'day'; day: CalendarDay } | { kind: 'off' } | { kind: 'auto' } | { kind: 'clear' } | { kind: 'leave'; teamId: string; month: string }
+type Dialog = { kind: 'day'; day: CalendarDay } | { kind: 'off' } | { kind: 'unexpected' } | { kind: 'auto' } | { kind: 'clear' } | { kind: 'leave'; teamId: string; month: string }
 
 const Arrow = ({ back }: { back?: boolean }) => (
   <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">
@@ -156,6 +157,11 @@ export function CalendarPage() {
               Add days off
             </button>
             {ahead && (
+              <button type="button" className="btn" disabled={!calendar} onClick={(event) => open({ kind: 'unexpected' }, event.currentTarget)}>
+                Add unexpected leave
+              </button>
+            )}
+            {ahead && (
               <button type="button" className="btn btn-primary" disabled={!calendar} onClick={(event) => open({ kind: 'auto' }, event.currentTarget)}>
                 Auto-assign
               </button>
@@ -249,6 +255,11 @@ export function CalendarPage() {
       </Presence>
       <Presence>
         {calendar && dialog?.kind === 'off' && <DaysOffModal calendar={calendar} returnFocusTo={opener} onClose={() => setDialog(null)} onChanged={refresh} />}
+      </Presence>
+      <Presence>
+        {calendar && dialog?.kind === 'unexpected' && (
+          <UnexpectedLeaveModal calendar={calendar} returnFocusTo={opener} onClose={() => setDialog(null)} onChanged={refresh} />
+        )}
       </Presence>
       <Presence>
         {calendar && dialog?.kind === 'auto' && (

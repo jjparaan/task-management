@@ -68,9 +68,12 @@ export function TeamModal({ team, people, returnFocusTo, onClose, onSaved }: Pro
   }
 
   return (
-    <Modal wide labelledBy="team-heading" returnFocusTo={returnFocusTo} onClose={() => !save.isPending && onClose()}>
+    <Modal size="widest" labelledBy="team-heading" returnFocusTo={returnFocusTo} onClose={() => !save.isPending && onClose()}>
       <form className="stack modal-fill" onSubmit={onSubmit} noValidate>
-        <h2 id="team-heading">{team ? `Edit ${team.name}` : 'Add a team'}</h2>
+        <div>
+          <h2 id="team-heading">{team ? `Edit ${team.name}` : 'Add a team'}</h2>
+          <p className="muted">Leads manage the calendar. Members take turns on it. Someone can be both.</p>
+        </div>
         {formError && (
           <div role="alert" className="alert alert--error">
             {formError}

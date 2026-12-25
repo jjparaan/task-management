@@ -26,7 +26,7 @@ public sealed class GetCalendar(IAppDbContext db, TeamAccess access, IIdentitySe
         var holidays = await db.Holidays.AsNoTracking().Where(h => h.Date >= first && h.Date <= last).ToDictionaryAsync(h => h.Date, h => h.Name);
         var daysOff = reach.CanManage
             ? (await db.DaysOff.AsNoTracking().Where(d => memberIds.Contains(d.UserId) && d.Date >= first && d.Date <= last).ToListAsync())
-                .ToLookup(d => d.Date, d => d.UserId)
+                .ToLookup(d => d.Date)
             : null;
 
         var byDay = assignments.ToLookup(a => a.Date);
@@ -35,7 +35,8 @@ public sealed class GetCalendar(IAppDbContext db, TeamAccess access, IIdentitySe
             day, AutoAssignPlanner.IsWeekend(day), holidays.GetValueOrDefault(day),
             byDay[day].Select(a => new CalendarPersonDto(a.UserId, names.NameOf(a.UserId), a.Source))
                 .OrderBy(p => p.Name, StringComparer.OrdinalIgnoreCase).ThenBy(p => p.UserId, StringComparer.Ordinal).ToList(),
-            daysOff?[day].Order(StringComparer.Ordinal).ToList())).ToList();
+            daysOff?[day].Select(d => d.UserId).Order(StringComparer.Ordinal).ToList(),
+            daysOff?[day].Where(d => d.Kind == DayOffKind.Unexpected).Select(d => d.UserId).Order(StringComparer.Ordinal).ToList())).ToList();
 
         var assignable = memberIds.Where(active.Contains).ToHashSet();
         var byPerson = assignments.ToLookup(a => a.UserId);

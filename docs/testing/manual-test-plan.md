@@ -23,7 +23,7 @@ About 30 minutes. Use a local database, not real data.
 | 2.2 | Users | The Superadmin is not listed. A PM account cannot be added |
 | 2.3 | Teams: add "Beta" and move a member of Alpha to it | The list says "Moves from Alpha". If they had later assignments, a question lists the days first |
 | 2.4 | Calendar: change the team | Both teams can be chosen and changed |
-| 2.5 | Teams: `Edit` Alpha, also in a low browser window | The name and the chosen leads and members on the left, everyone to pick from in columns on the right, each with a `Lead` and a `Member` tick. On a normal screen nothing scrolls; in a low window only the list does, and `Save` stays in view |
+| 2.5 | Teams: `Edit` Alpha, also in a low browser window | The name and the chosen leads and members on the left, everyone to pick from in columns on the right, each with a `Lead` and a `Member` tick. Each part has its own box. On a normal screen nothing scrolls; with many people or in a low window only the box that is too long does, and `Save` stays in view |
 
 ## 3. Lead: the calendar
 
@@ -42,16 +42,21 @@ About 30 minutes. Use a local database, not real data.
 | 3.11 | In two windows, open the same day; save a change in one, then in the other | The second is refused and shows the fresh names |
 | 3.12 | `Clear` on this month, then `Clear month` | The question says how many assignments go. After it, today and earlier days, days off and holidays are still there |
 | 3.13 | `Clear` on a month with nobody after today | "Nobody is assigned after today in this month", and only `Cancel` works |
+| 3.14 | `Add unexpected leave` for someone assigned today | They are marked "(assigned today)". `Who covers` suggests the free member with the fewest days |
+| 3.15 | Save it | The other person is on today, and the day says "Unexpected leave: ..." in red |
+| 3.16 | The same for several days, with `No replacement` on one | The message says one day has no replacement, and that day shows as short |
+| 3.17 | `Remove` it under "Recorded in" | The mark goes; whoever covered stays |
+| 3.18 | In any date field, page to another month and choose `Today` | Today is filled in |
 
 ### The bell
 
 | # | Do | Expect |
 |---|---|---|
-| 3.14 | As the Superadmin, set `notification_empty_month_days` to 31. As the Lead, `Clear` next month | The bell shows 1. Its list says "Alpha: nobody is assigned in" and the month |
-| 3.15 | Go to another month, then choose the notification | It opens next month. The badge goes, and the row is no longer shaded |
-| 3.16 | Assign one person on any day of next month | The notification disappears |
-| 3.17 | Empty that day again | It is back, unread |
-| 3.18 | Set `notification_empty_month_days` to 0 | Next month is not in the bell |
+| 3.19 | As the Superadmin, set `notification_empty_month_days` to 31. As the Lead, `Clear` next month | The bell shows 1. Its list says "Alpha: nobody is assigned in" and the month |
+| 3.20 | Go to another month, then choose the notification | It opens next month. The badge goes, and the row is no longer shaded |
+| 3.21 | Assign one person on any day of next month | The notification disappears |
+| 3.22 | Empty that day again | It is back, unread |
+| 3.23 | Set `notification_empty_month_days` to 0 | Next month is not in the bell |
 
 ## 4. Member
 

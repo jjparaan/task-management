@@ -92,6 +92,25 @@ describe('DatePicker', () => {
     expect(button()).toHaveFocus()
   })
 
+  it('picks today with one button, from any month', async () => {
+    const user = userEvent.setup()
+    const picks: string[] = []
+    render(<Harness initial="2027-03-05" onPick={(value) => picks.push(value)} />)
+    await user.click(button())
+    await user.click(screen.getByRole('button', { name: 'Today' }))
+
+    expect(picks).toEqual(['2026-12-16'])
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(button()).toHaveFocus()
+  })
+
+  it('has no Today button when today cannot be picked', async () => {
+    const user = userEvent.setup()
+    render(<Harness min="2027-01-01" />)
+    await user.click(button())
+    expect(screen.queryByRole('button', { name: 'Today' })).not.toBeInTheDocument()
+  })
+
   it('moves by day, week and month with the keyboard and picks with Enter', async () => {
     const user = userEvent.setup()
     const picks: string[] = []

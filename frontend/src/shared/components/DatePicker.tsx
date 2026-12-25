@@ -39,7 +39,7 @@ interface Props {
   /** Earliest and latest day that can be picked (yyyy-MM-dd). */
   min?: string
   max?: string
-  /** Today (yyyy-MM-dd), ringed in the grid. */
+  /** Today (yyyy-MM-dd): ringed in the grid, with a button that picks it when it is allowed. */
   today?: string
   /** The day (yyyy-MM-dd) whose month opens while nothing is chosen; today's when left out. */
   openOn?: string
@@ -174,6 +174,18 @@ export function DatePicker({ id, labelId, value, onChange, min, max, today, open
               >
                 ›
               </button>
+              {today && clamp(today) === today && (
+                <button
+                  type="button"
+                  className="datepicker__today"
+                  onClick={() => {
+                    onChange(today)
+                    closeCalendar(true)
+                  }}
+                >
+                  Today
+                </button>
+              )}
             </div>
             <div className="datepicker__grid">
               {WEEKDAYS.map((weekday) => (

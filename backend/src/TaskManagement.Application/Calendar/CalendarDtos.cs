@@ -8,7 +8,8 @@ public record CalendarTeamDto(Guid Id, string Name, bool CanManage, bool IsMine)
 public record CalendarPersonDto(string UserId, string Name, AssignmentSource Source);
 
 /// <param name="DaysOff">Who is off, by user id; null for someone who may only view (members do not see each other's days off).</param>
-public record CalendarDayDto(DateOnly Date, bool IsWeekend, string? Holiday, List<CalendarPersonDto> People, List<string>? DaysOff);
+/// <param name="OnLeave">Those of <c>DaysOff</c> whose leave was unexpected; null in the same case.</param>
+public record CalendarDayDto(DateOnly Date, bool IsWeekend, string? Holiday, List<CalendarPersonDto> People, List<string>? DaysOff, List<string>? OnLeave);
 
 /// <param name="CanAssign">An active member of the team. Others are listed because they have a day in this month.</param>
 public record CalendarMemberDto(string UserId, string Name, bool CanAssign, int Days, int SpecialDays);
@@ -26,6 +27,21 @@ public record UpdateCalendarDayRequest(List<string>? UserIds, List<string>? Expe
 public record DaysOffRequest(string? UserId, string? From, string? To, bool Confirm = false);
 
 public record DaysOffSavedDto(int Days);
+
+/// <param name="Days">How many days they have in that month in this team.</param>
+public record LeaveCandidateDto(string UserId, string Name, int Days);
+
+/// <param name="Free">Who can take the day over, fewest days first.</param>
+/// <param name="SuggestedUserId">Null when nobody is free, or when the day has enough people without the one on leave.</param>
+public record LeaveDayDto(DateOnly Date, List<LeaveCandidateDto> Free, string? SuggestedUserId);
+
+/// <param name="UserId">Null to leave the place empty.</param>
+public record LeaveCoverRequest(string? Date, string? UserId);
+
+/// <param name="Covers">One for each day the person was shown as assigned.</param>
+public record UnexpectedLeaveRequest(string? UserId, string? From, string? To, List<LeaveCoverRequest>? Covers);
+
+public record LeaveSavedDto(int Days, int Covered);
 
 public enum AutoAssignMode
 {

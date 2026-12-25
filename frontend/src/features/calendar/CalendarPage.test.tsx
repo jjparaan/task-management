@@ -245,7 +245,7 @@ describe('days off', () => {
     return dialog
   }
 
-  it('adds one day when To is left empty', async () => {
+  it('adds one day unless To is changed', async () => {
     const user = userEvent.setup()
     const api = serve('Lead', { [`POST ${OFF}`]: () => ({ days: 1 }) })
     renderApp(URL)
@@ -253,7 +253,7 @@ describe('days off', () => {
     await fill(user)
 
     expect(await screen.findByText('Added 1 day off for Ana Cruz.')).toBeInTheDocument()
-    expect(api.callsTo(`POST ${OFF}`)[0].body).toMatchObject({ userId: 'u1', from: '2027-01-12', confirm: false })
+    expect(api.callsTo(`POST ${OFF}`)[0].body).toMatchObject({ userId: 'u1', from: '2027-01-12', to: '2027-01-12', confirm: false })
   })
 
   it('asks first when the member is assigned on those days, then repeats with the confirmation', async () => {

@@ -53,7 +53,7 @@ export function DayModal({ calendar, day: opened, returnFocusTo, onStale, onClos
     .filter((member) => member.canAssign || base.includes(member.userId))
     .map((member) => {
       const off = day.daysOff?.includes(member.userId) ?? false
-      const note = off ? 'Day off' : !member.canAssign ? 'No longer in this team' : plural(member.days)
+      const note = off ? (day.onLeave?.includes(member.userId) ? 'Unexpected leave' : 'Day off') : !member.canAssign ? 'No longer in this team' : plural(member.days)
       return { id: member.userId, name: member.name, note, disabled: off && !base.includes(member.userId) }
     })
 
