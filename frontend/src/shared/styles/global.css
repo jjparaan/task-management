@@ -1,0 +1,501 @@
+:root {
+  --color-bg: #f6f8f9;
+  --color-surface: #ffffff;
+  --color-text: #14202b;
+  --color-muted: #5b6b79;
+  --color-border: #d6dde3;
+  --color-primary: #0f766e;
+  --color-primary-dark: #0b5a54;
+  --color-danger: #b42318;
+  --color-danger-bg: #fde8e6;
+  --color-warning-bg: #fff4d6;
+  --color-warning-text: #7a4b00;
+  --color-success-bg: #dcf5ea;
+  --color-success-text: #0b5a3c;
+  --radius: 10px;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  color: var(--color-text);
+  background: var(--color-bg);
+  line-height: 1.5;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; }
+img { display: block; max-width: 100%; }
+a { color: var(--color-primary-dark); }
+h1 { font-size: 1.5rem; margin: 0 0 0.75rem; }
+h2 { font-size: 1.2rem; margin: 0 0 0.5rem; }
+p { margin: 0; }
+ul { margin: 0; padding: 0; list-style: none; }
+
+/* ---- layout ---- */
+/* The app uses the full width of the window; only the side padding grows on a wide one. */
+.container { width: 100%; padding: 0 1rem; }
+@media (min-width: 900px) { .container { padding: 0 1.5rem; } }
+.brand { display: inline-flex; align-items: center; min-height: 44px; color: #fff; font-weight: 700; font-size: 1.15rem; text-decoration: none; }
+.login { max-width: 28rem; margin: 0 auto; padding-top: max(1rem, 8vh); }
+.login__brand { color: var(--color-primary-dark); font-weight: 700; }
+.page { padding-top: 1rem; padding-bottom: 2rem; min-height: 70vh; }
+/* ---- helpers ---- */
+.stack > * + * { margin-top: 0.75rem; }
+.row { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+.row--between { justify-content: space-between; }
+.row--end { align-items: flex-end; }
+.muted { color: var(--color-muted); }
+.card { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius); padding: 1rem; }
+
+/* ---- controls ---- */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem; min-height: 44px; padding: 0.5rem 1rem; border: 1px solid var(--color-border); border-radius: 8px; background: var(--color-surface); color: var(--color-text); font: inherit; font-weight: 600; text-decoration: none; cursor: pointer; }
+.btn:disabled { opacity: 0.55; cursor: not-allowed; }
+.btn-primary { background: var(--color-primary); border-color: var(--color-primary); color: #fff; }
+.btn-primary:hover:not(:disabled) { background: var(--color-primary-dark); }
+.btn-danger { border-color: var(--color-danger); color: var(--color-danger); }
+.btn-block { width: 100%; }
+.badge { display: inline-block; padding: 0.1rem 0.5rem; border-radius: 999px; background: #e7edf1; color: var(--color-text); font-size: 0.75rem; font-weight: 600; }
+.badge--bad { background: var(--color-danger-bg); color: var(--color-danger); }
+.badge--warn { background: var(--color-warning-bg); color: var(--color-warning-text); }
+.badge--good { background: var(--color-success-bg); color: var(--color-success-text); }
+.chips { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.chip { flex: none; min-height: 44px; padding: 0.4rem 0.9rem; border: 1px solid var(--color-border); border-radius: 999px; background: var(--color-surface); font: inherit; cursor: pointer; }
+.chip[aria-pressed='true'] { border-color: var(--color-primary); background: var(--color-primary); color: #fff; }
+.pagination { display: flex; align-items: center; justify-content: center; gap: 1rem; margin-top: 1rem; }
+
+/* ---- forms ---- */
+.field { display: flex; flex-direction: column; gap: 0.25rem; }
+.field label { font-weight: 600; }
+.field input, .field select, .field textarea { width: 100%; min-height: 44px; padding: 0.5rem 0.75rem; border: 1px solid var(--color-border); border-radius: 8px; background: #fff; font: inherit; }
+.field textarea { min-height: 96px; }
+
+/* Every checkbox in the app: our own box (the browser's is blue and sits differently in each browser), drawn in the brand colour.
+   The size is fixed here; the 44px touch target comes from the row or label around it. */
+input[type='checkbox'], .field input[type='checkbox'] {
+  appearance: none;
+  -webkit-appearance: none;
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 2px solid var(--color-muted);
+  border-radius: 5px;
+  background-color: #fff;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  cursor: pointer;
+}
+input[type='checkbox']:checked {
+  border-color: var(--color-primary);
+  background-color: var(--color-primary);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23fff' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 8.5l3 3 6-6.5'/%3E%3C/svg%3E");
+}
+input[type='checkbox']:hover:not(:disabled) { border-color: var(--color-primary); }
+input[type='checkbox']:focus-visible { outline: 3px solid var(--color-primary); outline-offset: 2px; }
+input[type='checkbox']:disabled { opacity: 0.55; cursor: not-allowed; }
+@media (forced-colors: active) { input[type='checkbox']:checked { background-color: CanvasText; border-color: CanvasText; } }
+
+/* A checkbox with its label beside it, in a 44px-high touch row (the label is the click target, so it is the same colour and weight as other labels). */
+.field--check, .check-row { display: flex; flex-direction: row; align-items: center; gap: 0.625rem; min-height: 44px; }
+.field--check label, .check-row label { display: flex; flex: 1; align-items: center; min-height: 44px; margin: 0; font-weight: 600; cursor: pointer; }
+.field-error { color: var(--color-danger); font-size: 0.875rem; }
+.form-grid { display: grid; gap: 0.75rem; }
+@media (min-width: 640px) { .form-grid--2 { grid-template-columns: 1fr 1fr; } }
+.alert { padding: 0.75rem 1rem; border-radius: 8px; }
+.alert--error { background: var(--color-danger-bg); color: var(--color-danger); }
+.alert--info { background: var(--color-warning-bg); color: var(--color-warning-text); }
+.alert--success { background: var(--color-success-bg); color: var(--color-success-text); }
+
+/* Touch targets: links inside cards, rows and lists must be at least 44px tall (spec section 4). */
+.tap-link { display: inline-flex; align-items: center; min-height: 44px; max-width: 100%; overflow-wrap: anywhere; }
+
+/* ---- themed date picker (the browser's own calendar popup cannot be styled) ---- */
+.datepicker { display: flex; flex-direction: column; gap: 0.5rem; }
+.datepicker__button { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; width: 100%; min-height: 44px; padding: 0.5rem 0.75rem; border: 1px solid var(--color-border); border-radius: 8px; background: #fff; color: var(--color-text); font: inherit; text-align: left; cursor: pointer; }
+.datepicker__button:hover, .datepicker__button[aria-expanded='true'] { border-color: var(--color-primary); }
+.datepicker__icon { flex: none; color: var(--color-primary); }
+.datepicker__popup { padding: 0.75rem; border: 1px solid var(--color-border); border-radius: var(--radius); background: var(--color-surface); box-shadow: 0 6px 18px rgba(20, 32, 43, 0.1); }
+.datepicker__head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.25rem; }
+.datepicker__title { font-weight: 700; }
+.datepicker__nav { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border: 0; border-radius: 999px; background: transparent; color: var(--color-primary-dark); font: inherit; font-size: 1.5rem; line-height: 1; cursor: pointer; }
+.datepicker__nav:hover:not(:disabled) { background: #e6f2f0; }
+.datepicker__nav:disabled { color: var(--color-muted); opacity: 0.4; cursor: not-allowed; }
+.datepicker__grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; }
+.datepicker__weekday { padding: 0.25rem 0; text-align: center; color: var(--color-muted); font-size: 0.75rem; font-weight: 600; }
+.datepicker__day { min-height: 40px; border: 1px solid transparent; border-radius: 999px; background: transparent; color: var(--color-text); font: inherit; cursor: pointer; }
+.datepicker__day:hover:not(:disabled) { background: #e6f2f0; }
+.datepicker__day--today { border-color: var(--color-primary); font-weight: 700; }
+.datepicker__day[aria-pressed='true'] { background: var(--color-primary); border-color: var(--color-primary); color: #fff; font-weight: 700; }
+.datepicker__day[aria-pressed='true']:hover:not(:disabled) { background: var(--color-primary-dark); }
+.datepicker__day:disabled { color: var(--color-muted); opacity: 0.35; cursor: not-allowed; }
+.datepicker__button:focus-visible, .datepicker__nav:focus-visible, .datepicker__day:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+
+/* ---- toolbars and two-column lists ---- */
+.filters { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0.75rem 1rem; }
+.filters .field { min-width: 0; }
+.filters__select { flex: 0 1 16rem; }
+.filters__search { flex: 1 1 14rem; }
+/* A day filter is compact, with a small clear button beside it; its calendar floats under it at the width a month needs. */
+.filters__date { flex: 0 1 13rem; }
+.filters__date-control { display: flex; align-items: flex-start; gap: 0.5rem; }
+.filters__date-control .datepicker { position: relative; flex: 1 1 0; min-width: 0; }
+.filters__date .datepicker__popup { position: absolute; top: calc(100% + 0.25rem); left: 0; z-index: 30; box-sizing: border-box; width: 21rem; max-width: calc(100vw - 2rem); }
+.filters__date--end .datepicker__popup { left: auto; right: 0; }
+.filters__clear { flex: none; width: 44px; padding: 0; }
+.filters .field--check { padding-bottom: 0; }
+/* The filter row of an admin list (FilterBar): fields sized to what they hold, never stretched over the row, so the filters fit on
+   one line on a wide screen and wrap on a narrower one. On a phone every field takes the full width. */
+.filter-bar .filters__search, .filter-bar .filters__select { flex: 1 1 13rem; max-width: 16rem; }
+.filter-bar .field--check { flex: none; }
+/* Pills take a row of their own, above the fields: they have no label, so beside them they would sit out of line. */
+.filter-bar .chips { flex: 1 0 100%; min-width: 0; max-width: 100%; }
+@media (max-width: 719px) {
+  .filter-bar .field, .filter-bar .chips { flex: 1 1 100%; }
+  .filter-bar .filters__search, .filter-bar .filters__select { max-width: none; }
+}
+/* Dropdowns: draw our own caret so it sits a comfortable distance from the right edge (the native one hugs it). */
+.field select {
+  appearance: none;
+  padding-right: 2.5rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8' fill='none' stroke='%235b6b79' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 1rem center;
+  background-size: 0.75rem;
+}
+
+/* The open list too, where the browser lets us style it (Chrome, Edge, Safari). Elsewhere it stays the browser's own. */
+@supports (appearance: base-select) {
+  .field select, .field select::picker(select) { appearance: base-select; }
+  .field select { align-items: center; color: inherit; cursor: pointer; }
+  .field select:disabled { cursor: default; }
+  .field select::picker-icon { display: none; }
+  .field select::picker(select) { max-height: min(20rem, 60vh); margin-block: 0.25rem; padding: 0.25rem; overflow-y: auto; border: 1px solid var(--color-border); border-radius: var(--radius); background: var(--color-surface); box-shadow: 0 8px 24px rgb(16 32 40 / 0.16); }
+  .field select option { display: flex; align-items: center; min-height: 40px; padding: 0.375rem 0.75rem; border-radius: 6px; cursor: pointer; }
+  .field select option::checkmark { display: none; }
+  .field select option:hover, .field select option:focus-visible { background: #e6f2f0; outline: none; }
+  .field select option:checked { background: var(--color-primary); color: #fff; }
+  .field select option:checked:focus-visible { outline: 2px solid var(--color-primary-dark); outline-offset: -4px; }
+  .field select option:disabled { color: var(--color-muted); cursor: default; }
+}
+
+/* ---- system config: settings table and add dialog ---- */
+.field-hint { color: var(--color-muted); font-size: 0.875rem; }
+.settings-table { width: 100%; table-layout: fixed; border-collapse: collapse; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius); }
+.settings-table th, .settings-table td { padding: 0.5rem 0.75rem; text-align: left; vertical-align: middle; border-bottom: 1px solid var(--color-border); }
+.settings-table thead th { font-size: 0.875rem; color: var(--color-muted); background: #eef2f4; }
+.settings-table tbody th { font-weight: 600; }
+.settings-table input { width: 100%; min-height: 44px; padding: 0.5rem 0.75rem; border: 1px solid var(--color-border); border-radius: 8px; background: #fff; font: inherit; }
+.settings-table .field-error { display: block; margin-top: 0.25rem; }
+.settings-col--name { width: 25%; }
+.settings-col--value { width: 10rem; }
+.settings-col--modified { width: 180px; }
+.settings-name { overflow-wrap: anywhere; }
+.settings-cell--modified { color: var(--color-muted); font-size: 0.875rem; }
+.settings-badge { display: inline-block; margin-left: 0.5rem; padding: 0.1rem 0.5rem; border-radius: 999px; background: var(--color-warning-text); color: #fff; font-size: 0.75rem; font-weight: 600; vertical-align: middle; }
+/* An edited row is tinted and carries a "Modified" badge, so the cue is not colour-only. */
+.settings-row--modified th, .settings-row--modified td { background: var(--color-warning-bg); }
+.settings-row--modified th:first-child { box-shadow: inset 4px 0 0 var(--color-warning-text); }
+
+/* Phones: each row becomes a card with a visible label above every cell (explicit ARIA roles keep the table semantics). */
+@media (max-width: 719px) {
+  .settings-table, .settings-table tbody, .settings-table tr, .settings-table th, .settings-table td { display: block; width: 100%; }
+  .settings-table { border: 0; background: transparent; }
+  .settings-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .settings-table tbody tr { margin-bottom: 0.75rem; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius); overflow: hidden; }
+  .settings-table th, .settings-table td { border-bottom: 0; }
+  .settings-table td::before { content: attr(data-label); display: block; margin-bottom: 0.25rem; font-size: 0.875rem; font-weight: 600; color: var(--color-muted); }
+  .settings-cell--modified { padding-top: 0; }
+}
+
+/* ---- roles: a role list beside the detail of the selected role (stacked below 720px) ----
+   Both cards are capped in height and scroll inside: the list scrolls as a whole, the detail keeps its header and scrolls its module checklist. */
+.roles-errors { display: grid; gap: 0.25rem; margin: 0; padding: 0; list-style: none; }
+.roles-layout { display: grid; grid-template-columns: 16rem minmax(0, 1fr); gap: 1rem; align-items: start; }
+/* A flex column with min-height 0 on the scrolling child is what lets overflow-y work under a max-height. */
+.roles-panel { display: flex; flex-direction: column; min-width: 0; min-height: 0; max-height: min(70vh, 36rem); padding: 0; overflow: hidden; }
+.roles-list { flex: 1 1 auto; min-height: 0; overflow-y: auto; display: grid; gap: 0.25rem; align-content: start; margin: 0; padding: 0.5rem; list-style: none; }
+.roles-item { display: flex; flex-direction: column; gap: 0.15rem; width: 100%; min-height: 44px; padding: 0.5rem 0.75rem; border: 0; border-radius: 8px; background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.roles-item:hover { background: #eef2f4; }
+.roles-item:focus-visible { outline: 3px solid var(--color-primary); outline-offset: 2px; }
+/* The selected role has an accent bar and a tint (and aria-current), so the cue is not colour alone. */
+.roles-item[aria-current='true'] { background: #e3f1ef; box-shadow: inset 4px 0 0 var(--color-primary); }
+.roles-item__head { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.4rem; }
+.roles-item__summary { color: var(--color-muted); font-size: 0.8rem; }
+.roles-role-name { font-weight: 700; overflow-wrap: anywhere; }
+/* Unsaved edits on a role: a dot in the list (its text is visually hidden) */
+.roles-dot { display: inline-block; width: 0.6rem; height: 0.6rem; border-radius: 50%; background: var(--color-warning-text); }
+
+.roles-detail__head { display: flex; flex: none; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 0.5rem 1rem; padding: 1rem; border-bottom: 1px solid var(--color-border); }
+.roles-detail__head h2 { margin: 0; overflow-wrap: anywhere; }
+.roles-detail__meta { font-size: 0.875rem; }
+.roles-detail__error { flex: none; margin: 0; padding: 0.5rem 1rem 0; }
+.roles-detail__body { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 0.5rem 1rem 0.75rem; }
+.roles-detail__body:focus-visible { outline: 3px solid var(--color-primary); outline-offset: -3px; }
+.roles-role-actions { display: flex; flex-wrap: wrap; gap: 0.25rem; }
+.roles-role-actions .btn { padding: 0.15rem 0.5rem; font-size: 0.8rem; font-weight: 500; }
+.roles-checklist { display: grid; margin: 0; padding: 0; list-style: none; }
+.roles-check { display: flex; align-items: flex-start; gap: 0.75rem; min-height: 44px; padding: 0 0 0.5rem; border-bottom: 1px solid var(--color-border); }
+.roles-check:last-child { border-bottom: 0; }
+.roles-check input { margin-top: 0.75rem; } /* centres the 20px box on the first 44px label line */
+.roles-check__text { display: flex; flex: 1; flex-direction: column; min-width: 0; }
+.roles-check__head { display: flex; flex-wrap: wrap; align-items: center; gap: 0 0.5rem; }
+.roles-check__text label { display: flex; align-items: center; min-height: 44px; font-weight: 600; }
+.roles-module-desc { display: block; margin-top: -0.5rem; color: var(--color-muted); font-size: 0.875rem; font-weight: 400; }
+.roles-reserved { display: inline-block; padding: 0.05rem 0.5rem; border: 1px solid var(--color-muted); border-radius: 999px; color: var(--color-muted); font-size: 0.75rem; font-weight: 600; }
+/* A changed row is tinted, barred and says "Changed", so the cue is not colour-only. */
+.roles-changed { color: var(--color-warning-text); font-size: 0.75rem; font-weight: 600; }
+.roles-check--changed { background: var(--color-warning-bg); box-shadow: inset 4px 0 0 var(--color-warning-text); padding-left: 0.5rem; }
+@media (max-width: 720px) {
+  .roles-layout { grid-template-columns: minmax(0, 1fr); }
+  /* Capped so the detail below is reachable without scrolling past a long list. */
+  .roles-list-card { max-height: 14rem; }
+}
+
+.modal-backdrop { position: fixed; inset: 0; z-index: 50; display: flex; align-items: flex-start; justify-content: center; padding: 1rem; overflow-y: auto; background: rgba(20, 32, 43, 0.55); }
+.modal { width: 100%; max-width: 32rem; margin-top: max(0px, 6vh); }
+
+/* Text for screen readers only (e.g. a column header that is just buttons). */
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+/* Dialog buttons: Cancel then the main action, at the right. */
+.row--actions { justify-content: flex-end; }
+
+/* ---- the table of an admin list (Users, Teams, Holidays, a team's totals), and the lock notice and reset-password section of the edit dialog ---- */
+.data-table { width: 100%; border-collapse: collapse; background: var(--color-surface); border: 1px solid var(--color-border); }
+.data-table th, .data-table td { padding: 0.5rem 0.75rem; text-align: left; vertical-align: middle; border-bottom: 1px solid var(--color-border); }
+.data-table thead th { font-size: 0.875rem; color: var(--color-muted); background: #eef2f4; }
+.data-table tbody th { font-weight: 600; overflow-wrap: anywhere; }
+.users-username { color: var(--color-muted); overflow-wrap: anywhere; }
+.users-status { display: inline-flex; flex-wrap: wrap; gap: 0.25rem; }
+.data-col--actions, .data-cell--actions { width: 1%; white-space: nowrap; text-align: right; }
+.data-cell--actions { text-align: right; }
+.data-row--inactive th, .data-row--inactive td { background: #f1f4f6; }
+.data-row--inactive th { color: var(--color-muted); }
+.user-lock h3 { margin: 0; }
+.user-lock p { margin: 0; }
+.user-reset { padding-top: 1rem; border-top: 1px solid var(--color-border); }
+
+/* Phones: each row becomes a card, with a label above each value (same pattern as the settings table). */
+@media (max-width: 719px) {
+  .data-table, .data-table tbody, .data-table tr, .data-table th, .data-table td { display: block; width: 100%; }
+  .data-table { border: 0; background: transparent; }
+  .data-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .data-table tbody tr { margin-bottom: 0.75rem; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius); overflow: hidden; }
+  .data-table th, .data-table td { border-bottom: 0; }
+  .data-table td[data-label]::before { content: attr(data-label); display: block; margin-bottom: 0.25rem; font-size: 0.875rem; font-weight: 600; color: var(--color-muted); }
+  .data-table .data-cell--actions { text-align: left; white-space: normal; }
+}
+
+/* ---- admin layout: top bar + left sidebar (drawer below 900px) ----
+   The admin area always navigates from a left sidebar, whatever the role. The breakpoint must match DESKTOP_QUERY in
+   components/AdminLayout.tsx, which also drops the closed drawer from the tab order with the `hidden` attribute. */
+.admin-shell { --admin-topbar-height: 56px; --admin-sidebar-width: 232px; }
+.admin-topbar { position: sticky; top: 0; z-index: 40; display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; height: var(--admin-topbar-height); padding: 0 1rem; background: #0b3b38; color: #fff; }
+.admin-topbar .brand { min-width: 0; }
+.admin-menu-button, .admin-sidebar__close { display: inline-flex; align-items: center; justify-content: center; width: 44px; padding: 0; }
+.admin-menu-button { flex: none; min-width: 44px; min-height: 44px; padding: 0; border: 1px solid rgba(255, 255, 255, 0.55); border-radius: 8px; background: rgba(255, 255, 255, 0.12); color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+.admin-menu-button:hover { background: rgba(255, 255, 255, 0.22); }
+.admin-menu-button:focus-visible, .admin-topbar .brand:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.admin-topbar__actions { display: flex; align-items: center; gap: 0.5rem; margin-left: auto; }
+
+.admin-body { display: block; }
+.admin-content { min-width: 0; }
+
+/* The sidebar itself (also the drawer's panel). */
+.admin-sidebar { display: flex; flex-direction: column; background: var(--color-surface); border-right: 1px solid var(--color-border); }
+.admin-sidebar[hidden] { display: none; } /* the display above would otherwise win over the browser's [hidden] rule */
+.admin-sidebar__head { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; padding: 0.5rem 0.75rem 0.5rem 1rem; border-bottom: 1px solid var(--color-border); }
+.admin-sidebar__title { font-weight: 700; }
+.admin-sidebar__close { min-height: 44px; padding: 0; border: 1px solid var(--color-border); border-radius: 8px; background: var(--color-surface); color: var(--color-text); font: inherit; font-weight: 600; cursor: pointer; }
+.admin-sidebar__close:hover { background: #eef2f4; }
+.admin-nav { display: flex; flex: 1; flex-direction: column; gap: 0.25rem; padding: 0.75rem; }
+.admin-nav__list { display: flex; flex-direction: column; gap: 0.25rem; }
+.admin-nav__list[hidden] { display: none; }
+.admin-nav__sublist { margin-top: 0.25rem; padding-left: 0.75rem; }
+.admin-nav__group { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; width: 100%; min-height: 44px; padding: 0.5rem 0.75rem; border: 0; border-radius: 8px; background: none; color: var(--color-text); font: inherit; font-weight: 600; text-align: left; cursor: pointer; }
+.admin-nav__group:hover { background: #eef2f4; }
+/* Folded away around the current page: the heading says where you are. */
+.admin-nav__group--current, .admin-nav__group--current:hover { background: #e3eeed; color: var(--color-primary-dark); }
+.admin-nav__group:focus-visible { outline: 3px solid var(--color-primary); outline-offset: 2px; }
+.admin-nav__chevron { flex: none; transition: transform 0.15s; }
+.admin-nav__group[aria-expanded='true'] .admin-nav__chevron { transform: rotate(90deg); }
+@media (prefers-reduced-motion: reduce) { .admin-nav__chevron { transition: none; } }
+.admin-nav a { display: flex; align-items: center; min-height: 44px; padding: 0.5rem 0.75rem; border-radius: 8px; color: var(--color-text); font-weight: 600; text-decoration: none; overflow-wrap: anywhere; }
+.admin-nav a:hover { background: #eef2f4; }
+.admin-nav a[aria-current='page'] { background: var(--color-primary); color: #fff; }
+.admin-nav a[aria-current='page']:hover { background: var(--color-primary-dark); }
+.admin-nav a:focus-visible, .admin-user__signout:focus-visible, .admin-sidebar__close:focus-visible { outline: 3px solid var(--color-primary); outline-offset: 2px; }
+.admin-nav__divider { width: 100%; margin: 0.5rem 0; border: 0; border-top: 1px solid var(--color-border); }
+.admin-user { display: flex; flex-direction: column; gap: 0.25rem; margin-top: auto; padding: 0.75rem 0.25rem 0; border-top: 1px solid var(--color-border); }
+.admin-user__name { font-weight: 700; overflow-wrap: anywhere; }
+.admin-user__role { margin-bottom: 0.5rem; color: var(--color-muted); font-size: 0.875rem; }
+.admin-user__signout { min-height: 44px; padding: 0.5rem 0.75rem; border: 1px solid var(--color-border); border-radius: 8px; background: var(--color-surface); color: var(--color-text); font: inherit; font-weight: 600; cursor: pointer; }
+.admin-user__signout:hover { background: #eef2f4; }
+
+/* Below 900px: the sidebar is a drawer that slides in from the left over a dimmed backdrop (it is only rendered open). */
+@media (max-width: 899px) {
+  .admin-sidebar { position: fixed; top: 0; bottom: 0; left: 0; z-index: 60; width: min(85vw, 18rem); overflow-y: auto; box-shadow: 0 0 24px rgba(20, 32, 43, 0.35); animation: admin-drawer-in 0.2s ease-out; }
+  .admin-backdrop { position: fixed; inset: 0; z-index: 55; background: rgba(20, 32, 43, 0.55); }
+}
+@keyframes admin-drawer-in { from { transform: translateX(-100%); } to { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .admin-sidebar { animation: none; } }
+
+/* 900px and up: a fixed-width sidebar beside the content, sticky beneath the top bar; the content fills the rest of the width. */
+@media (min-width: 900px) {
+  .admin-body { display: flex; align-items: flex-start; }
+  .admin-sidebar { position: sticky; top: var(--admin-topbar-height); flex: none; width: var(--admin-sidebar-width); height: calc(100vh - var(--admin-topbar-height)); height: calc(100dvh - var(--admin-topbar-height)); overflow-y: auto; }
+  .admin-content { flex: 1 1 0; }
+}
+
+/* ---- audit log: filter bar, entry rows and the before/after table ---- */
+/* The filter bar is the shared FilterBar; the open calendar floats under its day field, so a day field can stay small. */
+.audit-filters { align-items: flex-start; }
+@media (max-width: 719px) {
+  .filters__date--end .datepicker__popup { left: 0; right: auto; }
+}
+.audit-filters + * { margin-top: 1.25rem; }
+.audit-grid { width: 100%; border-collapse: separate; border-spacing: 0; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius); overflow: hidden; }
+.audit-grid thead th { padding: 0.625rem 0.75rem; text-align: left; font-size: 0.875rem; color: var(--color-muted); background: #eef2f4; border-bottom: 1px solid var(--color-border); }
+.audit-grid td { padding: 0.5rem 0.75rem; vertical-align: middle; border-bottom: 1px solid var(--color-border); overflow-wrap: anywhere; }
+.audit-entry:last-child td { border-bottom: 0; }
+.audit-entry__row:hover td { background: #f9fbfb; }
+.audit-entry[data-open] > .audit-entry__row td { background: #f3f8f8; }
+/* Narrow content: small side columns (the time wraps onto two lines) so the summary keeps the room; wide content: roomier ones. */
+.audit-entry__when { width: 7.5rem; color: var(--color-muted); font-size: 0.875rem; }
+.audit-entry__area { width: 6.5rem; }
+.audit-entry__person { width: 8rem; color: var(--color-muted); font-size: 0.9375rem; }
+.audit-entry__toggle { width: 4.5rem; text-align: right; }
+@media (min-width: 1200px) {
+  .audit-entry__when { width: 11rem; white-space: nowrap; }
+  .audit-entry__area { width: 8rem; }
+  .audit-entry__person { width: 12rem; }
+}
+.audit-toggle { width: 44px; padding: 0; }
+.audit-toggle[aria-expanded='true'] { background: #e3f0ef; border-color: var(--color-primary); color: var(--color-primary-dark); }
+/* The opened details sit in a tinted row spanning the table. */
+.audit-entry__details td { padding: 0.75rem 1rem 1rem; background: var(--color-bg); }
+.audit-facts { margin: 0 0 0.75rem; display: flex; flex-wrap: wrap; gap: 0.25rem 1.5rem; }
+.audit-facts:last-child { margin-bottom: 0; }
+.audit-facts dt { color: var(--color-muted); font-size: 0.875rem; font-weight: 600; }
+.audit-facts dd { margin: 0; overflow-wrap: anywhere; }
+.audit-table { width: 100%; table-layout: fixed; border-collapse: collapse; background: var(--color-surface); border: 1px solid var(--color-border); }
+.audit-table th, .audit-table td { padding: 0.375rem 0.5rem; text-align: left; vertical-align: top; border-bottom: 1px solid var(--color-border); overflow-wrap: anywhere; }
+.audit-table thead th { font-size: 0.875rem; color: var(--color-muted); background: #eef2f4; }
+.audit-table tbody th { font-weight: 600; }
+/* Phones: each entry is a card: time and area on top, the summary, then who and the Details toggle. */
+@media (max-width: 719px) {
+  .audit-grid, .audit-grid tbody { display: block; }
+  .audit-grid { border: 0; border-radius: 0; background: transparent; overflow: visible; }
+  .audit-grid thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .audit-entry { margin-bottom: 0.75rem; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius); overflow: hidden; }
+  .audit-entry__row { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: 'when area' 'summary summary' 'person toggle'; align-items: center; gap: 0.25rem 0.75rem; padding: 0.75rem 1rem; }
+  .audit-grid .audit-entry__row td { display: block; width: auto; padding: 0; border: 0; background: none; }
+  .audit-grid .audit-entry[data-open] > .audit-entry__row td { background: none; }
+  .audit-entry[data-open] > .audit-entry__row { background: #f3f8f8; }
+  .audit-entry__when { grid-area: when; }
+  .audit-entry__area { grid-area: area; }
+  .audit-entry__summary { grid-area: summary; }
+  .audit-entry__person { grid-area: person; }
+  .audit-entry__toggle { grid-area: toggle; }
+  .audit-entry__details, .audit-grid .audit-entry__details td { display: block; }
+  .audit-grid .audit-entry__details td { padding: 0.5rem 0.75rem 0.75rem; border-top: 1px solid var(--color-border); border-bottom: 0; }
+}
+/* Phones: each change becomes a small card with a label above each value (same pattern as the other tables). */
+@media (max-width: 719px) {
+  .audit-table, .audit-table tbody, .audit-table tr, .audit-table th, .audit-table td { display: block; width: 100%; }
+  .audit-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .audit-table tbody tr { margin-bottom: 0.5rem; border: 1px solid var(--color-border); border-radius: 8px; overflow: hidden; }
+  .audit-table th, .audit-table td { border-bottom: 0; }
+  .audit-table td[data-label]::before { content: attr(data-label); display: block; font-size: 0.875rem; font-weight: 600; color: var(--color-muted); }
+}
+
+/* Toasts (Sonner), in the app's success, warning and error colours. */
+[data-sonner-toaster] [data-sonner-toast][data-type='success'] { background: var(--color-success-bg); border-color: var(--color-success-text); color: var(--color-success-text); }
+[data-sonner-toaster] [data-sonner-toast][data-type='warning'] { background: var(--color-warning-bg); border-color: var(--color-warning-text); color: var(--color-warning-text); }
+[data-sonner-toaster] [data-sonner-toast][data-type='error'] { background: var(--color-danger-bg); border-color: var(--color-danger); color: var(--color-danger); }
+[data-sonner-toaster] [data-sonner-toast] [data-title] { font-size: 0.9375rem; }
+
+/* ---- sortable column headers (SortableHeader), in any table; the class is repeated to outrank each table's own header padding ---- */
+.sort-header.sort-header.sort-header { padding: 0; }
+.sort-button { display: inline-flex; align-items: center; gap: 0.375rem; width: 100%; min-height: 44px; padding: 0.375rem 0.75rem; border: 0; background: none; color: inherit; font: inherit; font-weight: 700; text-align: left; cursor: pointer; }
+.sort-button:hover, .sort-header[aria-sort] .sort-button { color: var(--color-primary-dark); }
+.sort-button:focus-visible { outline: 3px solid var(--color-primary); outline-offset: -3px; }
+.sort-button__arrows { flex: none; }
+.num .sort-button { justify-content: flex-end; }
+
+
+/* ---- choosing people (PeoplePicker) and other tick lists: a list that scrolls inside itself ---- */
+.row--nowrap { flex-wrap: nowrap; }
+.people, .choices { min-width: 0; margin: 0; padding: 0; border: 0; }
+.people > legend, .choices > legend { margin-bottom: 0.25rem; padding: 0; font-weight: 600; }
+.people > .field { margin-bottom: 0.5rem; }
+.people__count { margin-left: 0.25rem; color: var(--color-muted); font-size: 0.875rem; font-weight: 400; }
+.people__list { max-height: 15rem; overflow-y: auto; border: 1px solid var(--color-border); border-radius: 8px; background: var(--color-surface); }
+.people__list--tall { max-height: min(50vh, 30rem); }
+.people__row { display: flex; align-items: center; gap: 0.625rem; min-height: 44px; padding: 0 0.75rem; }
+.people__row + .people__row { border-top: 1px solid var(--color-border); }
+.people__row label, .people__name { display: flex; flex: 1; align-items: center; min-width: 0; min-height: 44px; overflow-wrap: anywhere; cursor: pointer; }
+.people__name { cursor: default; font-weight: 600; }
+.people__row input:disabled + label { color: var(--color-muted); cursor: not-allowed; }
+.people__note { flex: 0 1 auto; color: var(--color-muted); font-size: 0.875rem; text-align: right; }
+/* Days listed in a confirmation or a plan. */
+.date-list { display: flex; flex-wrap: wrap; gap: 0.375rem; max-height: 9rem; margin-top: 0.5rem; overflow-y: auto; }
+.date-list li { padding: 0.15rem 0.6rem; border-radius: 999px; background: #e7edf1; font-size: 0.875rem; }
+
+/* Every radio button: the checkbox's look, round. */
+input[type='radio'] { appearance: none; -webkit-appearance: none; flex: none; width: 1.25rem; height: 1.25rem; margin: 0.75rem 0 0; border: 2px solid var(--color-muted); border-radius: 50%; background: #fff; cursor: pointer; }
+input[type='radio']:checked { border: 6px solid var(--color-primary); }
+input[type='radio']:hover { border-color: var(--color-primary); }
+input[type='radio']:focus-visible { outline: 3px solid var(--color-primary); outline-offset: 2px; }
+.choices__row { display: flex; gap: 0.625rem; }
+.choices__row label { display: flex; align-items: center; min-height: 44px; font-weight: 600; cursor: pointer; }
+.choices__row .field-hint { margin-top: -0.5rem; }
+
+/* ---- calendar: the toolbar, the month grid (a list of days on a phone) and the plan preview ---- */
+.cal-toolbar { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 0.75rem 1rem; }
+.cal-toolbar .field { flex: 0 1 16rem; min-width: 0; }
+.cal-toolbar__team { display: flex; align-items: center; min-height: 44px; font-size: 1.1rem; font-weight: 700; overflow-wrap: anywhere; }
+.cal-toolbar__month { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+.cal-toolbar__month h2 { min-width: 10.5rem; margin: 0; text-align: center; }
+.cal-toolbar__arrow { width: 44px; padding: 0; }
+.cal-grid { width: 100%; table-layout: fixed; border-collapse: collapse; background: var(--color-surface); border: 1px solid var(--color-border); }
+.cal-grid th { padding: 0.5rem; border: 1px solid var(--color-border); background: #eef2f4; color: var(--color-muted); font-size: 0.875rem; text-align: left; }
+.cal-grid abbr { text-decoration: none; }
+.cal-day { position: relative; padding: 0.375rem 0.5rem 0.5rem; background: var(--color-surface); }
+.cal-grid .cal-day { height: 7.5rem; border: 1px solid var(--color-border); vertical-align: top; }
+.cal-day--blank { background: var(--color-bg); }
+.cal-day--special { background: #f3f5f7; }
+.cal-day--past { color: var(--color-muted); }
+.cal-day--today { box-shadow: inset 0 0 0 2px var(--color-primary); }
+.cal-day--mine { background: #e6f2f0; }
+.cal-day__head { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.375rem; min-height: 1.75rem; }
+.cal-day__number, .cal-day__open { font-weight: 700; }
+.cal-day__open { padding: 0; border: 0; background: none; color: inherit; font: inherit; font-weight: 700; cursor: pointer; }
+/* The button covers its whole box, so a click anywhere on the day opens it. */
+.cal-day__open::after { content: ''; position: absolute; inset: 0; }
+.cal-day__open:hover::after { background: rgb(15 118 110 / 7%); }
+.cal-day__open:focus-visible { outline: none; }
+.cal-day__open:focus-visible::after { outline: 3px solid var(--color-primary); outline-offset: -3px; }
+.cal-count { margin-left: auto; white-space: nowrap; }
+.cal-count--over { background: #dfe7f5; color: #2b4478; }
+.cal-holiday { margin: 0.125rem 0; color: var(--color-warning-text); font-size: 0.8125rem; font-weight: 600; overflow-wrap: anywhere; }
+.cal-people { display: grid; gap: 0.25rem; margin-top: 0.25rem; }
+.cal-person { display: flex; flex-wrap: wrap; align-items: center; gap: 0 0.375rem; min-width: 0; padding: 0.125rem 0.375rem; border-left: 3px solid #9db3b1; border-radius: 4px; background: #edf3f3; font-size: 0.875rem; }
+.cal-person__name { min-width: 0; overflow-wrap: anywhere; }
+.cal-person--mine { border-left-color: var(--color-primary); background: #cfe6e3; color: var(--color-text); font-weight: 700; }
+.cal-person--new { border-left-color: var(--color-success-text); background: var(--color-success-bg); color: var(--color-success-text); }
+.cal-person--removed { border-left-color: var(--color-danger); background: var(--color-danger-bg); color: var(--color-danger); }
+.cal-person--removed .cal-person__name { text-decoration: line-through; }
+.cal-tag { font-size: 0.6875rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.02em; }
+.cal-tag--today { color: var(--color-primary-dark); }
+.cal-off { margin-top: 0.25rem; color: var(--color-muted); font-size: 0.8125rem; overflow-wrap: anywhere; }
+.cal-list { display: grid; gap: 0.5rem; }
+.cal-list__day { min-height: 44px; padding: 0.625rem 0.75rem; border: 1px solid var(--color-border); border-radius: var(--radius); }
+.cal-list__day .cal-day__open::after { border-radius: var(--radius); }
+.cal-totals { max-width: 48rem; }
+.cal-totals h2 { margin-top: 0.5rem; }
+.cal-recorded { padding-top: 1rem; border-top: 1px solid var(--color-border); }
+.cal-recorded h3 { margin: 0; }
+.preview-bar { border-color: var(--color-primary); }
+.preview-bar h2 { margin: 0; }
+@media (min-width: 900px) { .preview-bar { position: sticky; top: calc(56px + 0.5rem); z-index: 30; } }
+@media (max-width: 719px) { .cal-toolbar__month { flex: 1 1 100%; } .cal-toolbar__month h2 { flex: 1; min-width: 0; } .cal-toolbar__today { order: 1; flex: 1 1 100%; } .cal-toolbar .field { flex: 1 1 100%; } }
