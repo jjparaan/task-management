@@ -80,6 +80,7 @@ on today and later days.
 |---|---|
 | `calendar.day_changed` | The team and date, with the names before and after |
 | `calendar.auto_assigned` | One entry per run: team, month, the options used, days filled, and each person's total before and after |
+| `calendar.month_cleared` | One entry: team, month, and whose assignments went on which days |
 | `calendar.days_off_added`, `calendar.days_off_removed` | The person, the dates, and any assignments removed as a result |
 | `team.created`, `team.updated`, `team.archived`, `team.restored` | Name, leads and members before and after |
 | `holiday.created`, `holiday.updated`, `holiday.deleted` | Date and name. Adding the usual holidays for a year is one entry |
@@ -108,18 +109,25 @@ list.
   those assignments, and the days then show as short.
 - Only people who can manage the calendar see days off. Members do not see each other's.
 
+### Clearing a month
+
+- `Clear` takes everyone off the days after today in the month on screen, those set by hand too. Today and earlier, days off and
+  holidays stay.
+- It asks first, with the number of assignments and how many were set by hand. If the calendar changed meanwhile, nothing is removed
+  and the question shows the new number.
+
 ### Auto-assign
 
 Inputs: the team, the month, `Include weekends`, `Include holidays`, and one of two modes:
 
 - **Fill empty places** (chosen at first): keeps everyone already assigned and only fills days that are short.
-- **Start over:** also removes what an earlier auto-assign placed, then plans again. Assignments made by hand are kept.
+- **Redo auto-assigned days** (first named "Start over"; still `StartOver` in the code): also removes what an earlier auto-assign placed, then plans again. Assignments made by hand are kept.
 
 In both modes:
 
 - Today and earlier days are never changed. A month that has fully passed cannot be auto-assigned.
 - A holiday that falls on a weekend is included only when both switches are on.
-- `Start over` also removes auto-assigned people from days the switches now leave out.
+- `Redo auto-assigned days` also removes auto-assigned people from days the switches now leave out.
 
 **How people are chosen.** Members are active accounts in the team. For each included day, the free ones are ranked, and the top ones fill
 the open places:

@@ -6,6 +6,7 @@ import { AutoAssignModal } from './AutoAssignModal'
 import { CalendarDayList } from './CalendarDayList'
 import { CalendarGrid } from './CalendarGrid'
 import { CalendarShapes } from './CalendarShapes'
+import { ClearMonthModal } from './ClearMonthModal'
 import { DayModal } from './DayModal'
 import { DaysOffModal } from './DaysOffModal'
 import { addMonths, isMonth, monthLabel } from './month'
@@ -31,7 +32,7 @@ interface Preview {
   message: string | null
 }
 
-type Dialog = { kind: 'day'; day: CalendarDay } | { kind: 'off' } | { kind: 'auto' } | { kind: 'leave'; teamId: string; month: string }
+type Dialog = { kind: 'day'; day: CalendarDay } | { kind: 'off' } | { kind: 'auto' } | { kind: 'clear' } | { kind: 'leave'; teamId: string; month: string }
 
 const Arrow = ({ back }: { back?: boolean }) => (
   <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">
@@ -130,6 +131,7 @@ export function CalendarPage() {
 
   // Before the month is there, the team says whether the buttons belong; they stay in place and wait for it.
   const manages = (calendar?.canManage ?? team.canManage) && !shown
+  const ahead = month >= (calendar?.today.slice(0, 7) ?? thisMonth)
   const lastMonth = calendar?.lastDay.slice(0, 7)
   const viewProps = { meId: user?.id, preview: shown?.plan ?? null }
 
@@ -139,10 +141,21 @@ export function CalendarPage() {
         <h1>Calendar</h1>
         {manages && (
           <div className="row">
+            {ahead && (
+              <button
+                type="button"
+                className="btn"
+                aria-label={`Clear ${monthLabel(month)}`}
+                disabled={!calendar}
+                onClick={(event) => open({ kind: 'clear' }, event.currentTarget)}
+              >
+                Clear
+              </button>
+            )}
             <button type="button" className="btn" disabled={!calendar} onClick={(event) => open({ kind: 'off' }, event.currentTarget)}>
               Add days off
             </button>
-            {month >= (calendar?.today.slice(0, 7) ?? thisMonth) && (
+            {ahead && (
               <button type="button" className="btn btn-primary" disabled={!calendar} onClick={(event) => open({ kind: 'auto' }, event.currentTarget)}>
                 Auto-assign
               </button>
@@ -246,6 +259,21 @@ export function CalendarPage() {
             onPlanned={(options, plan) => {
               setDialog(null)
               setPreview({ teamId: calendar.teamId, options, plan, message: null })
+            }}
+          />
+        )}
+      </Presence>
+      <Presence>
+        {calendar && dialog?.kind === 'clear' && (
+          <ClearMonthModal
+            calendar={calendar}
+            returnFocusTo={opener}
+            onStale={() => query.refetch()}
+            onClose={() => setDialog(null)}
+            onCleared={() => {
+              setDialog(null)
+              notify.success(`${monthLabel(calendar.month)} cleared.`)
+              refresh()
             }}
           />
         )}

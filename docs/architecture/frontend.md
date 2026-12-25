@@ -34,6 +34,7 @@ Slices: `auth`, `calendar`, `teams`, `holidays`, `users`, `roles`, `settings`, `
 | `CalendarGrid`, `CalendarDayList` | The month on a wide screen, and on a phone |
 | `DayModal`, `DaysOffModal` | Changing a day by hand; recording and removing days off |
 | `AutoAssignModal`, `PreviewBar` | The choices, then the plan with Save and Discard |
+| `ClearMonthModal` | The question before a month is cleared, with the numbers from `clearable.ts` |
 | `TotalsTable` | Days per person, before or with the plan |
 
 ## Adding a slice

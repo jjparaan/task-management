@@ -16,4 +16,6 @@ export const calendarApi = {
   preview: (teamId: string, options: AutoAssignOptions) => api<Plan>(`/calendar/${teamId}/auto-assign/preview`, { method: 'POST', body: options }),
   savePlan: (teamId: string, options: AutoAssignOptions, fingerprint: string) =>
     api<{ added: number; removed: number }>(`/calendar/${teamId}/auto-assign`, { method: 'POST', body: { ...options, fingerprint } }),
+  clearMonth: (teamId: string, month: string, expected: number) =>
+    api<{ removed: number }>(`/calendar/${teamId}/clear`, { method: 'POST', body: { month, expected } }),
 }

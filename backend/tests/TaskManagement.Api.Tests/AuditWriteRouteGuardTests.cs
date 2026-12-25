@@ -18,6 +18,7 @@ public class AuditWriteRouteGuardTests(ApiFactory factory) : IClassFixture<ApiFa
         "POST /api/calendar/{teamId:guid}/days-off",
         "DELETE /api/calendar/{teamId:guid}/days-off",
         "POST /api/calendar/{teamId:guid}/auto-assign",
+        "POST /api/calendar/{teamId:guid}/clear",
         "POST /api/admin/teams",
         "PUT /api/admin/teams/{id:guid}",
         "POST /api/admin/teams/{id:guid}/archive",

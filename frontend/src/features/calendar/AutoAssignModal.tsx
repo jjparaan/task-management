@@ -17,7 +17,7 @@ interface Props {
 
 const modes: { value: AutoAssignMode; label: string; hint: string }[] = [
   { value: 'FillEmpty', label: 'Fill empty places', hint: 'Keeps everyone already assigned and fills the days that are short.' },
-  { value: 'StartOver', label: 'Start over', hint: 'Also replaces what an earlier auto-assign placed after today. Days set by hand stay.' },
+  { value: 'StartOver', label: 'Redo auto-assigned days', hint: 'Also replaces what an earlier auto-assign placed after today. Days set by hand stay.' },
 ]
 
 /** The choices for a plan. It is only worked out and shown; saving comes after. */

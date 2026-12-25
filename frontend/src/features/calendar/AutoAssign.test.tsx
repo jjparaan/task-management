@@ -54,7 +54,7 @@ describe('auto-assign', () => {
     const dialog = await options(user)
     await user.click(within(dialog).getByRole('switch', { name: 'Include weekends' }))
     await user.click(within(dialog).getByRole('switch', { name: 'Include holidays' }))
-    await user.click(within(dialog).getByRole('radio', { name: 'Start over' }))
+    await user.click(within(dialog).getByRole('radio', { name: 'Redo auto-assigned days' }))
     await user.click(within(dialog).getByRole('button', { name: 'Preview plan' }))
 
     await screen.findByRole('region', { name: 'Plan for January 2027' })

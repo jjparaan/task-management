@@ -53,6 +53,7 @@ export interface DaysOffInput {
   confirm: boolean
 }
 
+/** `StartOver` is shown as "Redo auto-assigned days". */
 export type AutoAssignMode = 'FillEmpty' | 'StartOver'
 
 export interface AutoAssignOptions {

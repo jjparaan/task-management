@@ -32,6 +32,7 @@ public static class DependencyInjection
         services.AddScoped<AutoAssignBuilder>();
         services.AddScoped<GetAutoAssignPreview>();
         services.AddScoped<AutoAssign>();
+        services.AddScoped<ClearMonth>();
         services.AddScoped<FutureAssignments>();
 
         // Teams

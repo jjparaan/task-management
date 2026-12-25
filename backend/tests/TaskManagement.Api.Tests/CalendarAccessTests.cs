@@ -19,14 +19,15 @@ public class CalendarAccessTests(ApiFactory factory) : IClassFixture<ApiFactory>
             (await client.DeleteAsync($"{url}/days-off?userId={member}&from={day}")).StatusCode,
             (await client.PostJsonAsync($"{url}/auto-assign/preview", new { month = day[..7] })).StatusCode,
             (await client.PostJsonAsync($"{url}/auto-assign", new { month = day[..7], fingerprint = "old" })).StatusCode,
+            (await client.PostJsonAsync($"{url}/clear", new { month = day[..7], expected = 0 })).StatusCode,
         ];
     }
 
     private static readonly HttpStatusCode[] Everything =
-        [HttpStatusCode.OK, HttpStatusCode.NoContent, HttpStatusCode.OK, HttpStatusCode.OK, HttpStatusCode.OK, HttpStatusCode.Conflict];
+        [HttpStatusCode.OK, HttpStatusCode.NoContent, HttpStatusCode.OK, HttpStatusCode.OK, HttpStatusCode.OK, HttpStatusCode.Conflict, HttpStatusCode.OK];
 
-    /// <summary>The first route is the view; the other five are changes.</summary>
-    private static HttpStatusCode[] Refused(HttpStatusCode view, HttpStatusCode change) => [view, .. Enumerable.Repeat(change, 5)];
+    /// <summary>The first route is the view; the other six are changes.</summary>
+    private static HttpStatusCode[] Refused(HttpStatusCode view, HttpStatusCode change) => [view, .. Enumerable.Repeat(change, 6)];
 
     [Fact]
     public async Task Each_caller_reaches_exactly_their_own_teams()

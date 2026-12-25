@@ -27,6 +27,8 @@ public static class CalendarEndpoints
             (await getAutoAssignPreview.ExecuteAsync(teamId, request, caller.ToCurrentUser())).ToOk());
         manage.MapPost("/auto-assign", async (Guid teamId, AutoAssignRequest request, ClaimsPrincipal caller, AutoAssign autoAssign) =>
             (await autoAssign.ExecuteAsync(teamId, request, caller.ToCurrentUser())).ToOk());
+        manage.MapPost("/clear", async (Guid teamId, ClearMonthRequest request, ClaimsPrincipal caller, ClearMonth clearMonth) =>
+            (await clearMonth.ExecuteAsync(teamId, request, caller.ToCurrentUser())).ToOk());
         return app;
     }
 }

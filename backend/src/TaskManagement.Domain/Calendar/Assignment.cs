@@ -5,7 +5,7 @@ public enum AssignmentSource
     /// <summary>Chosen by a person; auto-assign never removes it.</summary>
     Manual,
 
-    /// <summary>Placed by auto-assign; "Start over" may replace it.</summary>
+    /// <summary>Placed by auto-assign; "Redo auto-assigned days" may replace it.</summary>
     Auto,
 }
 

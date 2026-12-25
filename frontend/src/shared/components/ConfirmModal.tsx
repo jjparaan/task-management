@@ -11,6 +11,8 @@ interface Props {
   cancel?: string
   danger?: boolean
   busy?: boolean
+  /** There is nothing to do: only Cancel works. */
+  disabled?: boolean
   error?: string | null
   returnFocusTo?: RefObject<HTMLElement | null>
   onConfirm: () => void
@@ -18,7 +20,7 @@ interface Props {
 }
 
 /** Asks before something that is hard to undo. */
-export function ConfirmModal({ title, children, action, cancel = 'Cancel', danger = true, busy = false, error, returnFocusTo, onConfirm, onClose }: Props) {
+export function ConfirmModal({ title, children, action, cancel = 'Cancel', danger = true, busy = false, disabled = false, error, returnFocusTo, onConfirm, onClose }: Props) {
   const headingId = useId()
   return (
     <Modal labelledBy={headingId} returnFocusTo={returnFocusTo} onClose={() => !busy && onClose()}>
@@ -34,7 +36,7 @@ export function ConfirmModal({ title, children, action, cancel = 'Cancel', dange
           <button type="button" className="btn" onClick={onClose} disabled={busy}>
             {cancel}
           </button>
-          <button type="button" className={danger ? 'btn btn-danger' : 'btn btn-primary'} onClick={onConfirm} disabled={busy}>
+          <button type="button" className={danger ? 'btn btn-danger' : 'btn btn-primary'} onClick={onConfirm} disabled={busy || disabled}>
             {action}
           </button>
         </div>

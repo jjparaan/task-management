@@ -33,6 +33,7 @@ public enum AutoAssignMode
     FillEmpty,
 
     /// <summary>Also takes back what an earlier auto-assign placed after today; days set by hand stay.</summary>
+    /// <remarks>Shown as "Redo auto-assigned days".</remarks>
     StartOver,
 }
 
@@ -47,3 +48,8 @@ public record AutoAssignPreviewDto(
     string Fingerprint, List<PlannedPersonDto> Added, List<PlannedPersonDto> Removed, List<ShortDay> ShortDays, List<PlanTotalDto> Totals);
 
 public record AutoAssignSavedDto(int Added, int Removed);
+
+/// <summary><c>Expected</c> is how many assignments the person was told would go.</summary>
+public record ClearMonthRequest(string? Month, int? Expected);
+
+public record MonthClearedDto(int Removed);

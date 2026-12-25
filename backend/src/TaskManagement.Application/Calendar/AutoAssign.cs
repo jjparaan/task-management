@@ -36,7 +36,7 @@ public sealed class AutoAssign(IAppDbContext db, TeamAccess access, AutoAssignBu
         }));
 
         var changes = new ChangeSet()
-            .Add("Mode", null, request.Mode == AutoAssignMode.StartOver ? "Start over" : "Fill empty places")
+            .Add("Mode", null, request.Mode == AutoAssignMode.StartOver ? "Redo auto-assigned days" : "Fill empty places")
             .Add("Include weekends", null, request.IncludeWeekends)
             .Add("Include holidays", null, request.IncludeHolidays)
             .Add("Days filled", null, plan.Added.Select(a => a.Date).Distinct().Count());

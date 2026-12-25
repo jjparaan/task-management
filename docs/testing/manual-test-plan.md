@@ -37,8 +37,10 @@ About 30 minutes. Use a local database, not real data.
 | 3.7 | Choose `Next month` during the preview | "Discard this plan?" |
 | 3.8 | `Save plan`, then reload the page | The plan is still there |
 | 3.9 | `Auto-assign` again with `Fill empty places` | "Every day is already filled" (or only the short days) |
-| 3.10 | `Auto-assign` with `Start over` and `Include weekends` | Hand-made assignments stay, weekends are filled and shared evenly |
+| 3.10 | `Auto-assign` with `Redo auto-assigned days` and `Include weekends` | Hand-made assignments stay, weekends are filled and shared evenly |
 | 3.11 | In two windows, open the same day; save a change in one, then in the other | The second is refused and shows the fresh names |
+| 3.12 | `Clear` on this month, then `Clear month` | The question says how many assignments go. After it, today and earlier days, days off and holidays are still there |
+| 3.13 | `Clear` on a month with nobody after today | "Nobody is assigned after today in this month", and only `Cancel` works |
 
 ## 4. Member
 
