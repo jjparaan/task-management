@@ -1,0 +1,72 @@
+# Manual test plan
+
+About 30 minutes. Use a local database, not real data.
+
+**Setup:** start the API and the front end (see the README) and open <http://localhost:5174>.
+
+## 1. Superadmin: set things up
+
+| # | Do | Expect |
+|---|---|---|
+| 1.1 | Sign in as the Superadmin with a wrong password once, then the right one | "Invalid username or password.", then the Calendar |
+| 1.2 | Look at the sidebar and open Administration | Calendar, then Teams, Holidays, Users, System Config, Roles, Audit log |
+| 1.3 | Users: add one PM, one Lead and four Members | Each appears in the list |
+| 1.4 | Teams: add "Alpha" with the Lead as lead and the four Members as members | One team, with four members |
+| 1.5 | Holidays: choose next year, then `Add usual holidays` | A tick list. After adding, the same list shows them as already listed |
+| 1.6 | System Config: set `calendar_members_per_day` to 0 and save, then to 2 | The first is refused with the allowed range, the second is saved |
+
+## 2. PM
+
+| # | Do | Expect |
+|---|---|---|
+| 2.1 | Sign in as the PM | No System Config and no Roles in the sidebar |
+| 2.2 | Users | The Superadmin is not listed. A PM account cannot be added |
+| 2.3 | Teams: add "Beta" and move a member of Alpha to it | The list says "Moves from Alpha". If they had later assignments, a question lists the days first |
+| 2.4 | Calendar: change the team | Both teams can be chosen and changed |
+
+## 3. Lead: the calendar
+
+| # | Do | Expect |
+|---|---|---|
+| 3.1 | Sign in as the Lead | Only Calendar in the sidebar, showing Alpha |
+| 3.2 | Next month: choose a day, tick one person, save | The day shows them and "1 of 2" |
+| 3.3 | `Add days off` for someone, over a week | The days show "Off: ..." |
+| 3.4 | Open one of those days | That person cannot be ticked: "Day off" |
+| 3.5 | `Add days off` on the day from 3.2 for the person assigned there | A question names the day before anything is removed |
+| 3.6 | `Auto-assign`, both switches off, `Preview plan` | New people are marked "New", weekends and holidays stay empty, totals are within one day of each other. Days off can make a small difference |
+| 3.7 | Choose `Next month` during the preview | "Discard this plan?" |
+| 3.8 | `Save plan`, then reload the page | The plan is still there |
+| 3.9 | `Auto-assign` again with `Fill empty places` | "Every day is already filled" (or only the short days) |
+| 3.10 | `Auto-assign` with `Start over` and `Include weekends` | Hand-made assignments stay, weekends are filled and shared evenly |
+| 3.11 | In two windows, open the same day; save a change in one, then in the other | The second is refused and shows the fresh names |
+
+## 4. Member
+
+| # | Do | Expect |
+|---|---|---|
+| 4.1 | Sign in as a Member | Only Calendar. Their own days are highlighted and marked "You" |
+| 4.2 | Look for buttons on days, days off, Auto-assign | None. Who is off is not shown |
+| 4.3 | Open `/users` in the address bar | "Access denied" |
+| 4.4 | Sign in as someone in no team | "You are not in a team yet. Ask your PM to add you." |
+
+## 5. Accounts and audit
+
+| # | Do | Expect |
+|---|---|---|
+| 5.1 | Enter a wrong password three times for a Member | The account is locked. Users > Edit > Unlock (as Superadmin) opens it again |
+| 5.2 | Switch off a Member who has later assignments | A question lists the days. Afterwards they are gone from those days and can no longer sign in |
+| 5.3 | Audit log as the PM: filter by area Calendar | Every change above, with names before and after. Nothing can be edited |
+
+## 6. Phone (375px wide)
+
+| # | Do | Expect |
+|---|---|---|
+| 6.1 | Open the Calendar | A list of days with today in view. No sideways scrolling |
+| 6.2 | Open the menu, a day, days off and Auto-assign | Everything fits and can be tapped |
+| 6.3 | Teams, Holidays, Users | Rows are cards, with a sort choice in the filter bar |
+
+## Known limits
+
+- A Superadmin account cannot be put in a team: PMs never see Superadmin accounts. A Superadmin can open every team's calendar.
+- Eid'l Fitr, Eid'l Adha, Chinese New Year and one-off holidays are added by hand once announced.
+- There are no notifications.

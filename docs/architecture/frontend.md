@@ -1,0 +1,43 @@
+# Front-end architecture
+
+Vertical slices. `@/` means `src/`.
+
+| Folder | Holds |
+|---|---|
+| `src/app` | The route table, providers and the layout with the sidebar. No business logic |
+| `src/features/<name>` | One capability: its pages, components, `api.ts`, `types.ts` and tests. `index.ts` is its public face |
+| `src/shared` | The API client, components, helpers and styles used by more than one slice |
+
+Slices: `auth`, `calendar`, `teams`, `holidays`, `users`, `roles`, `settings`, `audit`.
+
+**Dependency rules, enforced by ESLint:** `app` may use features and shared; a feature may use shared, and another feature only through its `index.ts` and only if it is on the list in `eslint.config.js`; `shared` uses neither.
+
+## How things are done
+
+- **Routes and menu.** `features/auth/access.ts` lists every module with its permission, path and label. The sidebar, the page someone lands on and the way back after signing in all follow it.
+- **Server data** goes through TanStack Query. Admin lists start with the key `['admin', ...]`, everything on the calendar with `['calendar', ...]`. A change elsewhere that shows on the calendar (a team, a holiday, a setting, a user) invalidates `['calendar']`.
+- **Forms.** `saveFailure` splits a failed save into field errors and one message for the form.
+- **Confirmations.** `ConfirmModal`, with a button named after the action. `ConfirmAssignmentsModal` answers the server's "are you sure?" and lists the days. Only one modal is open at a time: the question replaces the form, which keeps what was typed.
+- **Tables.** `data-table` with `SortableHeader` and `FilterBar`. Below 720px each row becomes a card and `SortSelect` replaces the headers.
+- **Styles.** One file, `shared/styles/global.css`. Colour is never the only sign: "New", "Removed", "You" and "Today" are also written.
+
+## Calendar slice
+
+| File | Does |
+|---|---|
+| `CalendarPage` | The team and month (kept in the address), which dialog is open, and the plan being previewed |
+| `dayView.ts` | What one day shows, for the grid and the phone list alike |
+| `CalendarGrid`, `CalendarDayList` | The month on a wide screen, and on a phone |
+| `DayModal`, `DaysOffModal` | Changing a day by hand; recording and removing days off |
+| `AutoAssignModal`, `PreviewBar` | The choices, then the plan with Save and Discard |
+| `TotalsTable` | Days per person, before or with the plan |
+
+## Adding a slice
+
+1. Create `src/features/<name>` with an `index.ts`.
+2. Add it to `SLICES` in `eslint.config.js`.
+3. Add its route in `app/App.tsx`, and its line in `features/auth/access.ts`.
+
+## Tests
+
+`renderApp(url)` renders the whole app at an address. `mockApi(routes)` replaces `fetch` and fails on any call without a route, and `signedIn(role)` provides the signed-in user. Tests find things the way a person does: by label, role and text.
