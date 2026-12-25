@@ -261,8 +261,14 @@ input[type='checkbox']:disabled { opacity: 0.55; cursor: not-allowed; }
   .roles-list-card { max-height: 14rem; }
 }
 
-.modal-backdrop { position: fixed; inset: 0; margin: 0; z-index: 50; display: flex; align-items: flex-start; justify-content: center; padding: 1rem; overflow-y: auto; background: rgba(20, 32, 43, 0.55); }
-.modal { width: 100%; max-width: 32rem; margin-top: max(0px, 6vh); }
+.modal-backdrop { position: fixed; inset: 0; margin: 0; z-index: 50; display: flex; align-items: flex-start; justify-content: center; padding: 1rem; overflow: hidden; background: rgba(20, 32, 43, 0.55); }
+/* Never taller than the window: a long dialog scrolls inside itself, with its buttons always in view. */
+.modal { display: flex; flex-direction: column; width: 100%; max-width: 32rem; max-height: calc(100vh - 6vh - 2rem); max-height: calc(100dvh - 6vh - 2rem); margin-top: 6vh; overflow-y: auto; overscroll-behavior: contain; }
+.modal > * { flex: none; }
+.modal > .stack > .row--actions:last-child { position: sticky; bottom: -1rem; z-index: 1; margin-bottom: -1rem; padding-block: 0.75rem 1rem; background: var(--color-surface); }
+/* A form whose list takes the room that is left and scrolls, so the dialog itself does not. */
+.modal > .modal-fill { display: flex; flex: 0 1 auto; flex-direction: column; min-height: 0; }
+.modal-fill > * { flex: none; }
 
 /* ---- motion: panels open from their button ----
    Only transform and opacity move, 120 to 200ms, closing faster than opening. Modal.tsx measures once and sets --from-x and --from-y. */
@@ -481,9 +487,33 @@ input[type='checkbox']:disabled { opacity: 0.55; cursor: not-allowed; }
 .num .sort-button { justify-content: flex-end; }
 
 
+/* ---- a team's people: one list with a Lead and a Member tick ---- */
+.modal-fill > .team-people { display: flex; flex: 0 1 auto; flex-direction: column; min-height: 14rem; }
+.team-people > * { flex: none; }
+.team-people__head { display: flex; align-items: baseline; justify-content: space-between; gap: 0.5rem; margin-bottom: 0.25rem; }
+.team-people__title { font-weight: 600; }
+.team-people > .field { margin-bottom: 0.5rem; }
+.team-people > .team-people__scroll { flex: 0 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; border: 1px solid var(--color-border); border-radius: 8px; }
+/* A long list keeps its height while a search narrows it, so the buttons do not jump. */
+.team-people--long > .team-people__scroll { flex-basis: 26rem; }
+.team-people__empty { margin: 0; padding: 0.75rem; }
+.team-people__table { width: 100%; border-collapse: separate; border-spacing: 0; }
+.team-people__table th { text-align: left; }
+.team-people__table thead th { position: sticky; top: 0; z-index: 1; padding: 0.5rem 0.75rem; background: #eef2f4; border-bottom: 1px solid var(--color-border); color: var(--color-muted); font-size: 0.875rem; }
+.team-people__table thead th:not(:first-child) { width: 4.75rem; padding-inline: 0; text-align: center; }
+.team-people__group th { padding: 0.625rem 0.75rem 0.25rem; color: var(--color-muted); font-size: 0.8125rem; font-weight: 600; }
+.team-people__table tbody th[scope='row'] { padding: 0.375rem 0.75rem; font-weight: 400; overflow-wrap: anywhere; }
+.team-people__table tbody tr:not(.team-people__group) > * { border-bottom: 1px solid var(--color-border); }
+.team-people__table tbody:last-child tr:last-child > * { border-bottom: 0; }
+.team-people__table tbody tr:not(.team-people__group):hover > * { background: #f9fbfb; }
+.team-people__table td { padding: 0; }
+.team-people__table td label { display: flex; align-items: center; justify-content: center; min-height: 44px; cursor: pointer; }
+.team-people__table td label:has(:disabled) { cursor: not-allowed; }
+.team-people__note { display: block; color: var(--color-muted); font-size: 0.8125rem; }
+
 /* ---- choosing people (PeoplePicker) and other tick lists: a list that scrolls inside itself ---- */
 .row--nowrap { flex-wrap: nowrap; }
-.people, .choices { min-width: 0; margin: 0; padding: 0; border: 0; }
+.people, .choices { min-width: 0; margin-inline: 0; padding: 0; border: 0; }
 .people > legend, .choices > legend { margin-bottom: 0.25rem; padding: 0; font-weight: 600; }
 .people > .field { margin-bottom: 0.5rem; }
 .people__count { margin-left: 0.25rem; color: var(--color-muted); font-size: 0.875rem; font-weight: 400; }
