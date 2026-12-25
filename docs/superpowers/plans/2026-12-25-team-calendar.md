@@ -38,7 +38,7 @@
 
 **Produces:** `GET /api/health` returning 200; `npm run dev`, `lint`, `typecheck`, `test`, `build` all working.
 
-- [ ] **Step 1:** Record the spec and this plan as the first commit on `main`, then create `feature/team-calendar`.
+- [ ] **Step 1:** Record the spec and this plan as the first commit on `master`, then create `feature/team-calendar`.
 - [ ] **Step 2:** Write failing tests: `PhilippineTimeTests` (15:59:59 UTC is the same Philippine day, 16:00:00 UTC is the next; `2027-01` parses, `2027-13`, `2027-1`, blank and null do not) and the ported dependency rules.
 - [ ] **Step 3:** Run `dotnet test backend/TaskManagement.slnx`. Expected: FAIL to compile (`PhilippineTime` missing).
 - [ ] **Step 4:** Implement, then add `scripts/set-local-secrets.ps1`:

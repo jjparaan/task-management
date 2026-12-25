@@ -18,6 +18,7 @@ import { ConfirmModal } from '@/shared/components/ConfirmModal'
 import { SelectFilter } from '@/shared/components/FilterBar'
 import { FirstLoad } from '@/shared/components/FirstLoad'
 import { Presence } from '@/shared/components/Presence'
+import { Shape } from '@/shared/components/Shapes'
 import { formatDateOnly, todayInManila } from '@/shared/lib/format'
 import { notify } from '@/shared/lib/notify'
 import { saveFailure } from '@/shared/lib/saveFailure'
@@ -107,7 +108,14 @@ export function CalendarPage() {
         </div>
       </Shell>
     )
-  if (teams.data && !team)
+  // No month yet: someone without a team would see it flash by.
+  if (teams.isPending)
+    return (
+      <Shell>
+        <FirstLoad pending label="Loading the calendar…" shapes={<Shape width="16rem" />} />
+      </Shell>
+    )
+  if (!team)
     return (
       <Shell>
         {can('teams') ? (
@@ -121,7 +129,7 @@ export function CalendarPage() {
     )
 
   // Before the month is there, the team says whether the buttons belong; they stay in place and wait for it.
-  const manages = (calendar?.canManage ?? team?.canManage ?? false) && !shown
+  const manages = (calendar?.canManage ?? team.canManage) && !shown
   const lastMonth = calendar?.lastDay.slice(0, 7)
   const viewProps = { meId: user?.id, preview: shown?.plan ?? null }
 
@@ -143,50 +151,41 @@ export function CalendarPage() {
         )}
       </div>
 
-      {team && teams.data ? (
-        <div className="cal-toolbar">
-          {teams.data.length > 1 ? (
-            <SelectFilter
-              id="calendar-team"
-              label="Team"
-              value={team.id}
-              onChange={(teamId) => go(teamId, month)}
-              options={teams.data.map((t) => ({ value: t.id, label: t.name }))}
-            />
-          ) : (
-            <p className="cal-toolbar__team">{team.name}</p>
+      <div className="cal-toolbar">
+        {teams.data.length > 1 ? (
+          <SelectFilter
+            id="calendar-team"
+            label="Team"
+            value={team.id}
+            onChange={(teamId) => go(teamId, month)}
+            options={teams.data.map((t) => ({ value: t.id, label: t.name }))}
+          />
+        ) : (
+          <p className="cal-toolbar__team">{team.name}</p>
+        )}
+        <div className="cal-toolbar__month">
+          {/* First, so that the arrows stay where they are when it appears. */}
+          {month !== thisMonth && (
+            <button type="button" className="btn cal-toolbar__today" onClick={() => go(team.id, thisMonth)}>
+              This month
+            </button>
           )}
-          <div className="cal-toolbar__month">
-            {/* First, so that the arrows stay where they are when it appears. */}
-            {month !== thisMonth && (
-              <button type="button" className="btn cal-toolbar__today" onClick={() => go(team.id, thisMonth)}>
-                This month
-              </button>
-            )}
-            <button type="button" className="btn cal-toolbar__arrow" aria-label="Previous month" title="Previous month" disabled={month <= '2000-01'} onClick={() => go(team.id, addMonths(month, -1))}>
-              <Arrow back />
-            </button>
-            <h2 aria-live="polite">{monthLabel(month)}</h2>
-            <button
-              type="button"
-              className="btn cal-toolbar__arrow"
-              aria-label="Next month"
-              title="Next month"
-              disabled={lastMonth !== undefined && month >= lastMonth}
-              onClick={() => go(team.id, addMonths(month, 1))}
-            >
-              <Arrow />
-            </button>
-          </div>
+          <button type="button" className="btn cal-toolbar__arrow" aria-label="Previous month" title="Previous month" disabled={month <= '2000-01'} onClick={() => go(team.id, addMonths(month, -1))}>
+            <Arrow back />
+          </button>
+          <h2 aria-live="polite">{monthLabel(month)}</h2>
+          <button
+            type="button"
+            className="btn cal-toolbar__arrow"
+            aria-label="Next month"
+            title="Next month"
+            disabled={lastMonth !== undefined && month >= lastMonth}
+            onClick={() => go(team.id, addMonths(month, 1))}
+          >
+            <Arrow />
+          </button>
         </div>
-      ) : (
-        <div className="cal-toolbar">
-          <span className={can('all_teams') ? 'cal-toolbar__team cal-toolbar__team--choice' : 'cal-toolbar__team'} />
-          <div className="cal-toolbar__month">
-            <h2>{monthLabel(month)}</h2>
-          </div>
-        </div>
-      )}
+      </div>
 
       {shown && (
         <PreviewBar
@@ -275,7 +274,9 @@ export function CalendarPage() {
 function Shell({ children }: { children: React.ReactNode }) {
   return (
     <div className="stack">
-      <h1>Calendar</h1>
+      <div className="row row--between">
+        <h1>Calendar</h1>
+      </div>
       {children}
     </div>
   )

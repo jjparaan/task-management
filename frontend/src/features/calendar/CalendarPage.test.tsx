@@ -155,6 +155,18 @@ describe('teams and months', () => {
     expect(await screen.findByRole('link', { name: 'Add a team' })).toHaveAttribute('href', '/teams')
   })
 
+  it('shows no month until it is known that there is a team, so that someone without one never sees it flash by', async () => {
+    let answer: (teams: ReturnType<typeof calendarTeam>[]) => void = () => {}
+    serve('PM', { 'GET /api/calendar/teams': () => new Promise<ReturnType<typeof calendarTeam>[]>((resolve) => (answer = resolve)) })
+    renderApp('/calendar')
+
+    expect(await screen.findByText('Loading the calendar…')).toBeInTheDocument()
+    expect(document.querySelector('.cal-grid, .cal-list, .cal-toolbar__month')).toBeNull()
+
+    answer([])
+    expect(await screen.findByRole('link', { name: 'Add a team' })).toBeInTheDocument()
+  })
+
   it('says so when the calendar cannot be loaded', async () => {
     serve('Lead', { [MONTH]: () => jsonResponse(500, {}) })
     renderApp(URL)
