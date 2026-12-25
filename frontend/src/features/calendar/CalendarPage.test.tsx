@@ -157,12 +157,14 @@ describe('teams and months', () => {
 
   it('shows no month until it is known that there is a team, so that someone without one never sees it flash by', async () => {
     let answer: (teams: ReturnType<typeof calendarTeam>[]) => void = () => {}
-    serve('PM', { 'GET /api/calendar/teams': () => new Promise<ReturnType<typeof calendarTeam>[]>((resolve) => (answer = resolve)) })
+    const api = serve('PM', { 'GET /api/calendar/teams': () => new Promise<ReturnType<typeof calendarTeam>[]>((resolve) => (answer = resolve)) })
     renderApp('/calendar')
 
     expect(await screen.findByText('Loading the calendar…')).toBeInTheDocument()
     expect(document.querySelector('.cal-grid, .cal-list, .cal-toolbar__month')).toBeNull()
 
+    // Before the request is out there is nobody to answer.
+    await waitFor(() => expect(api.callsTo('GET /api/calendar/teams')).toHaveLength(1))
     answer([])
     expect(await screen.findByRole('link', { name: 'Add a team' })).toBeInTheDocument()
   })

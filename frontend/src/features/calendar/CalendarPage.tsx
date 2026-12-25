@@ -76,10 +76,12 @@ export function CalendarPage() {
 
   const savePlan = useMutation({
     mutationFn: ({ teamId, options, plan }: Preview) => calendarApi.savePlan(teamId, options, plan.fingerprint),
-    onSuccess: () => {
+    onSuccess: async (_, { teamId, options }) => {
+      refresh()
+      // The plan stays until the saved month is here (joining the request just started). Without it the old days would show in between.
+      await queryClient.refetchQueries({ queryKey: calendarKey(teamId, options.month), exact: true }, { cancelRefetch: false })
       setPreview(null)
       notify.success('Plan saved.')
-      refresh()
     },
     onError: async (error, current) => {
       if (!(error instanceof ApiError) || error.status !== 409) {

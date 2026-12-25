@@ -90,6 +90,36 @@ describe('auto-assign', () => {
     await waitFor(() => expect(api.callsTo('GET /api/calendar/t1')).toHaveLength(2))
   })
 
+  it('keeps the plan on screen until the saved month has arrived, so the days never go back to how they were', async () => {
+    let saved = false
+    let arrive = () => {}
+    const month = calendar()
+    const after = { ...month, days: month.days.map((d) => (d.date === '2027-01-13' ? { ...d, people: [...d.people, { userId: 'u1', name: 'Ana Cruz', source: 'Auto' as const }] } : d)) }
+    const api = serve({
+      'GET /api/calendar/t1': () => (saved ? new Promise((resolve) => (arrive = () => resolve(after))) : month),
+      [SAVE]: () => {
+        saved = true
+        return { added: 1, removed: 1 }
+      },
+    })
+    const user = userEvent.setup()
+    const bar = await previewed(user)
+    const seen: number[] = []
+    const watch = new MutationObserver(() => screen.queryByRole('table', { name: 'Alpha, January 2027' }) && seen.push(within(day(13)).queryAllByText('Ana Cruz').length))
+    watch.observe(document.body, { childList: true, subtree: true, characterData: true })
+
+    await user.click(within(bar).getByRole('button', { name: 'Save plan' }))
+    await waitFor(() => expect(api.callsTo('GET /api/calendar/t1')).toHaveLength(2))
+    expect(within(day(13)).getByText('Ana Cruz')).toBeInTheDocument()
+    expect(screen.queryByText('Plan saved.')).not.toBeInTheDocument()
+
+    arrive()
+    expect(await screen.findByText('Plan saved.')).toBeInTheDocument()
+    watch.disconnect()
+    expect(bar).not.toBeInTheDocument()
+    expect(new Set(seen)).toEqual(new Set([1]))
+  })
+
   it('discards without sending anything', async () => {
     const user = userEvent.setup()
     const api = serve()
