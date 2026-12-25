@@ -1,0 +1,49 @@
+using TaskManagement.Domain.Calendar;
+
+namespace TaskManagement.Application.Calendar;
+
+/// <param name="IsMine">The caller is in the team or leads it: the team to open first.</param>
+public record CalendarTeamDto(Guid Id, string Name, bool CanManage, bool IsMine);
+
+public record CalendarPersonDto(string UserId, string Name, AssignmentSource Source);
+
+/// <param name="DaysOff">Who is off, by user id; null for someone who may only view (members do not see each other's days off).</param>
+public record CalendarDayDto(DateOnly Date, bool IsWeekend, string? Holiday, List<CalendarPersonDto> People, List<string>? DaysOff);
+
+/// <param name="CanAssign">An active member of the team. Others are listed because they have a day in this month.</param>
+public record CalendarMemberDto(string UserId, string Name, bool CanAssign, int Days, int SpecialDays);
+
+/// <param name="LastDay">The last day anyone can be assigned (a setting).</param>
+public record CalendarDto(
+    Guid TeamId, string TeamName, string Month, DateOnly Today, DateOnly LastDay, bool CanManage, int MembersPerDay,
+    List<CalendarDayDto> Days, List<CalendarMemberDto> Members);
+
+/// <param name="ExpectedUserIds">Who was on the day when the caller opened it; the save is refused if that is no longer so.</param>
+public record UpdateCalendarDayRequest(List<string>? UserIds, List<string>? ExpectedUserIds);
+
+/// <param name="To">Blank for a single day.</param>
+/// <param name="Confirm">Go ahead although the person is already assigned on some of the days.</param>
+public record DaysOffRequest(string? UserId, string? From, string? To, bool Confirm = false);
+
+public record DaysOffSavedDto(int Days);
+
+public enum AutoAssignMode
+{
+    /// <summary>Keeps everyone and fills the days that are short.</summary>
+    FillEmpty,
+
+    /// <summary>Also takes back what an earlier auto-assign placed after today; days set by hand stay.</summary>
+    StartOver,
+}
+
+/// <param name="Fingerprint">From the preview; needed to save, so what is saved is what was shown.</param>
+public record AutoAssignRequest(string? Month, bool IncludeWeekends, bool IncludeHolidays, AutoAssignMode Mode, string? Fingerprint = null);
+
+public record PlannedPersonDto(DateOnly Date, string UserId, string Name);
+
+public record PlanTotalDto(string UserId, string Name, int DaysBefore, int Days, int SpecialDays);
+
+public record AutoAssignPreviewDto(
+    string Fingerprint, List<PlannedPersonDto> Added, List<PlannedPersonDto> Removed, List<ShortDay> ShortDays, List<PlanTotalDto> Totals);
+
+public record AutoAssignSavedDto(int Added, int Removed);

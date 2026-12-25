@@ -14,6 +14,9 @@ public enum ResultKind
     /// <summary>Another write won a race; <see cref="Result{T}.Message"/> tells the caller what to do (HTTP 409).</summary>
     Conflict,
 
+    /// <summary>The change would remove assignments; the caller must repeat it with <c>confirm</c> (HTTP 409, <c>needsConfirmation</c>).</summary>
+    NeedsConfirmation,
+
     /// <summary>The caller could not be authenticated; <see cref="Result{T}.Message"/> says why (HTTP 401).</summary>
     Unauthorized,
 
@@ -31,7 +34,7 @@ public sealed class Result<T>
     private readonly T? _value;
     private readonly ValidationErrors? _errors;
 
-    private Result(ResultKind kind, T? value, ValidationErrors? errors, string? message)
+    internal Result(ResultKind kind, T? value, ValidationErrors? errors, string? message)
     {
         Kind = kind;
         _value = value;
@@ -50,6 +53,9 @@ public sealed class Result<T>
     /// <summary>The human-readable reason for a <see cref="ResultKind.Conflict"/>, <see cref="ResultKind.Unauthorized"/> or <see cref="ResultKind.Forbidden"/> result.</summary>
     public string? Message { get; }
 
+    /// <summary>The dates a <see cref="ResultKind.NeedsConfirmation"/> result is about.</summary>
+    public IReadOnlyList<DateOnly> Dates { get; internal init; } = [];
+
     public static Result<T> Success(T value) => new(ResultKind.Success, value, null, null);
 
     public static Result<T> Invalid(ValidationErrors errors) => new(ResultKind.Invalid, default, errors, null);
@@ -58,9 +64,17 @@ public sealed class Result<T>
 
     public static Result<T> Conflict(string message) => new(ResultKind.Conflict, default, null, message);
 
+    public static Result<T> NeedsConfirmation(string message, IReadOnlyList<DateOnly> dates) =>
+        new(ResultKind.NeedsConfirmation, default, null, message) { Dates = dates };
+
     public static Result<T> Unauthorized(string message) => new(ResultKind.Unauthorized, default, null, message);
 
     public static Result<T> Forbidden(string message) => new(ResultKind.Forbidden, default, null, message);
+
+    /// <summary>The same failure for a use case that returns something else. Not for a success, which has a value of its own.</summary>
+    public Result<TOther> As<TOther>() => IsSuccess
+        ? throw new InvalidOperationException("A success cannot be passed on as another type.")
+        : new Result<TOther>(Kind, default, _errors, Message) { Dates = Dates };
 
     public static implicit operator Result<T>(T value) => Success(value);
 

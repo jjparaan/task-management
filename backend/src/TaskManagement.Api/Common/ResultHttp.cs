@@ -15,6 +15,9 @@ public static class ResultHttp
         ResultKind.Invalid => result.Errors.ToProblem(),
         ResultKind.NotFound => Results.NotFound(),
         ResultKind.Conflict => Results.Problem(title: result.Message, statusCode: StatusCodes.Status409Conflict),
+        ResultKind.NeedsConfirmation => Results.Problem(
+            title: result.Message, statusCode: StatusCodes.Status409Conflict,
+            extensions: new Dictionary<string, object?> { ["needsConfirmation"] = true, ["dates"] = result.Dates }),
         ResultKind.Unauthorized => Results.Problem(title: result.Message, statusCode: StatusCodes.Status401Unauthorized),
         ResultKind.Forbidden => Results.Problem(title: result.Message, statusCode: StatusCodes.Status403Forbidden),
         _ => throw new InvalidOperationException($"Unhandled result kind {result.Kind}."),
