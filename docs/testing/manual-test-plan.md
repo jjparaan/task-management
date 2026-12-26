@@ -47,7 +47,7 @@ About 30 minutes. Use a local database, not real data.
 | 3.16 | The same for several days, with `No replacement` on one | The message says one day has no replacement, and that day shows as short |
 | 3.17 | `Remove` it under "Recorded in" | The mark goes; whoever covered stays |
 | 3.18 | In any date field, page to another month and choose `Today` | Today is filled in |
-| 3.19 | On a computer, drag a name to another day | `Changes to` and the month appear above the calendar. The name is "New" there and "Removed" where it was |
+| 3.19 | On a computer, drag a name to another day | `Changes to` and the month appear above the calendar. The name follows the mouse while you hold it, and Esc puts it back. After you drop it, it is "New" there and "Removed" where it was |
 | 3.20 | Drag a name onto a name on another day | The two swap |
 | 3.21 | Hold a name over a day off of that person, then over a day they already have | The day says why, and letting go changes nothing |
 | 3.22 | Move a name so that a day is short, or one person gets two more weekend days than another | A light yellow list names what is off. `Save plan` still works |

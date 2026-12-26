@@ -1,6 +1,6 @@
-import { createEvent, fireEvent, screen, waitFor, within } from '@testing-library/react'
+import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Calendar } from './types'
 import { signedIn } from '@/shared/test/auth'
 import { calendar, calendarTeam, plan } from '@/shared/test/calendar'
@@ -8,7 +8,12 @@ import { jsonResponse, mockApi } from '@/shared/test/mockApi'
 import { renderApp } from '@/shared/test/render'
 import { stubPhone } from '@/shared/test/screenWidth'
 
-afterEach(() => vi.unstubAllGlobals())
+// jsdom has no pointer events.
+beforeEach(() => vi.stubGlobal('PointerEvent', class extends MouseEvent {}))
+afterEach(() => {
+  vi.unstubAllGlobals()
+  Reflect.deleteProperty(document, 'elementFromPoint')
+})
 
 const MONTH = 'GET /api/calendar/t1'
 const SAVE = 'PUT /api/calendar/t1/days'
@@ -27,21 +32,22 @@ const table = () => screen.findByRole('table', { name: 'Alpha, January 2027' })
 const cell = (day: number) => screen.getAllByRole('cell').find((td) => td.querySelector('.cal-day__open, .cal-day__number')?.textContent === String(day))!
 const person = (day: number, name: string) => within(cell(day)).getByText(name).closest('li')!
 
-/** jsdom has no DataTransfer: a stand-in goes along with every event. */
-function drag(from: HTMLElement, to: HTMLElement, drop = true) {
-  const dataTransfer = { setData: () => {}, effectAllowed: '', dropEffect: '' }
-  fireEvent.dragStart(from, { dataTransfer })
-  // Each has to be accepted: a quick drop comes after the first of them alone.
-  const enter = createEvent.dragEnter(to, { dataTransfer })
-  fireEvent(to, enter)
-  const over = createEvent.dragOver(to, { dataTransfer })
-  fireEvent(to, over)
-  expect(enter.defaultPrevented).toBe(over.defaultPrevented)
-  const note = to.closest('td')!.querySelector('.cal-drop')?.textContent
-  // A browser drops only where the drag over was accepted.
-  if (drop && over.defaultPrevented) fireEvent.drop(to, { dataTransfer })
-  else fireEvent.dragEnd(from, { dataTransfer })
-  return { accepted: over.defaultPrevented, note }
+/** Presses the mouse on a name and moves it. jsdom has no layout, so what lies under the pointer is given. */
+function hold(from: HTMLElement, to: HTMLElement, distance = 100) {
+  Object.defineProperty(document, 'elementFromPoint', { configurable: true, value: () => to })
+  fireEvent.pointerDown(from, { button: 0, buttons: 1, clientX: 200, clientY: 300 })
+  fireEvent.pointerMove(from, { buttons: 1, clientX: 200 + distance, clientY: 300 })
+}
+function release(on: HTMLElement) {
+  fireEvent.pointerUp(on, { button: 0, clientX: 300, clientY: 300 })
+  fireEvent.click(on) // as a browser does after a release
+}
+function drag(from: HTMLElement, to: HTMLElement) {
+  hold(from, to)
+  const note = to.closest('td')!.querySelector('.cal-drop')
+  const seen = { accepted: note !== null && !note.classList.contains('cal-drop--no'), note: note?.textContent }
+  release(to)
+  return seen
 }
 
 describe('dragging names', () => {
@@ -207,11 +213,38 @@ describe('dragging names', () => {
     expect(screen.queryByRole('region', { name: 'Notes' })).not.toBeInTheDocument()
   })
 
+  it('shows the held name at the pointer, and Escape puts it back', async () => {
+    serve()
+    renderApp(URL)
+    await table()
+    const ana = person(12, 'Ana Cruz')
+    hold(ana, cell(13))
+    expect(document.querySelector('.cal-ghost')).toHaveTextContent('Ana Cruz')
+    expect(ana).toHaveClass('cal-person--held')
+
+    fireEvent.keyDown(document.body, { key: 'Escape' })
+    expect(document.querySelector('.cal-ghost')).toBeNull()
+    release(ana)
+    expect(screen.queryByRole('region', { name: /^Changes to/ })).not.toBeInTheDocument()
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  })
+
+  it('takes a press that hardly moves for a click', async () => {
+    serve()
+    renderApp(URL)
+    await table()
+    const ana = person(12, 'Ana Cruz')
+    hold(ana, ana, 3)
+    expect(document.querySelector('.cal-ghost')).toBeNull()
+    release(ana)
+    expect(await screen.findByRole('dialog')).toHaveTextContent('Tue, Jan 12, 2027')
+  })
+
   it('is not there for a member, for past days or on a phone', async () => {
     serve({}, false)
     const { unmount } = renderApp(URL)
     await table()
-    expect(document.querySelector('[draggable]')).toBeNull()
+    expect(document.querySelector('.cal-person--pick')).toBeNull()
     expect(screen.queryByText(/^Drag a name/)).not.toBeInTheDocument()
     unmount()
 
@@ -220,13 +253,13 @@ describe('dragging names', () => {
     const again = renderApp(URL)
     await table()
     expect(screen.getByText(/^Drag a name/)).toBeInTheDocument()
-    expect(person(5, 'Ana Cruz')).not.toHaveAttribute('draggable')
+    expect(person(5, 'Ana Cruz')).not.toHaveClass('cal-person--pick')
     again.unmount()
 
     stubPhone()
     renderApp(URL)
     await screen.findByRole('list', { name: 'Alpha, January 2027' })
-    expect(document.querySelector('[draggable]')).toBeNull()
+    expect(document.querySelector('.cal-person--pick')).toBeNull()
     expect(screen.queryByText(/^Drag a name/)).not.toBeInTheDocument()
   })
 })

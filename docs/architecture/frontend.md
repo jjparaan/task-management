@@ -35,6 +35,7 @@ Slices: `auth`, `calendar`, `teams`, `holidays`, `users`, `roles`, `settings`, `
 | `CalendarPage` | The team and month (kept in the address), which dialog is open, and the plan being previewed |
 | `dayView.ts` | What one day shows, for the grid and the phone list alike |
 | `CalendarGrid`, `CalendarDayList` | The month on a wide screen, where names can be dragged, and on a phone |
+| `useNameDrag.ts` | Follows the mouse while a name is dragged. It does not use the browser's own drag and drop, which hands the drag to the system: in one Chrome it ended as soon as it began |
 | `moves.ts` | The rules of dragging, without any screen: where a name may go, the month with the moves in it, the warnings, and the list of moves the reasons belong to |
 | `notes.ts`, `DayNotes` | What a saved move says on each of its days, and the list in the day's window |
 | `DayModal`, `DaysOffModal` | Changing a day by hand; recording planned days off |
