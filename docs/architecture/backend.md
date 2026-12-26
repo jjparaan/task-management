@@ -28,7 +28,7 @@ Api  ->  Infrastructure  ->  Application  ->  Domain
 - `Domain/Calendar/AutoAssignPlanner.cs` is a pure function: people, days and history in, a plan out. The same input always gives the same plan. The rules are in section 5 of the [spec](../superpowers/specs/2026-12-25-team-calendar-design.md), and `AutoAssignPlannerTests` checks them, including on random months.
 - `AutoAssignBuilder` gathers its input from the database.
 - The preview returns a **fingerprint** of the plan. Saving locks the team's row, works the plan out again and compares fingerprints. If they differ, nothing is saved and the client shows the new plan. So what is saved is always what was on screen.
-- Names moved on the plan travel beside the fingerprint and are applied after the check, by `MovedDays`. `MovePeople` uses the same class for a saved calendar, so both have the same rules.
+- Names moved on the plan travel beside the fingerprint and are applied after the check, by `MovedDays`. `MovePeople` uses the same class for a saved calendar, so both have the same rules. `MoveNotes` does the same for the note each move leaves.
 - Every change to a team's days takes the same row lock, so two people saving at once cannot both win.
 
 ## Notifications

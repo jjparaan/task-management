@@ -54,16 +54,19 @@ About 30 minutes. Use a local database, not real data.
 | 3.23 | `Undo last move`, then `Discard` | One step back, then the calendar as it was |
 | 3.24 | `Auto-assign`, `Preview plan`, drag a name, `Save plan`, reload | The plan is saved with the moved name |
 | 3.25 | `Add days off`: `Remove` on a leave of several days, tick two, `Remove 2 days` | Only those two go |
+| 3.26 | Move two names, type a reason under `Why?` for one, `Save plan` | Both names have a note icon. Pointing at it shows where they came from, and the reason |
+| 3.27 | Open the day a name was moved to, then the day it left | `Notes` on both: the move, the reason or "No reason given", who did it and when |
+| 3.28 | Sign in as a member of that team | No icons and no notes |
 
 ### The bell
 
 | # | Do | Expect |
 |---|---|---|
-| 3.26 | As the Superadmin, set `notification_empty_month_days` to 31. As the Lead, `Clear` next month | The bell shows 1. Its list says "Alpha: nobody is assigned in" and the month |
-| 3.27 | Go to another month, then choose the notification | It opens next month. The badge goes, and the row is no longer shaded |
-| 3.28 | Assign one person on any day of next month | The notification disappears |
-| 3.29 | Empty that day again | It is back, unread |
-| 3.30 | Set `notification_empty_month_days` to 0 | Next month is not in the bell |
+| 3.29 | As the Superadmin, set `notification_empty_month_days` to 31. As the Lead, `Clear` next month | The bell shows 1. Its list says "Alpha: nobody is assigned in" and the month |
+| 3.30 | Go to another month, then choose the notification | It opens next month. The badge goes, and the row is no longer shaded |
+| 3.31 | Assign one person on any day of next month | The notification disappears |
+| 3.32 | Empty that day again | It is back, unread |
+| 3.33 | Set `notification_empty_month_days` to 0 | Next month is not in the bell |
 
 ## 4. Member
 
@@ -80,7 +83,7 @@ About 30 minutes. Use a local database, not real data.
 |---|---|---|
 | 5.1 | Enter a wrong password three times for a Member | The account is locked. Users > Edit > Unlock (as Superadmin) opens it again |
 | 5.2 | Switch off a Member who has later assignments | A question lists the days. Afterwards they are gone from those days and can no longer sign in |
-| 5.3 | Audit log as the PM: filter by area Calendar | Every change above, with names before and after. Nothing can be edited |
+| 5.3 | Audit log as the PM: filter by area Calendar | Every change above, with names before and after, and the reasons for moved names. Nothing can be edited |
 
 ## 6. Phone (375px wide)
 

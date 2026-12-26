@@ -1,4 +1,4 @@
-import type { Calendar, CalendarDay, DayPeople, Plan, PlannedPerson } from './types'
+import type { Calendar, CalendarDay, DayPeople, MoveNoteInput, Plan, PlannedPerson } from './types'
 import { formatDateOnly } from '@/shared/lib/format'
 
 /** A name picked up from one day. */
@@ -11,6 +11,16 @@ export interface Picked {
 export interface Move extends Picked {
   to: string
   swapWith?: string
+  /** Why, if the person said so. */
+  reason?: string
+}
+
+/** A move as it reads afterwards: a name dragged on from where it was just dropped is still one move. */
+export interface MoveLine extends Move {
+  /** Which of the moves holds its reason. */
+  index: number
+  name: string
+  swapName?: string
 }
 
 /** Who is on each day (by date), as user ids. */
@@ -23,6 +33,8 @@ export interface Draft {
   unfilled: Plan['shortDays']
   /** The days that were changed by hand, for saving. */
   days: DayPeople[]
+  /** The same changes move by move, for the reasons. */
+  lines: MoveLine[]
   /** How many names were moved. */
   moved: number
   /** What the moves made worse, in words. */
@@ -69,24 +81,47 @@ function apply(board: Board, { userId, from, to, swapWith }: Move) {
 }
 
 /** The days after these moves. One that no longer fits, because the calendar changed under it, is left out. */
-function moved(calendar: Calendar, base: Board, moves: Move[]): Board {
+function replay(calendar: Calendar, base: Board, moves: Move[]) {
   const board: Board = new Map(base)
-  for (const move of moves) if (board.get(move.from)?.includes(move.userId) && !refusal(calendar, board, move)) apply(board, move)
-  return board
+  const lines: Omit<MoveLine, 'name'>[] = []
+  moves.forEach((move, index) => {
+    if (!board.get(move.from)?.includes(move.userId) || refusal(calendar, board, move)) return
+    apply(board, move)
+    addLine(lines, move, index)
+  })
+  return { board, lines }
 }
+
+/** Adds a move to the list, joined to the one it carries on from. One that is taken back leaves nothing. */
+function addLine(lines: Omit<MoveLine, 'name'>[], move: Move, index: number) {
+  const lastWith = (userId: string, date: string) =>
+    lines.reduce((found, l, i) => ((l.userId === userId || l.swapWith === userId) && (l.from === date || l.to === date) ? i : found), -1)
+  const at = lastWith(move.userId, move.from)
+  const last = lines[at]
+  if (last && !move.swapWith && !last.swapWith && last.to === move.from) {
+    if (last.from === move.to) lines.splice(at, 1)
+    else lines[at] = { ...last, to: move.to }
+  } else if (last?.swapWith && move.swapWith && at === lastWith(move.swapWith, move.to) && [last.from, last.to].includes(move.to)) lines.splice(at, 1)
+  else lines.push({ ...move, index })
+}
+
+/** What is stored about these moves. */
+export const notesOf = (lines: MoveLine[]): MoveNoteInput[] =>
+  lines.map(({ userId, from, to, swapWith, reason }) => ({ userId, from, to, swapWith: swapWith ?? null, reason: reason?.trim() || null }))
 
 /** For a name that is held: why it cannot be dropped on a day, or on someone there. Null when it can. */
 export function dropCheck(calendar: Calendar, plan: Plan | null, moves: Move[], held: Picked): (to: string, swapWith?: string) => string | null {
-  const board = moved(calendar, boardOf(calendar, plan), moves)
+  const { board } = replay(calendar, boardOf(calendar, plan), moves)
   return (to, swapWith) => refusal(calendar, board, { ...held, to, swapWith })
 }
 
 /** Works out what the calendar looks like with these moves made on top of the plan (if any). */
 export function draftOf(calendar: Calendar, auto: Plan | null, moves: Move[]): Draft {
   const base = boardOf(calendar, auto)
-  const board = moved(calendar, base, moves)
+  const { board, lines } = replay(calendar, base, moves)
   const names = new Map([...calendar.members, ...calendar.days.flatMap((d) => d.people)].map((p) => [p.userId, p.name]))
-  const person = (date: string, userId: string): PlannedPerson => ({ date, userId, name: names.get(userId) ?? 'Someone' })
+  const nameOf = (userId: string) => names.get(userId) ?? 'Someone'
+  const person = (date: string, userId: string): PlannedPerson => ({ date, userId, name: nameOf(userId) })
   const without = (ids: string[], others: string[]) => ids.filter((id) => !others.includes(id))
 
   const added: PlannedPerson[] = []
@@ -135,6 +170,7 @@ export function draftOf(calendar: Calendar, auto: Plan | null, moves: Move[]): D
     },
     unfilled,
     days,
+    lines: lines.map((line) => ({ ...line, name: nameOf(line.userId), swapName: line.swapWith && nameOf(line.swapWith) })),
     moved: count,
     warnings: [...unevenSpecial(calendar, base, board, specialDates), ...badDays],
   }

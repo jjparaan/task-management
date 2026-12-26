@@ -1,3 +1,4 @@
+import { noteFor } from './notes'
 import type { Calendar, CalendarDay, Plan } from './types'
 
 export interface DayPerson {
@@ -6,6 +7,8 @@ export interface DayPerson {
   mine: boolean
   /** `new` and `removed` appear only while a plan is previewed. */
   state: 'kept' | 'new' | 'removed'
+  /** How they came to be here, when they were moved by hand. */
+  note: string | null
 }
 
 export interface DayView {
@@ -26,10 +29,16 @@ export interface DayView {
 export function dayView(day: CalendarDay, calendar: Calendar, meId: string | undefined, plan: Plan | null): DayView {
   const removed = new Set(plan?.removed.filter((p) => p.date === day.date).map((p) => p.userId))
   const people: DayPerson[] = [
-    ...day.people.map((p) => ({ id: p.userId, name: p.name, mine: p.userId === meId, state: removed.has(p.userId) ? ('removed' as const) : ('kept' as const) })),
+    ...day.people.map((p) => ({
+      id: p.userId,
+      name: p.name,
+      mine: p.userId === meId,
+      state: removed.has(p.userId) ? ('removed' as const) : ('kept' as const),
+      note: noteFor(calendar, day.date, p.userId),
+    })),
     ...(plan?.added ?? [])
       .filter((p) => p.date === day.date)
-      .map((p) => ({ id: p.userId, name: p.name, mine: p.userId === meId, state: 'new' as const })),
+      .map((p) => ({ id: p.userId, name: p.name, mine: p.userId === meId, state: 'new' as const, note: null })),
   ]
   const present = people.filter((p) => p.state !== 'removed').length
   const needed = calendar.membersPerDay

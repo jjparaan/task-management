@@ -15,6 +15,12 @@ export function DayCount({ view }: { view: DayView }) {
   )
 }
 
+const noteIcon = (
+  <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false">
+    <path d="M5 4h14v11l-5 5H5zM14 20v-5h5M8.5 9h7M8.5 12.5h4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+  </svg>
+)
+
 /** What a day holds, the same in the month grid and in the phone's list: the holiday, the people and who is off. */
 export function DayContent({ holiday, view, personProps }: { holiday: string | null; view: DayView; personProps?: (person: DayPerson) => HTMLAttributes<HTMLLIElement> }) {
   return (
@@ -28,6 +34,12 @@ export function DayContent({ holiday, view, personProps }: { holiday: string | n
             return (
               <li key={`${person.state}-${person.id}`} {...props} className={names.filter(Boolean).join(' ')}>
                 <span className="cal-person__name">{person.name}</span>
+                {person.note && person.state === 'kept' && (
+                  <span className="cal-person__note" title={person.note}>
+                    {noteIcon}
+                    <span className="sr-only">{person.note}</span>
+                  </span>
+                )}
                 {person.mine && <span className="cal-tag">You</span>}
                 {person.state === 'new' && <span className="cal-tag">New</span>}
                 {person.state === 'removed' && <span className="cal-tag">Removed</span>}

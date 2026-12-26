@@ -37,6 +37,7 @@ export function calendar(overrides: Partial<Calendar> = {}): Calendar {
       { userId: 'u2', name: 'Ben Diaz', canAssign: true, days: 2, specialDays: 0 },
       { userId: 'u3', name: 'Cara Lim', canAssign: true, days: 2, specialDays: 0 },
     ],
+    notes: canManage ? [] : null,
     ...overrides,
   }
 }

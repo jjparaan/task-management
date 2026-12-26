@@ -67,9 +67,11 @@ describe('dragging names', () => {
     expect(person(13, 'Ana Cruz')).toHaveTextContent('New')
     expect(api.callsTo(SAVE)).toHaveLength(0)
 
+    await user.type(within(bar).getByRole('textbox', { name: 'Ana Cruz: Tue, Jan 12 to Wed, Jan 13' }), 'Training on Tuesday')
     await user.click(within(bar).getByRole('button', { name: 'Save plan' }))
     expect(await screen.findByText('Plan saved.')).toBeInTheDocument()
     expect(api.callsTo(SAVE)[0].body).toEqual({
+      notes: [{ userId: 'u1', from: '2027-01-12', to: '2027-01-13', swapWith: null, reason: 'Training on Tuesday' }],
       days: [
         { date: '2027-01-12', userIds: ['u2'], expectedUserIds: ['u1', 'u2'] },
         { date: '2027-01-13', userIds: ['u3', 'u1'], expectedUserIds: ['u3'] },
@@ -90,10 +92,15 @@ describe('dragging names', () => {
     expect(within(bar).queryByRole('status')).not.toBeInTheDocument()
     expect(person(12, 'Cara Lim')).toHaveTextContent('New')
 
+    const why = within(bar).getByRole('textbox', { name: 'Ana Cruz (Tue, Jan 12) and Cara Lim (Wed, Jan 13) swapped' })
+    await user.type(why, 'Asked')
     drag(person(13, 'Ana Cruz'), cell(20))
+    expect(within(bar).getAllByRole('textbox')[0]).toHaveAccessibleName('Ana Cruz: Wed, Jan 13 to Wed, Jan 20')
     expect(within(bar).getByRole('status')).toHaveTextContent('Wed, Jan 13 is short: 0 of 2.')
     await user.click(within(bar).getByRole('button', { name: 'Undo last move' }))
     expect(within(bar).queryByRole('status')).not.toBeInTheDocument()
+    expect(within(bar).getAllByRole('textbox')).toEqual([why])
+    expect(why).toHaveValue('Asked')
 
     await user.click(within(bar).getByRole('button', { name: 'Discard' }))
     expect(bar).not.toBeInTheDocument()
@@ -131,6 +138,8 @@ describe('dragging names', () => {
     expect(await screen.findByText('Plan saved.')).toBeInTheDocument()
     expect(api.callsTo('POST /api/calendar/t1/auto-assign')[0].body).toMatchObject({
       fingerprint: 'fp-1',
+      // The reason is optional.
+      notes: [{ userId: 'u1', from: '2027-01-13', to: '2027-01-18', swapWith: null, reason: null }],
       moves: [
         { date: '2027-01-13', userIds: ['u3'], expectedUserIds: ['u3', 'u1'] },
         { date: '2027-01-18', userIds: ['u1'], expectedUserIds: [] },
@@ -166,12 +175,36 @@ describe('dragging names', () => {
     expect((api.callsTo(SAVE)[1].body as { days: unknown[] }).days[1]).toEqual({ date: '2027-01-13', userIds: ['u1'], expectedUserIds: [] })
   })
 
+  it('shows on both days, and beside the name, why it was moved', async () => {
+    const note = { id: 'n1', userId: 'u1', name: 'Ana Cruz', from: '2027-01-18', to: '2027-01-12', swapWith: null, swapName: null, reason: 'Training on Monday', by: 'Paula Reyes', at: '2026-12-26T02:00:00Z' }
+    const swap = { ...note, id: 'n2', from: '2027-01-13', to: '2027-01-14', swapWith: 'u3', swapName: 'Cara Lim', reason: null }
+    serve({ [MONTH]: () => calendar({ notes: [note, swap] }) })
+    const user = userEvent.setup()
+    renderApp(URL)
+    await table()
+    expect(within(person(12, 'Ana Cruz')).getByTitle('Moved from Mon, Jan 18: Training on Monday')).toBeInTheDocument()
+    expect(within(person(13, 'Cara Lim')).getByTitle('Moved from Thu, Jan 14')).toBeInTheDocument()
+    expect(within(person(12, 'Ben Diaz')).queryByTitle(/Moved/)).not.toBeInTheDocument()
+
+    const read = async (day: string) => {
+      await user.click(screen.getByRole('button', { name: `Change ${day}` }))
+      const text = (await screen.findByRole('region', { name: 'Notes' })).textContent
+      await user.click(screen.getByRole('button', { name: 'Cancel' }))
+      await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+      return text
+    }
+    expect(await read('Tue, Jan 12')).toMatch(/Ana Cruz moved here from Mon, Jan 18\..*Training on Monday.*Paula Reyes, .*2026/)
+    expect(await read('Mon, Jan 18')).toContain('Ana Cruz moved to Tue, Jan 12.')
+    expect(await read('Wed, Jan 13')).toMatch(/Cara Lim took the place of Ana Cruz, who moved to Thu, Jan 14\..*No reason given\./)
+  })
+
   it('still opens the day when a name is clicked', async () => {
     serve()
     renderApp(URL)
     await table()
     await userEvent.setup().click(person(12, 'Ana Cruz'))
     expect(await screen.findByRole('dialog')).toHaveTextContent('Tue, Jan 12, 2027')
+    expect(screen.queryByRole('region', { name: 'Notes' })).not.toBeInTheDocument()
   })
 
   it('is not there for a member, for past days or on a phone', async () => {

@@ -29,14 +29,18 @@ public sealed class AutoAssign(IAppDbContext db, TeamAccess access, AutoAssignBu
         if (plan.Fingerprint != request.Fingerprint) return Result<AutoAssignSavedDto>.Conflict(Stale);
 
         var errors = new ValidationErrors();
-        var moves = MovedDays.Read(request.Moves, PhilippineTime.Today(clock), plan.Month.AddMonths(1).AddDays(-1), errors);
+        var today = PhilippineTime.Today(clock);
+        var moves = MovedDays.Read(request.Moves, today, plan.Month.AddMonths(1).AddDays(-1), errors);
         if (!errors.Any && moves.Any(m => m.Date < plan.Month)) errors.Add("days", "Move names within the month of the plan.");
+        if (errors.Any) return errors;
+        var notes = MoveNotes.Read(request.Notes, moves, today, plan.Names, errors);
         if (errors.Any) return errors;
         var assignments = new AssignmentChanges(plan.Added.ToDictionary(a => a, _ => AssignmentSource.Auto), plan.Removed.ToHashSet());
         if (!await MovedDays.ApplyAsync(db, teamId, moves, assignments, plan.Accounts, errors)) return Result<AutoAssignSavedDto>.Conflict(Stale);
         if (errors.Any) return errors;
         if (assignments.Added.Count == 0 && assignments.Removed.Count == 0) return new AutoAssignSavedDto(0, 0);
         db.Store(assignments, teamId, caller, clock);
+        db.Store(notes, teamId, caller, clock);
 
         var changes = new ChangeSet()
             .Add("Mode", null, request.Mode == AutoAssignMode.StartOver ? "Redo auto-assigned days" : "Fill empty places")
@@ -44,7 +48,7 @@ public sealed class AutoAssign(IAppDbContext db, TeamAccess access, AutoAssignBu
             .Add("Include holidays", null, request.IncludeHolidays)
             .Add("Days filled", null, plan.Added.Select(a => a.Date).Distinct().Count());
         foreach (var total in plan.Totals) changes.Add(total.Name, total.DaysBefore, total.Days);
-        moves.AddTo(changes, plan.Names);
+        notes.AddTo(moves.AddTo(changes, plan.Names), plan.Names);
         audit.Record(new AuditRecord(
             AuditAreas.Calendar, "calendar.auto_assigned",
             $"Auto-assigned {plan.Month.ToString("MMMM yyyy", CultureInfo.InvariantCulture)} for {reach.Team.Name}", "Team", teamId.ToString(), reach.Team.Name,

@@ -21,6 +21,7 @@ public interface IAppDbContext
     DbSet<TeamMember> TeamMembers { get; }
     DbSet<Assignment> Assignments { get; }
     DbSet<DayOff> DaysOff { get; }
+    DbSet<MoveNote> MoveNotes { get; }
     DbSet<Holiday> Holidays { get; }
     DbSet<NotificationRead> NotificationReads { get; }
     DbSet<SystemSetting> SystemSettings { get; }

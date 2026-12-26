@@ -82,7 +82,7 @@ on today and later days.
 |---|---|
 | `calendar.day_changed` | The team and date, with the names before and after |
 | `calendar.auto_assigned` | One entry per run: team, month, the options used, days filled, and each person's total before and after |
-| `calendar.people_moved` | One entry per save: team, month, and the names before and after on each changed day |
+| `calendar.people_moved` | One entry per save: team, month, the names before and after on each changed day, and any reasons given |
 | `calendar.month_cleared` | One entry: team, month, and whose assignments went on which days |
 | `calendar.days_off_added`, `calendar.days_off_removed` | The person, the dates, and any assignments removed as a result |
 | `calendar.unexpected_leave_added` | The person, the dates, and who covers each day |
@@ -116,6 +116,11 @@ list.
 - A light warning lists what the moves have made worse: weekends and holidays no longer even, or a day now short or over. It never blocks saving. Moves
   that harm nothing give no warning.
 - Moved names count as set by hand, so `Redo auto-assigned days` keeps them.
+- **Why.** Each move, or swap, has a line where a reason can be typed (optional, up to 200 characters). A name dragged on from where it was just
+  dropped is still one move, and one that is taken back leaves nothing.
+- Every saved move leaves a note: who, from where to where, the reason if given, who moved them and when. The name gets a small icon, and the
+  window of either day lists its notes, past days too. Notes are never changed, and stay when the month is cleared.
+- Only people who can manage the calendar see notes, because a reason can be private.
 - All moves are saved together or not at all. If the calendar changed meanwhile, or someone has that day in another team, saving is
   refused with a message.
 
@@ -234,6 +239,7 @@ All screens follow the UI rules in `project-stack`. Everyone lands on Calendar.
 | `TeamMembers` | UserId, TeamId, JoinedOn | UserId is unique: one team at a time |
 | `Assignments` | Id, TeamId, UserId, Date, Source (`Manual`, `Auto`), CreatedAt, CreatedBy | UserId and Date are unique together; index on TeamId and Date |
 | `DaysOff` | UserId, Date, Kind (`Planned`, `Unexpected`), CreatedAt, CreatedBy | UserId and Date are unique together; a range is stored as one row per day |
+| `MoveNotes` | Id, TeamId, UserId, From, To, SwapUserId, Reason, CreatedAt, CreatedBy | One per move or swap; both days are in one month; Reason is optional, up to 200 characters |
 | `Holidays` | Id, Date, Name | Date is unique |
 | `NotificationReads` | UserId, TeamId, Month, ReadAt | One per person, team and month; notifications themselves are not stored |
 
@@ -248,11 +254,11 @@ Errors are problem details, with validation errors keyed by field.
 |---|---|
 | `POST /api/auth/login`, `GET /api/auth/me` | public (rate limited); signed in |
 | `GET /api/calendar/teams` | `calendar_view`: the teams the caller may open, and whether they can manage each |
-| `GET /api/calendar/{teamId}?month=2027-01` | `calendar_view`: days, assignments, holidays and totals; days off only for those who can manage |
+| `GET /api/calendar/{teamId}?month=2027-01` | `calendar_view`: days, assignments, holidays and totals; days off and notes only for those who can manage |
 | `PUT /api/calendar/{teamId}/days/{date}` | `calendar_manage`: the chosen people, plus the list the caller started from |
-| `PUT /api/calendar/{teamId}/days` | `calendar_manage`: several days after moving names, each with the list the caller started from; all or none, 409 when one has changed |
+| `PUT /api/calendar/{teamId}/days` | `calendar_manage`: several days after moving names, each with the list the caller started from, and a note per move; all or none, 409 when one has changed |
 | `POST /api/calendar/{teamId}/auto-assign/preview` | `calendar_manage`: returns the plan and its fingerprint; stores nothing |
-| `POST /api/calendar/{teamId}/auto-assign` | `calendar_manage`: the same inputs plus the fingerprint, and any names moved on the plan; 409 when the plan has changed |
+| `POST /api/calendar/{teamId}/auto-assign` | `calendar_manage`: the same inputs plus the fingerprint, and any names moved on the plan with their notes; 409 when the plan has changed |
 | `POST /api/calendar/{teamId}/days-off` | `calendar_manage`: one member, from and to |
 | `POST /api/calendar/{teamId}/days-off/remove` | `calendar_manage`: one member and the chosen dates |
 | `GET /api/calendar/{teamId}/unexpected-leave?userId=&from=&to=` | `calendar_manage`: the days that person is assigned, and who is free for each |

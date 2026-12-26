@@ -16,6 +16,15 @@ public class MovePeopleTests(ApiFactory factory) : IClassFixture<ApiFactory>
 
     private static Task<HttpResponseMessage> MoveAsync(HttpClient client, Guid team, params object[] days) => client.PutJsonAsync($"/api/calendar/{team}/days", new { days });
 
+    private static object Note(string userId, DateOnly from, DateOnly to, string? reason = null, string? swapWith = null) =>
+        new { userId, from = from.Iso(), to = to.Iso(), swapWith, reason };
+
+    private static Task<HttpResponseMessage> MoveAsync(HttpClient client, Guid team, object[] days, params object[] notes) =>
+        client.PutJsonAsync($"/api/calendar/{team}/days", new { days, notes });
+
+    private static async Task<CalendarDto> MonthAsync(HttpClient client, Guid team) =>
+        await (await client.GetAsync($"/api/calendar/{team}?month={Mon:yyyy-MM}")).ReadAsAsync<CalendarDto>();
+
     private async Task<List<(DateOnly, string, AssignmentSource)>> StoredAsync(Guid team) =>
         (await factory.StoredAsync(team)).Select(a => (a.Date, a.UserId, a.Source)).Order().ToList();
 
@@ -37,6 +46,48 @@ public class MovePeopleTests(ApiFactory factory) : IClassFixture<ApiFactory>
         Assert.Equal(("calendar.people_moved", $"Moved people in {Mon:MMMM yyyy} for {name}"), (entry.Action, entry.Summary));
         Assert.Equal((b.Name, a.Name), (entry.Changes[1].Before, entry.Changes[1].After));
         Assert.Equal(2, entry.Changes.Count);
+    }
+
+    [Fact]
+    public async Task Why_a_name_was_moved_is_kept_with_the_calendar_and_in_the_audit_log_and_only_managers_see_it()
+    {
+        var pm = await factory.ClientAsync(Roles.PM);
+        var (member, memberId) = await factory.SignedInPersonAsync();
+        var (a, b) = (await factory.CreatePersonAsync(), await factory.CreatePersonAsync());
+        var team = (await factory.CreateTeamAsync(members: [a.Id, b.Id, memberId])).Id;
+        await factory.AssignAsync(team, a.Id, AssignmentSource.Manual, Mon);
+        await factory.AssignAsync(team, b.Id, AssignmentSource.Manual, Tue);
+
+        await MoveAsync(pm, team, [Day(Mon, [a.Id], [b.Id]), Day(Tue, [b.Id], [a.Id])], Note(a.Id, Mon, Tue, "  Training on Monday ", b.Id));
+        var saved = await MoveAsync(pm, team, [Day(Tue, [a.Id], []), Day(Tue.AddDays(1), [], [a.Id])], Note(a.Id, Tue, Tue.AddDays(1), " "));
+
+        Assert.Equal(HttpStatusCode.NoContent, saved.StatusCode);
+        var notes = (await MonthAsync(pm, team)).Notes!;
+        Assert.Equal(
+            [(a.Name, Mon, Tue, b.Id, b.Name, "Training on Monday"), (a.Name, Tue, Tue.AddDays(1), null, null, null)],
+            notes.Select(n => (n.Name, n.From, n.To, n.SwapWith, n.SwapName, n.Reason)));
+        Assert.All(notes, n => Assert.NotEqual("", n.By));
+        Assert.Null((await MonthAsync(member, team)).Notes);
+        var entries = await factory.CalendarEntriesAsync(team);
+        Assert.Equal("Training on Monday", Assert.Single(entries[0].Changes, c => c.Field == $"Reason for swapping {a.Name} and {b.Name}").After);
+        Assert.DoesNotContain(entries[1].Changes, c => c.Field.StartsWith("Reason"));
+    }
+
+    [Fact]
+    public async Task A_note_that_is_too_long_or_about_something_else_is_refused_and_nothing_is_saved()
+    {
+        var pm = await factory.ClientAsync(Roles.PM);
+        var (team, _, people) = await factory.TeamOfAsync(1);
+        var id = people[0].Id;
+        await factory.AssignAsync(team, id, AssignmentSource.Manual, Mon);
+        async Task<string> ErrorAsync(object note) =>
+            Assert.Single((await SettingsApi.ErrorsAsync(await MoveAsync(pm, team, [Day(Mon, [id], []), Day(Tue, [], [id])], note)))["notes"]);
+
+        Assert.Contains("200 characters", await ErrorAsync(Note(id, Mon, Tue, new string('a', 201))));
+        foreach (var note in new[] { Note("nobody", Mon, Tue), Note(id, Mon, Mon), Note(id, Mon, Mon.AddMonths(1)), Note(id, Mon, Tue, null, id), new { userId = id } })
+            Assert.Contains("could not be read", await ErrorAsync(note));
+        Assert.Equal(Mon, Assert.Single(await factory.StoredAsync(team)).Date);
+        Assert.Empty((await MonthAsync(pm, team)).Notes!);
     }
 
     [Fact]
@@ -118,9 +169,14 @@ public class MovePeopleTests(ApiFactory factory) : IClassFixture<ApiFactory>
         var preview = await (await pm.PostJsonAsync($"/api/calendar/{team}/auto-assign/preview", Plan(null))).ReadAsAsync<AutoAssignPreviewDto>();
         Assert.Contains(preview.Removed, r => r.Date == saturday);
 
-        var saved = await pm.PostJsonAsync($"/api/calendar/{team}/auto-assign", Plan(preview.Fingerprint, Day(saturday, [], [person])));
+        var saved = await pm.PostJsonAsync($"/api/calendar/{team}/auto-assign", new
+        {
+            month = $"{Mon:yyyy-MM}", mode = "StartOver", fingerprint = preview.Fingerprint,
+            moves = new[] { Day(saturday, [], [person]) }, notes = new[] { Note(person, Mon, saturday, "Asked for it") },
+        });
 
         Assert.Equal(HttpStatusCode.OK, saved.StatusCode);
         Assert.Equal((saturday, person, AssignmentSource.Manual), Assert.Single(await StoredAsync(team), a => a.Item1 == saturday));
+        Assert.Equal("Asked for it", Assert.Single((await MonthAsync(pm, team)).Notes!).Reason);
     }
 }

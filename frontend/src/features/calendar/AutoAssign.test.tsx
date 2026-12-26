@@ -85,7 +85,7 @@ describe('auto-assign', () => {
     await user.click(within(await previewed(user)).getByRole('button', { name: 'Save plan' }))
 
     expect(await screen.findByText('Plan saved.')).toBeInTheDocument()
-    expect(api.callsTo(SAVE)[0].body).toEqual({ month: '2027-01', includeWeekends: false, includeHolidays: false, mode: 'FillEmpty', fingerprint: 'fp-1', moves: [] })
+    expect(api.callsTo(SAVE)[0].body).toEqual({ month: '2027-01', includeWeekends: false, includeHolidays: false, mode: 'FillEmpty', fingerprint: 'fp-1', moves: [], notes: [] })
     expect(screen.queryByRole('region', { name: /^Plan for/ })).not.toBeInTheDocument()
     await waitFor(() => expect(api.callsTo('GET /api/calendar/t1')).toHaveLength(2))
   })

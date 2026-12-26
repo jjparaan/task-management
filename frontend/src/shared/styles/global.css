@@ -648,6 +648,26 @@ input[type='radio']:focus-visible { outline: 3px solid var(--color-primary); out
 .cal-drop { position: absolute; right: 0.25rem; bottom: 0.25rem; left: 0.25rem; z-index: 2; padding: 0.125rem 0.5rem; border-radius: 6px; background: var(--color-primary); color: #fff; font-size: 0.8125rem; font-weight: 600; text-align: center; pointer-events: none; }
 .cal-drop--no { background: var(--color-danger); }
 .cal-day--closed:has(> .cal-drop) { opacity: 1; }
+.cal-person__note { display: inline-flex; color: var(--color-primary-dark); }
+.preview-bar__columns { display: grid; gap: 0.75rem 1.5rem; }
+.preview-bar__columns:not(:has(> .move-reasons, > .stack > *)), .preview-bar__columns > .stack:empty { display: none; }
+@media (min-width: 900px) { .preview-bar__columns:has(> .move-reasons):has(> .stack > *) { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); } }
+.move-reasons { min-width: 0; margin: 0; padding: 0; border: 0; }
+.move-reasons legend { margin-bottom: 0.25rem; padding: 0; font-weight: 600; }
+.move-reasons legend .muted { font-weight: 400; }
+/* Three moves show; more scroll, so the bar never hides the calendar. */
+.move-reasons ul { display: grid; gap: 0.375rem; max-height: 9.25rem; margin: 0; padding: 3px; overflow-y: auto; list-style: none; scrollbar-width: thin; }
+.move-reasons li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 0.25rem 0.75rem; }
+.move-reasons label { font-size: 0.9375rem; overflow-wrap: anywhere; }
+.move-reasons input { width: 100%; min-height: 44px; padding: 0.375rem 0.75rem; border: 1px solid var(--color-border); border-radius: 8px; background: #fff; font: inherit; }
+@media (max-width: 719px) { .move-reasons li { grid-template-columns: minmax(0, 1fr); } }
+.modal-columns .people__list { max-height: min(50vh, 30rem); }
+.day-note { padding-block: 0.625rem; overflow-wrap: anywhere; }
+.day-note:first-child { padding-top: 0; }
+.day-note:last-child { padding-bottom: 0; }
+.day-note + .day-note { border-top: 1px solid var(--color-border); }
+.panel__body .day-note__reason { margin-block: 0.25rem; padding-left: 0.625rem; border-left: 3px solid var(--color-primary); font-weight: 600; }
+.day-note__by { font-size: 0.875rem; }
 .preview-bar__warnings { margin-top: 0.25rem; padding-left: 1.25rem; list-style: disc; }
 .cal-tag { font-size: 0.6875rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.02em; }
 .cal-tag--today { color: var(--color-primary-dark); }

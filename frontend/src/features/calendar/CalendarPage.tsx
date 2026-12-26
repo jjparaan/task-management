@@ -11,7 +11,7 @@ import { ClearMonthModal } from './ClearMonthModal'
 import { DayModal } from './DayModal'
 import { DaysOffModal } from './DaysOffModal'
 import { addMonths, isMonth, monthLabel } from './month'
-import { canPick, draftOf, dropCheck } from './moves'
+import { canPick, draftOf, dropCheck, notesOf } from './moves'
 import type { Draft, Move } from './moves'
 import { PreviewBar } from './PreviewBar'
 import { TotalsTable } from './TotalsTable'
@@ -82,9 +82,9 @@ export function CalendarPage() {
   }
 
   const savePlan = useMutation({
-    mutationFn: async ({ teamId, auto, days }: Preview & Pick<Draft, 'days'>) => {
-      if (auto) await calendarApi.savePlan(teamId, auto.options, auto.plan.fingerprint, days)
-      else await calendarApi.saveDays(teamId, days)
+    mutationFn: async ({ teamId, auto, days, lines }: Preview & Pick<Draft, 'days' | 'lines'>) => {
+      if (auto) await calendarApi.savePlan(teamId, auto.options, auto.plan.fingerprint, days, notesOf(lines))
+      else await calendarApi.saveDays(teamId, days, notesOf(lines))
     },
     onSuccess: async (_, { teamId, month }) => {
       refresh()
@@ -247,8 +247,9 @@ export function CalendarPage() {
           canMove={wide}
           message={shown.message}
           busy={savePlan.isPending}
-          onSave={() => savePlan.mutate({ ...shown, days: draft.days })}
+          onSave={() => savePlan.mutate({ ...shown, days: draft.days, lines: draft.lines })}
           onUndo={() => setMoves(shown.moves.slice(0, -1))}
+          onReason={(index, reason) => setPreview({ ...shown, moves: shown.moves.map((move, i) => (i === index ? { ...move, reason } : move)) })}
           onDiscard={() => setPreview(null)}
         />
       )}

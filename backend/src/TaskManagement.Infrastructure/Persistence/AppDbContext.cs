@@ -21,6 +21,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityDbCo
     public DbSet<TeamMember> TeamMembers => Set<TeamMember>();
     public DbSet<Assignment> Assignments => Set<Assignment>();
     public DbSet<DayOff> DaysOff => Set<DayOff>();
+    public DbSet<MoveNote> MoveNotes => Set<MoveNote>();
     public DbSet<Holiday> Holidays => Set<Holiday>();
     public DbSet<NotificationRead> NotificationReads => Set<NotificationRead>();
     public DbSet<SystemSetting> SystemSettings => Set<SystemSetting>();
@@ -86,6 +87,16 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityDbCo
             e.Property(d => d.Kind).HasConversion<string>().HasMaxLength(20);
             e.Property(d => d.CreatedBy).HasMaxLength(200).IsRequired();
             e.HasOne<AppUser>().WithMany().HasForeignKey(d => d.UserId).OnDelete(DeleteBehavior.Restrict);
+        });
+
+        builder.Entity<MoveNote>(e =>
+        {
+            e.Property(n => n.Reason).HasMaxLength(MoveNote.MaxReason);
+            e.Property(n => n.CreatedBy).HasMaxLength(200).IsRequired();
+            e.HasIndex(n => new { n.TeamId, n.From });
+            e.HasOne<Team>().WithMany().HasForeignKey(n => n.TeamId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne<AppUser>().WithMany().HasForeignKey(n => n.UserId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne<AppUser>().WithMany().HasForeignKey(n => n.SwapUserId).OnDelete(DeleteBehavior.Restrict);
         });
 
         builder.Entity<Holiday>(e =>

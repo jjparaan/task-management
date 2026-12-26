@@ -2,6 +2,8 @@ import { useMutation } from '@tanstack/react-query'
 import { useState } from 'react'
 import type { FormEvent, RefObject } from 'react'
 import { calendarApi } from './api'
+import { DayNotes } from './DayNotes'
+import { notesOn } from './notes'
 import type { Calendar, CalendarDay } from './types'
 import { ApiError } from '@/shared/api/client'
 import { firstError } from '@/shared/components/Field'
@@ -24,7 +26,7 @@ interface Props {
 const idsOf = (day: CalendarDay) => day.people.map((person) => person.userId)
 const plural = (days: number) => `${days} ${days === 1 ? 'day' : 'days'} this month`
 
-/** Who is available on one day, set by hand. */
+/** Who is available on one day, set by hand, and beside it why names were moved to or from it. */
 export function DayModal({ calendar, day: opened, returnFocusTo, onStale, onClose, onSaved }: Props) {
   // The names the edit started from: the server refuses the save if the day no longer has them.
   const [base, setBase] = useState(() => idsOf(opened))
@@ -32,6 +34,8 @@ export function DayModal({ calendar, day: opened, returnFocusTo, onStale, onClos
   const [errors, setErrors] = useState<Record<string, string[]>>({})
   const [formError, setFormError] = useState<string | null>(null)
   const day = calendar.days.find((d) => d.date === opened.date) ?? opened
+
+  const notes = notesOn(calendar, day.date)
 
   const save = useMutation({
     mutationFn: () => calendarApi.saveDay(calendar.teamId, day.date, [...selected], base),
@@ -64,9 +68,21 @@ export function DayModal({ calendar, day: opened, returnFocusTo, onStale, onClos
     save.mutate()
   }
 
+  const picker = (
+    <PeoplePicker
+      id="day-people"
+      label="Available"
+      people={people}
+      selected={selected}
+      onChange={setSelected}
+      error={firstError(errors, 'userIds')}
+      empty="This team has no active members yet."
+    />
+  )
+
   return (
-    <Modal labelledBy="day-heading" returnFocusTo={returnFocusTo} onClose={() => !save.isPending && onClose()}>
-      <form className="stack" onSubmit={onSubmit} noValidate>
+    <Modal size={notes.length > 0 ? 'wide' : undefined} labelledBy="day-heading" returnFocusTo={returnFocusTo} onClose={() => !save.isPending && onClose()}>
+      <form className={notes.length > 0 ? 'stack modal-fill' : 'stack'} onSubmit={onSubmit} noValidate>
         <div>
           <h2 id="day-heading">{formatDay(day.date)}</h2>
           <p className="muted">
@@ -79,15 +95,14 @@ export function DayModal({ calendar, day: opened, returnFocusTo, onStale, onClos
             {formError}
           </div>
         )}
-        <PeoplePicker
-          id="day-people"
-          label="Available"
-          people={people}
-          selected={selected}
-          onChange={setSelected}
-          error={firstError(errors, 'userIds')}
-          empty="This team has no active members yet."
-        />
+        {notes.length > 0 ? (
+          <div className="modal-columns">
+            <div className="modal-columns__main">{picker}</div>
+            <DayNotes notes={notes} date={day.date} />
+          </div>
+        ) : (
+          picker
+        )}
         <div className="row row--actions">
           <button type="button" className="btn" onClick={onClose} disabled={save.isPending}>
             Cancel

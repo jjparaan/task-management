@@ -151,6 +151,7 @@ internal sealed class FakeAppDbContext : IAppDbContext
     public DbSet<TeamMember> TeamMembers => throw new NotSupportedException();
     public DbSet<Assignment> Assignments => throw new NotSupportedException();
     public DbSet<DayOff> DaysOff => throw new NotSupportedException();
+    public DbSet<MoveNote> MoveNotes => throw new NotSupportedException();
     public DbSet<Holiday> Holidays => throw new NotSupportedException();
     public DbSet<TaskManagement.Domain.Notifications.NotificationRead> NotificationReads => throw new NotSupportedException();
     public DbSet<SystemSetting> SystemSettings => throw new NotSupportedException();

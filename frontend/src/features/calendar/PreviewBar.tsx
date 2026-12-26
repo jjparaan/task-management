@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { monthLabel } from './month'
-import type { Draft } from './moves'
+import type { Draft, MoveLine } from './moves'
 import type { Plan } from './types'
 import { formatDateOnly } from '@/shared/lib/format'
 
@@ -17,6 +17,8 @@ interface Props {
   busy: boolean
   onSave: () => void
   onUndo: () => void
+  /** The reason for one of the moves (by its `index`) was typed. */
+  onReason: (index: number, reason: string) => void
   onDiscard: () => void
 }
 
@@ -33,8 +35,11 @@ function summary(plan: Plan | null, moved: number): string {
   return `This plan ${parts.join(' and ')}${moved > 0 ? `, with ${names(moved)} by hand` : ''}. Nothing is saved yet.`
 }
 
+const lineText = ({ name, from, to, swapName }: MoveLine) =>
+  swapName ? `${name} (${formatDateOnly(from)}) and ${swapName} (${formatDateOnly(to)}) swapped` : `${name}: ${formatDateOnly(from)} to ${formatDateOnly(to)}`
+
 /** Stays above the calendar while a plan, or names moved by hand, are not saved yet. */
-export function PreviewBar({ month, plan, draft, canMove, message, busy, onSave, onUndo, onDiscard }: Props) {
+export function PreviewBar({ month, plan, draft, canMove, message, busy, onSave, onUndo, onReason, onDiscard }: Props) {
   const heading = useRef<HTMLHeadingElement>(null)
   const planned = plan !== null
   // Only for a plan, which comes out of a window that has closed. A dropped name must not scroll the page away.
@@ -44,7 +49,16 @@ export function PreviewBar({ month, plan, draft, canMove, message, busy, onSave,
   const nothing = draft.moved === 0 && (!plan || plan.added.length + plan.removed.length === 0)
 
   return (
-    <section className="card stack preview-bar" aria-labelledby="preview-heading">
+    <section
+      className="card stack preview-bar"
+      aria-labelledby="preview-heading"
+      // A name let go over a reason would otherwise be typed into it.
+      onDragOver={(event) => {
+        event.preventDefault()
+        event.dataTransfer.dropEffect = 'none'
+      }}
+      onDrop={(event) => event.preventDefault()}
+    >
       <div className="row row--between">
         <div>
           <h2 id="preview-heading" ref={heading} tabIndex={-1}>
@@ -74,35 +88,64 @@ export function PreviewBar({ month, plan, draft, canMove, message, busy, onSave,
           {message}
         </div>
       )}
-      {draft.warnings.length > 0 && (
-        <div role="status" className="alert alert--info">
-          <p>
-            <strong>Check these before you save:</strong>
-          </p>
-          <ul className="preview-bar__warnings">
-            {draft.warnings.map((warning) => (
-              <li key={warning}>{warning}</li>
-            ))}
-          </ul>
+      <div className="preview-bar__columns">
+        {draft.lines.length > 0 && (
+          <fieldset className="move-reasons">
+            <legend>
+              Why? <span className="muted">Optional. Kept as a note on both days.</span>
+            </legend>
+            <ul>
+              {/* The latest on top, so the one just dropped is always in view. */}
+              {[...draft.lines].reverse().map((line) => (
+                <li key={line.index}>
+                  <label htmlFor={`reason-${line.index}`}>{lineText(line)}</label>
+                  <input
+                    id={`reason-${line.index}`}
+                    type="text"
+                    placeholder="Reason"
+                    maxLength={200}
+                    autoComplete="off"
+                    value={line.reason ?? ''}
+                    disabled={busy}
+                    onChange={(event) => onReason(line.index, event.target.value)}
+                  />
+                </li>
+              ))}
+            </ul>
+          </fieldset>
+        )}
+        <div className="stack">
+          {draft.warnings.length > 0 && (
+            <div role="status" className="alert alert--info">
+              <p>
+                <strong>Check these before you save:</strong>
+              </p>
+              <ul className="preview-bar__warnings">
+                {draft.warnings.map((warning) => (
+                  <li key={warning}>{warning}</li>
+                ))}
+              </ul>
+            </div>
+          )}
+          {draft.unfilled.length > 0 && (
+            <div>
+              <p>
+                <strong>
+                  Short on {draft.unfilled.length} {draft.unfilled.length === 1 ? 'day' : 'days'}
+                </strong>{' '}
+                (not enough people are free):
+              </p>
+              <ul className="date-list" aria-label="Short days">
+                {draft.unfilled.map((day) => (
+                  <li key={day.date}>
+                    {formatDateOnly(day.date)}: {day.assigned} of {day.needed}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
         </div>
-      )}
-      {draft.unfilled.length > 0 && (
-        <div>
-          <p>
-            <strong>
-              Short on {draft.unfilled.length} {draft.unfilled.length === 1 ? 'day' : 'days'}
-            </strong>{' '}
-            (not enough people are free):
-          </p>
-          <ul className="date-list" aria-label="Short days">
-            {draft.unfilled.map((day) => (
-              <li key={day.date}>
-                {formatDateOnly(day.date)}: {day.assigned} of {day.needed}
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
+      </div>
     </section>
   )
 }

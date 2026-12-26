@@ -35,6 +35,20 @@ export interface CalendarMember {
   specialDays: number
 }
 
+/** A name that was moved to another day by hand, or traded places with someone, and why. */
+export interface MoveNote {
+  id: string
+  userId: string
+  name: string
+  from: string
+  to: string
+  swapWith: string | null
+  swapName: string | null
+  reason: string | null
+  by: string
+  at: string
+}
+
 export interface Calendar {
   teamId: string
   teamName: string
@@ -46,6 +60,8 @@ export interface Calendar {
   membersPerDay: number
   days: CalendarDay[]
   members: CalendarMember[]
+  /** Oldest first; null for someone who may only view. */
+  notes: MoveNote[] | null
 }
 
 export interface DaysOffInput {
@@ -85,6 +101,15 @@ export interface DayPeople {
   date: string
   userIds: string[]
   expectedUserIds: string[]
+}
+
+/** What is stored about one move. */
+export interface MoveNoteInput {
+  userId: string
+  from: string
+  to: string
+  swapWith: string | null
+  reason: string | null
 }
 
 export interface PlannedPerson {

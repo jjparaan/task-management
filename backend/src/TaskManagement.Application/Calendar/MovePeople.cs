@@ -29,16 +29,20 @@ public sealed class MovePeople(
         if (errors.Any) return errors;
 
         var accounts = await identity.ListUsersAsync();
+        var names = CalendarRules.Names(accounts);
+        var notes = MoveNotes.Read(request.Notes, days, today, names, errors);
+        if (errors.Any) return errors;
         var changes = new AssignmentChanges([], []);
         if (!await MovedDays.ApplyAsync(db, teamId, days, changes, accounts, errors)) return Result<bool>.Conflict(Stale);
         if (errors.Any) return errors;
         if (changes.Added.Count == 0 && changes.Removed.Count == 0) return true;
 
         db.Store(changes, teamId, caller, clock);
+        db.Store(notes, teamId, caller, clock);
         audit.Record(new AuditRecord(
             AuditAreas.Calendar, "calendar.people_moved",
             $"Moved people in {days[0].Date.ToString("MMMM yyyy", CultureInfo.InvariantCulture)} for {reach.Team.Name}", "Team", teamId.ToString(), reach.Team.Name,
-            days.AddTo(new ChangeSet(), CalendarRules.Names(accounts)).ToList()), caller);
+            notes.AddTo(days.AddTo(new ChangeSet(), names), names).ToList()), caller);
         try
         {
             await db.SaveChangesAsync();

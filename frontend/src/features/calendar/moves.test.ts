@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { canPick, draftOf, dropCheck } from './moves'
+import { canPick, draftOf, dropCheck, notesOf } from './moves'
 import type { Move } from './moves'
 import { calendar, plan } from '@/shared/test/calendar'
 
@@ -54,6 +54,29 @@ describe('moving names', () => {
   it('leaves nothing over when a name goes back where it was', () => {
     const draft = draftOf(calendar(), null, [move('u1', 12, 13), move('u1', 13, 12)])
     expect([draft.moved, draft.days, draft.plan.added, draft.plan.removed, draft.warnings]).toEqual([0, [], [], [], []])
+  })
+
+  it('lists what happened move by move, joining a name that was dragged on, with its reason', () => {
+    const lines = (...moves: Move[]) => draftOf(calendar(), null, moves).lines
+    const why = { ...move('u1', 12, 13), reason: ' Training ' }
+
+    // Ana goes on from the 13th to the 18th while Cara moves in between: still one move for Ana.
+    expect(notesOf(lines(why, move('u3', 13, 19), move('u1', 13, 18)))).toEqual([
+      { userId: 'u1', from: d(12), to: d(18), swapWith: null, reason: 'Training' },
+      { userId: 'u3', from: d(13), to: d(19), swapWith: null, reason: null },
+    ])
+    expect(lines(why, move('u1', 13, 12))).toEqual([])
+    // Another day of the same person is another move.
+    expect(lines(move('u1', 12, 13), move('u1', 14, 18))).toHaveLength(2)
+  })
+
+  it('lists a swap once, and a swap that is taken back not at all', () => {
+    const swap = move('u1', 12, 13, 'u3')
+    expect(draftOf(calendar(), null, [swap]).lines).toEqual([{ ...swap, index: 0, name: 'Ana Cruz', swapName: 'Cara Lim' }])
+    expect(draftOf(calendar(), null, [swap, move('u1', 13, 12, 'u3')]).lines).toEqual([])
+    expect(draftOf(calendar(), null, [swap, move('u3', 12, 13, 'u1')]).lines).toEqual([])
+    // Ana moves on after the swap: both are true, so both are kept.
+    expect(draftOf(calendar(), null, [swap, move('u1', 13, 18)]).lines).toHaveLength(2)
   })
 
   it('works on top of a plan, and counts from what the plan shows', () => {

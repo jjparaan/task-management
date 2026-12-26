@@ -6,7 +6,7 @@ using TaskManagement.Domain.Settings;
 
 namespace TaskManagement.Application.Calendar;
 
-/// <summary>One team's month: who is on each day, the holidays, and everyone's totals. Days off only for those who can manage.</summary>
+/// <summary>One team's month: who is on each day, the holidays, and everyone's totals. Days off and notes only for those who can manage.</summary>
 public sealed class GetCalendar(IAppDbContext db, TeamAccess access, IIdentityService identity, ISystemSettings settings, TimeProvider clock)
 {
     public async Task<Result<CalendarDto>> ExecuteAsync(Guid teamId, string? month, CurrentUser caller)
@@ -29,6 +29,13 @@ public sealed class GetCalendar(IAppDbContext db, TeamAccess access, IIdentitySe
                 .ToLookup(d => d.Date)
             : null;
 
+        // Both days of a move are in one month.
+        var notes = reach.CanManage
+            ? (await db.MoveNotes.AsNoTracking().Where(n => n.TeamId == teamId && n.From >= first && n.From <= last).OrderBy(n => n.CreatedAt).ToListAsync())
+                .Select(n => new MoveNoteDto(
+                    n.Id, n.UserId, names.NameOf(n.UserId), n.From, n.To, n.SwapUserId, n.SwapUserId is { } other ? names.NameOf(other) : null, n.Reason, n.CreatedBy, n.CreatedAt)).ToList()
+            : null;
+
         var byDay = assignments.ToLookup(a => a.Date);
         var holidayDates = holidays.Keys.ToHashSet();
         var days = Enumerable.Range(0, last.Day).Select(first.AddDays).Select(day => new CalendarDayDto(
@@ -46,6 +53,6 @@ public sealed class GetCalendar(IAppDbContext db, TeamAccess access, IIdentitySe
 
         return new CalendarDto(
             teamId, reach.Team.Name, PhilippineTime.MonthText(first), today, CalendarRules.LastDay(today, settings), reach.CanManage,
-            settings.GetInt(SettingNames.MembersPerDay), days, members);
+            settings.GetInt(SettingNames.MembersPerDay), days, members, notes);
     }
 }
