@@ -60,6 +60,7 @@ npm --prefix frontend test
 
 ## More
 
+- [Handoff](docs/HANDOFF.md): where the project stands and what is easy to get wrong. Start here if you are new
 - [How the back end is organised](docs/architecture/backend.md)
 - [How the front end is organised](docs/architecture/frontend.md)
 - [Manual test plan](docs/testing/manual-test-plan.md)

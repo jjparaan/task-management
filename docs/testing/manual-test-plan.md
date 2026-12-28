@@ -127,4 +127,4 @@ About 30 minutes. Use a local database, not real data.
 
 - A Superadmin account cannot be put in a team: PMs never see Superadmin accounts. A Superadmin can open every team's calendar.
 - Eid'l Fitr, Eid'l Adha, Chinese New Year and one-off holidays are added by hand once announced.
-- The bell only tells about months with nobody at all, not about days that are short.
+- The bell tells about months with nobody at all and a person's own reminders, not about days that are short.

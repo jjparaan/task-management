@@ -55,7 +55,7 @@ Api  ->  Infrastructure  ->  Application  ->  Domain
 3. A thin endpoint in Api, with `RequirePermission`.
 4. A new module also needs a line in `Permissions.All`, and default grants in its migration.
 
-Migrations are applied when the API starts.
+In development, migrations are applied when the API starts (`Database:MigrateOnStartup`). Elsewhere that is off unless it is set.
 
 ## Tests
 
@@ -63,4 +63,4 @@ Migrations are applied when the API starts.
 |---|---|
 | `Application.Tests` | The planner and use case rules, without a database |
 | `Api.Tests` | Real HTTP requests against a throwaway PostgreSQL database per test class (`tm_test_...`, dropped afterwards) |
-| `Architecture.Tests` | The dependency rule |
+| `Architecture.Tests` | The dependency rule, and that every use case that changes data writes an audit entry |

@@ -3,6 +3,13 @@
 Date: 2026-12-25. Status: approved by the user on 2026-12-25, with two instructions applied here: keep the system modules
 consistent with `system-module-standard`, and use judgement on how leave affects fairness (section 5).
 
+**Changed later** by [Scheduler and My Calendar](2026-12-26-scheduler-and-my-calendar-design.md). Where this page differs, that one is right:
+
+- What this page calls the Calendar module is now the Scheduler, at `/scheduler`. The audit area is still stored as `Calendar` and shown as Scheduler.
+- The settings `calendar_...` are now `scheduler_...`, and there is a new one, `reminder_default_days_before`.
+- Everyone has the bell, and it also shows a person's own reminders. `/api/notifications` needs a signed-in person, not `calendar_manage`.
+- There is a second calendar, My Calendar, for everyone. Someone who cannot open the Scheduler lands there after signing in.
+
 ## 1. Goal
 
 A PM, Lead or Superadmin plans which team members are available on which dates, by hand or with a fair auto-assign that fills a
