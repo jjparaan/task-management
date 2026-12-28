@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import { monthLabel } from './month'
+import { monthLabel } from '@/shared/lib/month'
 import type { Draft, MoveLine } from './moves'
 import type { Plan } from './types'
 import { formatDateOnly } from '@/shared/lib/format'

@@ -10,7 +10,7 @@ import { CalendarShapes } from './CalendarShapes'
 import { ClearMonthModal } from './ClearMonthModal'
 import { DayModal } from './DayModal'
 import { DaysOffModal } from './DaysOffModal'
-import { addMonths, isMonth, monthLabel } from './month'
+import { isMonth, monthLabel } from '@/shared/lib/month'
 import { canPick, draftOf, dropCheck, notesOf } from './moves'
 import type { Draft, Move } from './moves'
 import { PreviewBar } from './PreviewBar'
@@ -22,6 +22,7 @@ import { ApiError } from '@/shared/api/client'
 import { ConfirmModal } from '@/shared/components/ConfirmModal'
 import { SelectFilter } from '@/shared/components/FilterBar'
 import { FirstLoad } from '@/shared/components/FirstLoad'
+import { MonthNav } from '@/shared/components/MonthNav'
 import { Presence } from '@/shared/components/Presence'
 import { Shape } from '@/shared/components/Shapes'
 import { formatDateOnly, todayInManila } from '@/shared/lib/format'
@@ -39,12 +40,6 @@ interface Preview {
 }
 
 type Dialog = { kind: 'day'; day: CalendarDay } | { kind: 'off' } | { kind: 'unexpected' } | { kind: 'auto' } | { kind: 'clear' } | { kind: 'leave'; teamId: string; month: string }
-
-const Arrow = ({ back }: { back?: boolean }) => (
-  <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">
-    <path d={back ? 'M15 6l-6 6 6 6' : 'M9 6l6 6-6 6'} stroke="currentColor" strokeWidth="2.25" strokeLinecap="round" strokeLinejoin="round" fill="none" />
-  </svg>
-)
 
 /** A team's month. Everyone sees who is available; those who manage the team change days, record days off and auto-assign. */
 export function CalendarPage() {
@@ -99,16 +94,16 @@ export function CalendarPage() {
       if (!(error instanceof ApiError) || (error.status !== 409 && error.status !== 400)) return notify.error(message)
       // A move the server will not take, such as onto a day someone has in another team: it says which.
       if (error.status === 400) return setPreview({ teamId, month, auto, moves, message })
-      // The calendar changed meanwhile: show a new plan in place of the old one, on fresh days, with the moves that still fit.
+      // The schedule changed meanwhile: show a new plan in place of the old one, on fresh days, with the moves that still fit.
       try {
         const [plan] = await Promise.all([auto && calendarApi.preview(teamId, auto.options), queryClient.invalidateQueries({ queryKey: CALENDAR_KEY })])
         const fresh = queryClient.getQueryData<Calendar>(calendarKey(teamId, month))
         const fits = auto !== null || (fresh !== undefined && draftOf(fresh, null, moves).moved > 0)
         setPreview(fits ? { teamId, month, auto: auto && plan && { ...auto, plan }, moves, message } : null)
-        if (!fits) notify.warning('Someone else changed this calendar, and your moves no longer fit.')
+        if (!fits) notify.warning('Someone else changed this schedule, and your moves no longer fit.')
       } catch (again) {
         setPreview(null)
-        notify.error(saveFailure(again, [], 'The calendar changed and a new plan could not be made. Please try again.').formMessage ?? '')
+        notify.error(saveFailure(again, [], 'The schedule changed and a new plan could not be made. Please try again.').formMessage ?? '')
       }
     },
   })
@@ -138,7 +133,7 @@ export function CalendarPage() {
   if (teams.isPending)
     return (
       <Shell>
-        <FirstLoad pending label="Loading the calendar…" shapes={<Shape width="16rem" />} />
+        <FirstLoad pending label="Loading the Scheduler…" shapes={<Shape width="16rem" />} />
       </Shell>
     )
   if (!team)
@@ -146,7 +141,7 @@ export function CalendarPage() {
       <Shell>
         {can('teams') ? (
           <p>
-            There are no teams yet. <Link to="/teams">Add a team</Link> to start its calendar.
+            There are no teams yet. <Link to="/teams">Add a team</Link> to start its schedule.
           </p>
         ) : (
           <p>You are not in a team yet. Ask your PM to add you.</p>
@@ -172,7 +167,7 @@ export function CalendarPage() {
   return (
     <div className="stack">
       <div className="row row--between">
-        <h1>Calendar</h1>
+        <h1>Scheduler</h1>
         {manages && (
           <div className="row">
             {ahead && (
@@ -215,28 +210,7 @@ export function CalendarPage() {
         ) : (
           <p className="cal-toolbar__team">{team.name}</p>
         )}
-        <div className="cal-toolbar__month">
-          {/* First, so that the arrows stay where they are when it appears. */}
-          {month !== thisMonth && (
-            <button type="button" className="btn cal-toolbar__today" onClick={() => go(team.id, thisMonth)}>
-              This month
-            </button>
-          )}
-          <button type="button" className="btn cal-toolbar__arrow" aria-label="Previous month" title="Previous month" disabled={month <= '2000-01'} onClick={() => go(team.id, addMonths(month, -1))}>
-            <Arrow back />
-          </button>
-          <h2 aria-live="polite">{monthLabel(month)}</h2>
-          <button
-            type="button"
-            className="btn cal-toolbar__arrow"
-            aria-label="Next month"
-            title="Next month"
-            disabled={lastMonth !== undefined && month >= lastMonth}
-            onClick={() => go(team.id, addMonths(month, 1))}
-          >
-            <Arrow />
-          </button>
-        </div>
+        <MonthNav month={month} thisMonth={thisMonth} lastMonth={lastMonth} onGo={(next) => go(team.id, next)} />
       </div>
 
       {shown && draft && (
@@ -257,7 +231,7 @@ export function CalendarPage() {
       <FirstLoad pending={query.isPending} label={`Loading ${monthLabel(month)}…`} framed shapes={<CalendarShapes month={month} today={today} wide={wide} />}>
         {query.isError && (
           <div role="alert" className="alert alert--error">
-            Could not load the calendar. Please try again.
+            Could not load the schedule. Please try again.
           </div>
         )}
         {calendar && (
@@ -352,7 +326,7 @@ function Shell({ children }: { children: React.ReactNode }) {
   return (
     <div className="stack">
       <div className="row row--between">
-        <h1>Calendar</h1>
+        <h1>Scheduler</h1>
       </div>
       {children}
     </div>

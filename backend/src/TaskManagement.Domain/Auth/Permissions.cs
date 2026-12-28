@@ -28,11 +28,11 @@ public static class Permissions
 
     public static readonly IReadOnlyList<PermissionDefinition> All =
     [
-        new(CalendarView, "Calendar", "See the calendar of your own team and of teams you lead."),
-        new(CalendarManage, "Manage calendar", "Assign people, auto-assign and record days off in teams you lead. Includes Calendar."),
-        new(AllTeams, "All teams", "Use the two calendar permissions on every team, not only your own."),
+        new(CalendarView, "Scheduler", "See the schedule of your own team and of teams you lead."),
+        new(CalendarManage, "Manage Scheduler", "Assign people, auto-assign and record days off in teams you lead. Includes Scheduler."),
+        new(AllTeams, "All teams", "Use the two Scheduler permissions on every team, not only your own."),
         new(Teams, "Teams", "Create teams and choose their leads and members."),
-        new(Holidays, "Holidays", "The holiday list every calendar uses."),
+        new(Holidays, "Holidays", "The holiday list the Scheduler and My Calendar use."),
         new(Users, "Users", "Accounts, their roles and passwords.", PmOrAbove: true),
         new(SystemConfig, "System Config", "System settings, such as members per day.", SuperAdminOnly: true),
         new(Roles, "Roles", "Which modules each role can open.", SuperAdminOnly: true),

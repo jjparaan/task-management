@@ -56,7 +56,7 @@ public sealed class LeaveCover(IAppDbContext db, IIdentityService identity, ISys
     internal static async Task<DaysOffRange> ReadAsync(DaysOffRequest request, Guid teamId, DateOnly today, ISystemSettings settings, IAppDbContext db, ValidationErrors errors)
     {
         var range = await DaysOffRange.ReadAsync(request, teamId, CalendarRules.LastDay(today, settings), db, errors);
-        if (!errors.Any && range.From < today) errors.Add("from", "Choose today or later. Open an earlier day on the calendar to correct it.");
+        if (!errors.Any && range.From < today) errors.Add("from", "Choose today or later. Open an earlier day in the Scheduler to correct it.");
         return range;
     }
 }

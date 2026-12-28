@@ -326,15 +326,15 @@ public class AuditUsersRolesSignInTests(ApiFactory factory) : IClassFixture<ApiF
         Assert.Equal($"Changed access for {first}", one.Summary);
         Assert.Equal(("Role", first, first), (one.TargetType, one.TargetId, one.TargetLabel));
         Assert.Collection(one.Changes,
-            c => AssertChange(c, "Calendar", "Not allowed", "Allowed"), // comes with managing it
-            c => AssertChange(c, "Manage calendar", "Not allowed", "Allowed"),
+            c => AssertChange(c, "Scheduler", "Not allowed", "Allowed"), // comes with managing it
+            c => AssertChange(c, "Manage Scheduler", "Not allowed", "Allowed"),
             c => AssertChange(c, "Holidays", "Allowed", "Not allowed"));
         AssertActor(one, me);
 
         var two = Assert.Single(await EntriesForAsync(AuditAreas.Roles, second));
         Assert.Equal($"Changed access for {second}", two.Summary);
         Assert.Collection(two.Changes,
-            c => AssertChange(c, "Calendar", "Not allowed", "Allowed"),
+            c => AssertChange(c, "Scheduler", "Not allowed", "Allowed"),
             c => AssertChange(c, "Audit log", "Not allowed", "Allowed"));
         AssertActor(two, me);
 

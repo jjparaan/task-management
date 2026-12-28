@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore.Storage;
 using TaskManagement.Domain.Audit;
 using TaskManagement.Domain.Auth;
 using TaskManagement.Domain.Calendar;
+using TaskManagement.Domain.MyCalendar;
 using TaskManagement.Domain.Notifications;
 using TaskManagement.Domain.Settings;
 using TaskManagement.Domain.Teams;
@@ -23,6 +24,9 @@ public interface IAppDbContext
     DbSet<DayOff> DaysOff { get; }
     DbSet<MoveNote> MoveNotes { get; }
     DbSet<Holiday> Holidays { get; }
+    DbSet<CalendarEntry> CalendarEntries { get; }
+    DbSet<CalendarEntrySkip> CalendarEntrySkips { get; }
+    DbSet<ReminderRead> ReminderReads { get; }
     DbSet<NotificationRead> NotificationReads { get; }
     DbSet<SystemSetting> SystemSettings { get; }
     DbSet<RolePermission> RolePermissions { get; }

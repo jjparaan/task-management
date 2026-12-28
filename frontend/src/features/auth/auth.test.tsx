@@ -6,11 +6,16 @@ import { AppProviders } from '@/app/AppProviders'
 import type { PermissionKey, Role } from './types'
 import { defaultPermissions, signedIn } from '@/shared/test/auth'
 import { jsonResponse, mockApi } from '@/shared/test/mockApi'
+import { myMonth } from '@/shared/test/myCalendar'
 import { renderApp } from '@/shared/test/render'
 import { ProtectedRoute } from './ProtectedRoute'
 
-/** Nobody has a team in these tests: the calendar people land on says so, and asks for nothing more. */
-const landingRoutes = { 'GET /api/calendar/teams': () => [] }
+/** Nobody has a team in these tests: the Scheduler people land on says so, and asks for nothing more. */
+const landingRoutes = {
+  'GET /api/calendar/teams': () => [],
+  'GET /api/my-calendar': () => myMonth(),
+  'GET /api/notifications': () => ({ items: [], reminders: [], unreadCount: 0, totalCount: 0 }),
+}
 
 describe('sign in', () => {
   it('signs in, stores the token and lands a lead on the calendar', async () => {
@@ -33,7 +38,7 @@ describe('sign in', () => {
     await user.type(screen.getByLabelText('Password'), 'Passw0rd!x')
     await user.click(screen.getByRole('button', { name: 'Sign in' }))
 
-    expect(await screen.findByRole('heading', { name: 'Calendar' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Scheduler' })).toBeInTheDocument()
     expect(localStorage.getItem('tm.token')).toBe('jwt-123')
     expect(api.calls[0].body).toEqual({ username: 'lead', password: 'Passw0rd!x' })
   })
@@ -68,14 +73,14 @@ describe('sign in', () => {
   it("falls back to the role's default screen when it may not open the page they were sent away from", async () => {
     await signInAfterBeingSentAwayFrom('/users', 'Member')
 
-    expect(await screen.findByRole('heading', { name: 'Calendar' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Scheduler' })).toBeInTheDocument()
     expect(screen.queryByText(/access denied/i)).not.toBeInTheDocument()
   })
 
   it('lands the PM on the calendar when there is no page to return to', async () => {
     await signInAfterBeingSentAwayFrom('/', 'PM')
 
-    expect(await screen.findByRole('heading', { name: 'Calendar' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Scheduler' })).toBeInTheDocument()
   })
 
   it('tells the visitor to wait when sign-in is rate limited', async () => {
@@ -184,7 +189,7 @@ describe('route protection', () => {
     mockApi({ ...landingRoutes, ...signedIn('Lead', 'Sam Santos') })
     renderApp('/')
 
-    expect(await screen.findByRole('heading', { name: 'Calendar' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Scheduler' })).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Sign out' }))
 
     expect(await screen.findByRole('heading', { name: 'Sign in' })).toBeInTheDocument()
@@ -222,16 +227,16 @@ describe('navigation (sidebar)', () => {
   }
 
   it.each([
-    ['SuperAdmin', ['Calendar', 'Teams', 'Holidays', 'Users', 'System Config', 'Roles', 'Audit log']],
-    ['PM', ['Calendar', 'Teams', 'Holidays', 'Users', 'Audit log']], // everything except System Config and Roles
-    ['Lead', ['Calendar']],
-    ['Member', ['Calendar']],
+    ['SuperAdmin', ['Scheduler', 'My Calendar', 'Teams', 'Holidays', 'Users', 'System Config', 'Roles', 'Audit log']],
+    ['PM', ['Scheduler', 'My Calendar', 'Teams', 'Holidays', 'Users', 'Audit log']], // everything except System Config and Roles
+    ['Lead', ['Scheduler', 'My Calendar']],
+    ['Member', ['Scheduler', 'My Calendar']],
   ] as const)('shows a %s only their own modules', async (role, expected) => {
     expect(await linksFor(role)).toEqual(expected)
   })
 
-  it('follows the permissions, not the role name (an emptied role sees no module links)', async () => {
-    expect(await linksFor('Lead', [])).toEqual([])
+  it('follows the permissions, not the role name (an emptied role is left with My Calendar)', async () => {
+    expect(await linksFor('Lead', [])).toEqual(['My Calendar'])
   })
 })
 
@@ -239,7 +244,7 @@ describe('login landing', () => {
   it.each(['SuperAdmin', 'PM', 'Lead', 'Member'] as const)('lands a %s on the calendar', async (role) => {
     await signInAfterBeingSentAwayFromLogin(role)
 
-    expect(await screen.findByRole('heading', { name: 'Calendar' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Scheduler' })).toBeInTheDocument()
   })
 
   it('sends someone who is already signed in away from the sign-in page', async () => {
@@ -247,13 +252,14 @@ describe('login landing', () => {
 
     renderApp('/login')
 
-    expect(await screen.findByRole('heading', { name: 'Calendar' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Scheduler' })).toBeInTheDocument()
     expect(screen.queryByRole('heading', { name: 'Sign in' })).not.toBeInTheDocument()
   })
 
-  it('lands a user whose role holds no module on the no-access page, still inside the app', async () => {
+  it('lands a user whose role holds no module on My Calendar', async () => {
     const user = userEvent.setup()
     mockApi({
+      ...landingRoutes,
       'POST /api/auth/login': () => ({
         accessToken: 'jwt-123',
         expiresAt: '2030-01-01T00:00:00Z',
@@ -269,10 +275,10 @@ describe('login landing', () => {
     await user.type(screen.getByLabelText('Password'), 'Passw0rd!x')
     await user.click(screen.getByRole('button', { name: 'Sign in' }))
 
-    expect(await screen.findByText('Your role has no access to any module yet. Ask your administrator.')).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'My Calendar' })).toBeInTheDocument()
     const nav = screen.getByRole('navigation', { name: 'Main' })
     expect(within(nav).getByRole('button', { name: 'Sign out' })).toBeInTheDocument()
-    expect(within(nav).queryByRole('link', { name: 'Calendar' })).not.toBeInTheDocument()
+    expect(within(nav).queryByRole('link', { name: 'Scheduler' })).not.toBeInTheDocument()
   })
 
   async function signInAfterBeingSentAwayFromLogin(role: Role) {
@@ -314,14 +320,10 @@ describe('module access by permission', () => {
     expect(await screen.findByRole('heading', { name: 'Access denied' })).toBeInTheDocument()
   })
 
-  it('sends a user with no module from /admin to the no-access page, and a user who has one away from it', async () => {
-    mockApi({ ...signedIn('Member', undefined, []) })
-    const first = renderApp('/')
-    expect(await screen.findByRole('heading', { name: 'No access yet' })).toBeInTheDocument()
-    first.unmount()
-
-    mockApi({ ...landingRoutes, ...signedIn('Member') })
-    renderApp('/no-access')
-    expect(await screen.findByRole('heading', { name: 'Calendar' })).toBeInTheDocument()
+  it('takes an old link to the calendar to the same place in the Scheduler', async () => {
+    const api = mockApi({ ...landingRoutes, ...signedIn('Member') })
+    renderApp('/calendar?team=t1&month=2027-01')
+    expect(await screen.findByRole('heading', { name: 'Scheduler' })).toBeInTheDocument()
+    expect(api.callsTo('GET /api/calendar/teams')).toHaveLength(1)
   })
 })

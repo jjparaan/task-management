@@ -1,10 +1,11 @@
-import { Navigate, Route, Routes } from 'react-router-dom'
-import { LoginPage, NoAccessPage, ProtectedRoute, homePath, useAuth } from '@/features/auth'
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
+import { LoginPage, ProtectedRoute, homePath, useAuth } from '@/features/auth'
 import { AdminLayout } from './layouts/AdminLayout'
 import { NotFoundPage } from './pages/NotFoundPage'
 import { AuditLogPage } from '@/features/audit'
 import { CalendarPage } from '@/features/calendar'
 import { HolidaysPage } from '@/features/holidays'
+import { MyCalendarPage } from '@/features/my-calendar'
 import { RolesPage } from '@/features/roles'
 import { SystemConfigPage } from '@/features/settings'
 import { TeamsPage } from '@/features/teams'
@@ -16,17 +17,23 @@ function Home() {
   return <Navigate to={homePath(permissions)} replace />
 }
 
+/** The Scheduler was once called Calendar: links from that time still work. */
+function OldCalendarLink() {
+  return <Navigate to={`/scheduler${useLocation().search}`} replace />
+}
+
 export function App() {
   return (
     <Routes>
       <Route path="login" element={<LoginPage />} />
+      <Route path="calendar" element={<OldCalendarLink />} />
 
       <Route element={<ProtectedRoute />}>
         <Route element={<AdminLayout />}>
           <Route index element={<Home />} />
-          <Route path="no-access" element={<NoAccessPage />} />
+          <Route path="my-calendar" element={<MyCalendarPage />} />
           <Route element={<ProtectedRoute permission="calendar_view" />}>
-            <Route path="calendar" element={<CalendarPage />} />
+            <Route path="scheduler" element={<CalendarPage />} />
           </Route>
           <Route element={<ProtectedRoute permission="teams" />}>
             <Route path="teams" element={<TeamsPage />} />

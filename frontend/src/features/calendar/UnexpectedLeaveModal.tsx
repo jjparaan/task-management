@@ -64,7 +64,7 @@ export function UnexpectedLeaveModal({ calendar, returnFocusTo, onClose, onChang
       const { fieldErrors, formMessage } = saveFailure(error, ['userId', 'from', 'to'], 'Could not add the leave. Please try again.')
       setErrors(fieldErrors)
       setFormError(formMessage)
-      // The calendar changed: offer who is free now.
+      // The schedule changed: offer who is free now.
       if (error instanceof ApiError && error.status === 409) void cover.refetch()
     },
   })

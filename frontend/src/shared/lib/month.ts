@@ -19,7 +19,7 @@ export function addMonths(month: string, count: number): string {
   return date.toISOString().slice(0, 7)
 }
 
-export { formatMonth as monthLabel } from '@/shared/lib/format'
+export { formatMonth as monthLabel } from './format'
 
 /** Whether text from the address is a month this app can show. */
 export const isMonth = (text: string | null): text is string => /^20\d\d-(0[1-9]|1[0-2])$/.test(text ?? '')

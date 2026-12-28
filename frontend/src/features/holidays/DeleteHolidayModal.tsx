@@ -25,7 +25,7 @@ export function DeleteHolidayModal({ holiday, returnFocusTo, onClose, onDeleted 
       onConfirm={() => remove.mutate()}
       onClose={onClose}
     >
-      <p>{formatDay(holiday.date)} becomes an ordinary day on every calendar. People already assigned that day stay.</p>
+      <p>{formatDay(holiday.date)} becomes an ordinary day in the Scheduler and My Calendar. People already assigned that day stay.</p>
     </ConfirmModal>
   )
 }

@@ -5,6 +5,7 @@ import type { Notifications } from './types'
 import { signedIn } from '@/shared/test/auth'
 import { calendar, calendarTeam } from '@/shared/test/calendar'
 import { mockApi } from '@/shared/test/mockApi'
+import { myMonth } from '@/shared/test/myCalendar'
 import { renderApp } from '@/shared/test/render'
 
 const LIST = 'GET /api/notifications'
@@ -17,7 +18,7 @@ const february = { teamId: 't2', teamName: 'Beta', month: '2027-02' }
 /** A server that remembers what was read. */
 function serve(items = [{ ...january, read: false }, { ...february, read: false }], routes: Parameters<typeof mockApi>[0] = {}, role: 'Lead' | 'Member' = 'Lead') {
   let list = items
-  const answer = (): Notifications => ({ items: list, unreadCount: list.filter((i) => !i.read).length, totalCount: list.length })
+  const answer = (): Notifications => ({ items: list, reminders: [], unreadCount: list.filter((i) => !i.read).length, totalCount: list.length })
   return mockApi({
     ...signedIn(role),
     'GET /api/calendar/teams': () => [calendarTeam(), calendarTeam({ id: 't2', name: 'Beta', isMine: false })],
@@ -37,7 +38,7 @@ function serve(items = [{ ...january, read: false }, { ...february, read: false 
   })
 }
 
-const start = () => renderApp('/calendar?team=t1&month=2027-01')
+const start = () => renderApp('/scheduler?team=t1&month=2027-01')
 const panel = () => screen.queryByRole('region', { name: 'Notifications' })
 
 describe('the notification bell', () => {
@@ -94,13 +95,13 @@ describe('the notification bell', () => {
     expect(bell).toHaveFocus()
 
     await user.click(bell)
-    await user.click(screen.getByRole('heading', { name: 'Calendar' }))
+    await user.click(screen.getByRole('heading', { name: 'Scheduler' }))
     expect(panel()).not.toBeInTheDocument()
   })
 
   it('says how many there are when the list is cut short', async () => {
     const user = userEvent.setup()
-    serve(undefined, { [LIST]: () => ({ items: [{ ...january, read: false }], unreadCount: 120, totalCount: 120 }) })
+    serve(undefined, { [LIST]: () => ({ items: [{ ...january, read: false }], reminders: [], unreadCount: 120, totalCount: 120 }) })
     start()
     const bell = await screen.findByRole('button', { name: 'Notifications, 120 unread' })
     expect(bell).toHaveTextContent('99+')
@@ -122,11 +123,33 @@ describe('the notification bell', () => {
     await waitFor(() => expect(api.callsTo(LIST).length).toBe(before + 1))
   })
 
-  it('is not there for someone who only views, who is not asked about either', async () => {
-    const api = serve(undefined, {}, 'Member')
+  it('puts reminders that are due before the empty months, for everyone, and opens the day of the one chosen', async () => {
+    const user = userEvent.setup()
+    const report = { entryId: 'e1', title: 'Send report', date: '2027-01-15', time: '15:00', read: false }
+    let reminders = [report, { entryId: 'e2', title: 'Pay rent', date: '2027-01-05', time: null, read: true }]
+    const api = serve(
+      undefined,
+      {
+        [LIST]: () => ({ items: [{ ...january, read: false }], reminders, unreadCount: 1 + reminders.filter((r) => !r.read).length, totalCount: 3 }),
+        'POST /api/notifications/reminders/read': () => {
+          reminders = reminders.map((r) => ({ ...r, read: true }))
+          return new Response(null, { status: 204 })
+        },
+        'GET /api/my-calendar': () => myMonth(),
+      },
+      'Member',
+    )
     start()
-    expect(await screen.findByRole('table', { name: 'Alpha, January 2027' })).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: /^Notifications/ })).not.toBeInTheDocument()
-    expect(api.callsTo(LIST)).toHaveLength(0)
+    await user.click(await screen.findByRole('button', { name: 'Notifications, 2 unread' }))
+    expect(within(panel()!).getAllByRole('listitem').map((row) => row.textContent)).toEqual([
+      'Reminder: Send report, Fri, Jan 15, 3:00 PM (unread)',
+      'Alpha: nobody is assigned in January 2027 (unread)',
+      'Reminder: Pay rent, Tue, Jan 5',
+    ])
+
+    await user.click(within(panel()!).getByRole('link', { name: /Send report/ }))
+    expect(await screen.findByRole('dialog', { name: 'Fri, Jan 15, 2027' })).toBeInTheDocument()
+    expect(api.callsTo('POST /api/notifications/reminders/read')[0].body).toEqual({ entryId: 'e1', date: '2027-01-15' })
+    expect(await screen.findByRole('button', { name: 'Notifications, 1 unread' })).toBeInTheDocument()
   })
 })

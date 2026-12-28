@@ -14,7 +14,7 @@ namespace TaskManagement.Application.Calendar;
 public sealed class AddUnexpectedLeave(
     IAppDbContext db, TeamAccess access, IIdentityService identity, ISystemSettings settings, TimeProvider clock, IAuditLog audit, LeaveCover cover)
 {
-    public const string Stale = "The calendar changed in the meantime. Check who covers and save again.";
+    public const string Stale = "The schedule changed in the meantime. Check who covers and save again.";
 
     public async Task<Result<LeaveSavedDto>> ExecuteAsync(Guid teamId, UnexpectedLeaveRequest request, CurrentUser caller)
     {

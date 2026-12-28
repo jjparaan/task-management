@@ -4,15 +4,19 @@ import type { PermissionKey } from './types'
 export type ModuleGroup = 'Administration'
 
 export interface ModuleLink {
-  permission: PermissionKey
+  /** Left out for a module everyone has. */
+  permission?: PermissionKey
   path: string
   label: string
   group?: ModuleGroup
 }
 
-/** Where each permission's module lives and what its sidebar link says, in menu order (also the order a signed-in user is sent to their first screen). */
+const MY_CALENDAR_PATH = '/my-calendar'
+
+/** Where each module lives and what its sidebar link says, in menu order (also the order a signed-in user is sent to their first screen). */
 export const modulePaths: ModuleLink[] = [
-  { permission: 'calendar_view', path: '/calendar', label: 'Calendar' },
+  { permission: 'calendar_view', path: '/scheduler', label: 'Scheduler' },
+  { path: MY_CALENDAR_PATH, label: 'My Calendar' },
   { permission: 'teams', path: '/teams', label: 'Teams', group: 'Administration' },
   { permission: 'holidays', path: '/holidays', label: 'Holidays', group: 'Administration' },
   { permission: 'users', path: '/users', label: 'Users', group: 'Administration' },
@@ -22,10 +26,10 @@ export const modulePaths: ModuleLink[] = [
 ]
 
 export const LOGIN_PATH = '/login'
-/** Where a user with no module at all is sent (inside the app's layout, so Sign out still works). */
-export const NO_ACCESS_PATH = '/no-access'
 
 const isUnder = (path: string, prefix: string) => path === prefix || path.startsWith(`${prefix}/`)
+
+const isOpen = ({ permission }: ModuleLink, permissions: PermissionKey[]) => permission === undefined || permissions.includes(permission)
 
 /** The module a path belongs to, or undefined for a page outside the modules. */
 export const moduleOf = (path: string): ModuleLink | undefined => modulePaths.find((m) => isUnder(path, m.path))
@@ -33,10 +37,10 @@ export const moduleOf = (path: string): ModuleLink | undefined => modulePaths.fi
 /** True when `path` is a module's page that a user holding these permissions may open. */
 export function canOpenPath(path: string, permissions: PermissionKey[]): boolean {
   const module = moduleOf(path.split('?')[0])
-  return module !== undefined && permissions.includes(module.permission)
+  return module !== undefined && isOpen(module, permissions)
 }
 
-/** Where a signed-in user lands: the first module they hold, in menu order, or the no-access page when they hold none. */
+/** Where a signed-in user lands: the first module open to them, in menu order. My Calendar is open to everyone. */
 export function homePath(permissions: PermissionKey[]): string {
-  return modulePaths.find((m) => permissions.includes(m.permission))?.path ?? NO_ACCESS_PATH
+  return modulePaths.find((m) => isOpen(m, permissions))?.path ?? MY_CALENDAR_PATH
 }

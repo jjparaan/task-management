@@ -96,11 +96,11 @@ describe('RolesPage', () => {
     expect(screen.getByRole('heading', { name: 'Lead', level: 2 })).toBeInTheDocument()
     const rows = within(modules('Lead')).getAllByRole('listitem')
     expect(rows.map((row) => row.textContent)).toEqual([
-      'CalendarSee the calendar of your own team and of teams you lead.',
-      'Manage calendarAssign people, auto-assign and record days off in teams you lead. Includes Calendar.',
-      'All teamsUse the two calendar permissions on every team, not only your own.',
+      'SchedulerSee the schedule of your own team and of teams you lead.',
+      'Manage SchedulerAssign people, auto-assign and record days off in teams you lead. Includes Scheduler.',
+      'All teamsUse the two Scheduler permissions on every team, not only your own.',
       'TeamsCreate teams and choose their leads and members.',
-      'HolidaysThe holiday list every calendar uses.',
+      'HolidaysThe holiday list the Scheduler and My Calendar use.',
       'UsersPM and SuperAdmin onlyAccounts, their roles and passwords.',
       'System ConfigSuperAdmin onlySystem settings, such as members per day.',
       'RolesSuperAdmin onlyWhich modules each role can open.',
@@ -108,8 +108,8 @@ describe('RolesPage', () => {
     ])
     // Only the selected role's checkboxes are on screen.
     expect(screen.getAllByRole('checkbox')).toHaveLength(9)
-    expect(screen.queryByRole('checkbox', { name: 'PM can access Calendar' })).not.toBeInTheDocument()
-    expect(box('Lead', 'Calendar')).toHaveAccessibleDescription('See the calendar of your own team and of teams you lead.')
+    expect(screen.queryByRole('checkbox', { name: 'PM can access Scheduler' })).not.toBeInTheDocument()
+    expect(box('Lead', 'Scheduler')).toHaveAccessibleDescription('See the schedule of your own team and of teams you lead.')
   })
 
   it('ticks what each role holds', async () => {
@@ -118,18 +118,18 @@ describe('RolesPage', () => {
     await openPage()
 
     await pick(user, 'PM')
-    for (const module of ['Holidays', 'Calendar', 'Manage calendar', 'Teams', 'Users', 'Audit log']) expect(box('PM', module)).toBeChecked()
+    for (const module of ['Holidays', 'Scheduler', 'Manage Scheduler', 'Teams', 'Users', 'Audit log']) expect(box('PM', module)).toBeChecked()
     for (const module of ['System Config', 'Roles']) expect(box('PM', module)).not.toBeChecked()
     await pick(user, 'Lead')
-    expect(box('Lead', 'Calendar')).toBeChecked()
-    expect(box('Lead', 'Manage calendar')).toBeChecked()
+    expect(box('Lead', 'Scheduler')).toBeChecked()
+    expect(box('Lead', 'Manage Scheduler')).toBeChecked()
     expect(box('Lead', 'Holidays')).not.toBeChecked()
     expect(box('Lead', 'Audit log')).not.toBeChecked()
     await pick(user, 'Member')
     expect(box('Member', 'Holidays')).toBeChecked()
     expect(box('Member', 'Teams')).toBeChecked()
     expect(box('Member', 'Audit log')).not.toBeChecked()
-    expect(box('Member', 'Calendar')).not.toBeChecked()
+    expect(box('Member', 'Scheduler')).not.toBeChecked()
   })
 
   it('shows only the user count in the detail header, with no locked, built-in or custom label', async () => {
@@ -150,7 +150,7 @@ describe('RolesPage', () => {
     const api = mockApi(rolesServer().routes)
     await openPage()
 
-    for (const module of ['Holidays', 'Calendar', 'Manage calendar', 'Teams', 'Users', 'System Config', 'Roles', 'Audit log']) {
+    for (const module of ['Holidays', 'Scheduler', 'Manage Scheduler', 'Teams', 'Users', 'System Config', 'Roles', 'Audit log']) {
       expect(box('SuperAdmin', module)).toBeChecked()
       expect(box('SuperAdmin', module)).toBeDisabled()
     }
@@ -189,7 +189,7 @@ describe('RolesPage', () => {
     expect(screen.queryByText('Unsaved changes')).not.toBeInTheDocument()
 
     await user.click(box('Lead', 'Teams'))
-    await user.click(box('Lead', 'Calendar'))
+    await user.click(box('Lead', 'Scheduler'))
 
     expect(screen.getAllByText('Changed')).toHaveLength(2)
     expect(within(roleItem('Lead')).getByText('Unsaved changes')).toBeInTheDocument()
@@ -198,7 +198,7 @@ describe('RolesPage', () => {
     expect(roleItem('Lead')).toHaveTextContent('3 users · 2 of 9 modules') // Reports on, Products off
 
     await user.click(box('Lead', 'Teams'))
-    await user.click(box('Lead', 'Calendar'))
+    await user.click(box('Lead', 'Scheduler'))
 
     expect(screen.queryByText('Changed')).not.toBeInTheDocument()
     expect(within(roleItem('Lead')).queryByText('Unsaved changes')).not.toBeInTheDocument()
@@ -233,7 +233,7 @@ describe('RolesPage', () => {
     await pick(user, 'Lead')
     await user.click(box('Lead', 'Teams'))
     await pick(user, 'Member')
-    await user.click(box('Member', 'Manage calendar'))
+    await user.click(box('Member', 'Manage Scheduler'))
     await user.click(save())
 
     expect(await screen.findByText('Saved 2 roles.')).toBeInTheDocument()
@@ -257,8 +257,8 @@ describe('RolesPage', () => {
     await openPage()
     await pick(user, 'Member')
 
-    await user.click(box('Member', 'Manage calendar'))
-    await user.click(box('Member', 'Calendar'))
+    await user.click(box('Member', 'Manage Scheduler'))
+    await user.click(box('Member', 'Scheduler'))
     await user.click(save())
 
     await screen.findByText(/^Saved \d+ roles?\.$/)
@@ -385,16 +385,16 @@ describe('RolesPage', () => {
       await pick(user, 'Lead')
       await user.click(box('Lead', 'Teams')) // sent as roles[0]
       await pick(user, 'Member')
-      await user.click(box('Member', 'Manage calendar')) // sent as roles[1]
+      await user.click(box('Member', 'Manage Scheduler')) // sent as roles[1]
 
       await user.click(save())
 
       const errors = await screen.findByRole('list', { name: 'Role errors' })
       expect(errors).toHaveTextContent("Member: Unknown permission 'x'.")
       expect(errors).not.toHaveTextContent('Lead')
-      expect(box('Member', 'Manage calendar')).toHaveAttribute('aria-invalid', 'true')
-      expect(box('Member', 'Manage calendar')).toHaveAccessibleDescription(
-        "Assign people, auto-assign and record days off in teams you lead. Includes Calendar. Member: Unknown permission 'x'.",
+      expect(box('Member', 'Manage Scheduler')).toHaveAttribute('aria-invalid', 'true')
+      expect(box('Member', 'Manage Scheduler')).toHaveAccessibleDescription(
+        "Assign people, auto-assign and record days off in teams you lead. Includes Scheduler. Member: Unknown permission 'x'.",
       )
       expect(screen.getByText("Could not save Member: Unknown permission 'x'.")).toBeInTheDocument() // in the detail card too
       expect(screen.queryByRole('alert')).not.toBeInTheDocument() // every problem is shown next to its role
@@ -414,7 +414,7 @@ describe('RolesPage', () => {
       await pick(user, 'Lead')
       await user.click(box('Lead', 'Teams')) // roles[0]
       await pick(user, 'Member')
-      await user.click(box('Member', 'Manage calendar')) // roles[1]
+      await user.click(box('Member', 'Manage Scheduler')) // roles[1]
       await pick(user, 'PM') // neither role is on screen when saving
 
       await user.click(save())
@@ -422,7 +422,7 @@ describe('RolesPage', () => {
       expect(await screen.findByRole('list', { name: 'Role errors' })).toHaveTextContent('Member: Nope.')
       expect(roleItem('Member')).toHaveAttribute('aria-current', 'true')
       expect(screen.getByText('Could not save Member: Nope.')).toBeInTheDocument()
-      expect(box('Member', 'Manage calendar')).toHaveAttribute('aria-invalid', 'true')
+      expect(box('Member', 'Manage Scheduler')).toHaveAttribute('aria-invalid', 'true')
     })
 
     it('stays on the selected role when that role is one that failed', async () => {
@@ -435,7 +435,7 @@ describe('RolesPage', () => {
       await pick(user, 'Lead')
       await user.click(box('Lead', 'Teams'))
       await pick(user, 'Member')
-      await user.click(box('Member', 'Manage calendar'))
+      await user.click(box('Member', 'Manage Scheduler'))
 
       await user.click(save())
 
@@ -609,7 +609,7 @@ describe('RolesPage SuperAdmin-only modules', () => {
     await pick(user, 'Lead')
 
     for (const module of ['System Config', 'Roles']) expect(box('Lead', module).closest('li')).toHaveTextContent('SuperAdmin only')
-    for (const module of ['Holidays', 'Calendar', 'Manage calendar', 'Teams', 'Audit log'])
+    for (const module of ['Holidays', 'Scheduler', 'Manage Scheduler', 'Teams', 'Audit log'])
       expect(box('Lead', module).closest('li')).not.toHaveTextContent('SuperAdmin only')
   })
 
@@ -662,7 +662,7 @@ describe('RolesPage when someone else saved first', () => {
       [SAVE]: (request: MockRequest) => {
         if (first) {
           first = false
-          // The other administrator took Manage calendar from Lead meanwhile.
+          // The other administrator took Manage Scheduler from Lead meanwhile.
           server.matrix.roles.find((r) => r.name === 'Lead')!.permissions = ['calendar_view']
           return jsonResponse(409, { title: 'These roles were changed by someone else. Reload and try again.' })
         }
@@ -678,9 +678,9 @@ describe('RolesPage when someone else saved first', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('Someone else changed roles. Review and save again.')
     await waitFor(() => expect(api.callsTo(ROLES)).toHaveLength(2)) // the matrix was fetched again
     expect(box('Lead', 'Teams')).toBeChecked() // the edit is still on screen
-    // Against the fresh baseline Lead's Manage calendar box now differs too, so it is marked and the retry shows what it would restore.
+    // Against the fresh baseline Lead's Manage Scheduler box now differs too, so it is marked and the retry shows what it would restore.
     await waitFor(() => expect(screen.getAllByText('Changed')).toHaveLength(2))
-    expect(box('Lead', 'Manage calendar')).toBeChecked()
+    expect(box('Lead', 'Manage Scheduler')).toBeChecked()
     expect(save()).toBeEnabled()
 
     await user.click(save())
@@ -735,8 +735,8 @@ describe('RolesPage add role', () => {
 
     expect(await screen.findByText('Role added.')).toBeInTheDocument()
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
-    expect(box('Cashier', 'Calendar')).not.toBeChecked()
-    expect(box('Cashier', 'Calendar')).toBeEnabled()
+    expect(box('Cashier', 'Scheduler')).not.toBeChecked()
+    expect(box('Cashier', 'Scheduler')).toBeEnabled()
     expect(box('Cashier', 'System Config')).toBeDisabled() // reserved, like every non-SuperAdmin role
     expect(screen.getByRole('heading', { name: 'Cashier', level: 2 })).toBeInTheDocument()
     expect(roleItem('Cashier')).toHaveAttribute('aria-current', 'true')
@@ -846,7 +846,7 @@ describe('RolesPage element ids for a role name with spaces', () => {
     await openPage()
     await pick(user, 'Head Cashier')
     expectWellFormedIds()
-    expect(box('Head Cashier', 'Calendar')).toHaveAccessibleDescription('See the calendar of your own team and of teams you lead.')
+    expect(box('Head Cashier', 'Scheduler')).toHaveAccessibleDescription('See the schedule of your own team and of teams you lead.')
 
     await user.click(box('Head Cashier', 'Teams'))
     await user.click(save())

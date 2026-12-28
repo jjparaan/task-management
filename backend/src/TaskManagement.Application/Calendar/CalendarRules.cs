@@ -10,9 +10,9 @@ namespace TaskManagement.Application.Calendar;
 /// <summary>What the calendar use cases share.</summary>
 internal static class CalendarRules
 {
-    public const string LostRace = "Someone else changed this calendar at the same moment. Try again.";
+    public const string LostRace = "Someone else changed this schedule at the same moment. Try again.";
 
-    /// <summary>The last day that can be planned: the end of the month <c>calendar_max_months_ahead</c> months from now.</summary>
+    /// <summary>The last day that can be planned: the end of the month <c>scheduler_max_months_ahead</c> months from now.</summary>
     public static DateOnly LastDay(DateOnly today, ISystemSettings settings) =>
         new DateOnly(today.Year, today.Month, 1).AddMonths(settings.GetInt(SettingNames.MaxMonthsAhead) + 1).AddDays(-1);
 

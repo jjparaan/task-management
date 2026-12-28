@@ -53,6 +53,7 @@ app.UseAuthorization();
 app.MapGet("/api/health", () => Results.Ok(new { status = "ok" }));
 app.MapAuth();
 app.MapCalendar();
+app.MapMyCalendar();
 app.MapNotifications();
 app.MapTeams();
 app.MapHolidays();

@@ -8,12 +8,12 @@ About 30 minutes. Use a local database, not real data.
 
 | # | Do | Expect |
 |---|---|---|
-| 1.1 | Sign in as the Superadmin with a wrong password once, then the right one | "Invalid username or password.", then the Calendar |
-| 1.2 | Look at the sidebar and open Administration | Calendar, then Teams, Holidays, Users, System Config, Roles, Audit log |
+| 1.1 | Sign in as the Superadmin with a wrong password once, then the right one | "Invalid username or password.", then the Scheduler |
+| 1.2 | Look at the sidebar and open Administration | Scheduler and My Calendar, then Teams, Holidays, Users, System Config, Roles, Audit log |
 | 1.3 | Users: add one PM, one Lead and four Members | Each appears in the list |
 | 1.4 | Teams: add "Alpha" with the Lead as lead and the four Members as members | One team, with four members |
 | 1.5 | Holidays: choose next year, then `Add usual holidays` | A tick list. After adding, the same list shows them as already listed |
-| 1.6 | System Config: set `calendar_members_per_day` to 0 and save, then to 2 | The first is refused with the allowed range, the second is saved |
+| 1.6 | System Config: set `scheduler_members_per_day` to 0 and save, then to 2 | The first is refused with the allowed range, the second is saved |
 
 ## 2. PM
 
@@ -22,14 +22,14 @@ About 30 minutes. Use a local database, not real data.
 | 2.1 | Sign in as the PM | No System Config and no Roles in the sidebar |
 | 2.2 | Users | The Superadmin is not listed. A PM account cannot be added |
 | 2.3 | Teams: add "Beta" and move a member of Alpha to it | The list says "Moves from Alpha". If they had later assignments, a question lists the days first |
-| 2.4 | Calendar: change the team | Both teams can be chosen and changed |
+| 2.4 | Scheduler: change the team | Both teams can be chosen and changed |
 | 2.5 | Teams: `Edit` Alpha, also in a low browser window | The name and the chosen leads and members on the left, everyone to pick from in columns on the right, each with a `Lead` and a `Member` tick. Each part has its own box. On a normal screen nothing scrolls; with many people or in a low window only the box that is too long does, and `Save` stays in view |
 
-## 3. Lead: the calendar
+## 3. Lead: the Scheduler
 
 | # | Do | Expect |
 |---|---|---|
-| 3.1 | Sign in as the Lead | Only Calendar in the sidebar, showing Alpha |
+| 3.1 | Sign in as the Lead | Only Scheduler and My Calendar in the sidebar. The Scheduler shows Alpha |
 | 3.2 | Next month: choose a day, tick one person, save | The day shows them and "1 of 2" |
 | 3.3 | `Add days off` for someone, over a week | The days show "Off: ..." |
 | 3.4 | Open one of those days | That person cannot be ticked: "Day off" |
@@ -72,10 +72,27 @@ About 30 minutes. Use a local database, not real data.
 
 | # | Do | Expect |
 |---|---|---|
-| 4.1 | Sign in as a Member | Only Calendar, and no bell. Their own days are highlighted and marked "You" |
+| 4.1 | Sign in as a Member | Only Scheduler and My Calendar. Their own days are highlighted and marked "You" |
 | 4.2 | Look for buttons on days, days off, Auto-assign | None. Who is off is not shown |
 | 4.3 | Open `/users` in the address bar | "Access denied" |
 | 4.4 | Sign in as someone in no team | "You are not in a team yet. Ask your PM to add you." |
+
+### My Calendar
+
+| # | Do | Expect |
+|---|---|---|
+| 4.5 | Open My Calendar as someone who is assigned and has a day off this month | Their assigned days in teal and days off in gray, both view only. The colors are named above the month |
+| 4.6 | `Add reminder` for today with a time | It is on the day in blue, and the bell shows 1 at once |
+| 4.7 | Choose it in the bell | Its day opens. The badge goes |
+| 4.8 | `Add reminder` for four days from now, `Remind me` 3 days before | Not in the bell until tomorrow |
+| 4.9 | `Add note` on a past day | It is there in violet. The bell does not change |
+| 4.10 | Drag a reminder to another day, then `Undo` | It moves at once, a message names the new day, and `Undo` puts it back |
+| 4.11 | Drag a reminder over a past day | "This day has passed", and letting go changes nothing |
+| 4.12 | Add one that repeats every month from the 31st | It is on the last day of a shorter month. It cannot be dragged |
+| 4.13 | Open one of its dates, `Delete`, then `Only` that date | Only that date goes. `All dates` takes the rest |
+| 4.14 | Open My Calendar and the Audit log as the Superadmin | None of the Member's entries in either |
+| 4.15 | As the Superadmin set `reminder_default_days_before` to 5. As the Member `Add reminder` | `Remind me` starts with 5 days before |
+| 4.16 | Open `/calendar` in the address bar | The Scheduler opens |
 
 ## 5. Accounts and audit
 
@@ -83,13 +100,13 @@ About 30 minutes. Use a local database, not real data.
 |---|---|---|
 | 5.1 | Enter a wrong password three times for a Member | The account is locked. Users > Edit > Unlock (as Superadmin) opens it again |
 | 5.2 | Switch off a Member who has later assignments | A question lists the days. Afterwards they are gone from those days and can no longer sign in |
-| 5.3 | Audit log as the PM: filter by area Calendar | Every change above, with names before and after, and the reasons for moved names. Nothing can be edited |
+| 5.3 | Audit log as the PM: filter by area Scheduler | Every change above, also those made while it was called Calendar, with names before and after, and the reasons for moved names. Nothing can be edited |
 
 ## 6. Phone (375px wide)
 
 | # | Do | Expect |
 |---|---|---|
-| 6.1 | Open the Calendar | A list of days with today in view. No sideways scrolling |
+| 6.1 | Open the Scheduler, then My Calendar | A list of days with today in view. No sideways scrolling |
 | 6.2 | Open the menu, a day, days off and Auto-assign | Everything fits and can be tapped |
 | 6.3 | Teams, Holidays, Users | Rows are cards, with a sort choice in the filter bar |
 

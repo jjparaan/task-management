@@ -78,7 +78,7 @@ public class RolesTests(ApiFactory factory) : IClassFixture<ApiFactory>
 
         Assert.Equal(RolesApi.AllKeys, response.Permissions.Select(p => p.Key));
         Assert.Equal(
-            ["Calendar", "Manage calendar", "All teams", "Teams", "Holidays", "Users", "System Config", "Roles", "Audit log"],
+            ["Scheduler", "Manage Scheduler", "All teams", "Teams", "Holidays", "Users", "System Config", "Roles", "Audit log"],
             response.Permissions.Select(p => p.Label));
         Assert.All(response.Permissions, p => Assert.False(string.IsNullOrWhiteSpace(p.Description)));
         // The class shares one database, so custom roles made by other tests may follow the four built-in ones.

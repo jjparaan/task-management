@@ -32,6 +32,11 @@ export const formatDay = (isoDate: string): string => fullDay.format(new Date(`$
 /** The weekday of a yyyy-MM-dd calendar date, e.g. "Monday". */
 export const formatWeekday = (isoDate: string): string => weekday.format(new Date(`${isoDate}T00:00:00Z`))
 
+const clock = new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'UTC' })
+
+/** A time of day (HH:mm), e.g. "3:00 PM". */
+export const formatTime = (time: string): string => clock.format(new Date(`2000-01-01T${time}:00Z`)).replace(/\s/, ' ')
+
 const monthOfYear = new Intl.DateTimeFormat('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' })
 
 /** A yyyy-MM month, e.g. "January 2027". */

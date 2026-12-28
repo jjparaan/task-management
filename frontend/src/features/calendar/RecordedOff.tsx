@@ -1,7 +1,7 @@
 import { useMutation } from '@tanstack/react-query'
 import { useId, useState } from 'react'
 import { calendarApi } from './api'
-import { dayRuns, monthLabel } from './month'
+import { dayRuns, monthLabel } from '@/shared/lib/month'
 import type { Calendar } from './types'
 import { formatDateOnly } from '@/shared/lib/format'
 import { notify } from '@/shared/lib/notify'

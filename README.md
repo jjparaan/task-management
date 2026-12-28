@@ -2,7 +2,8 @@
 
 A web app for planning which team members are available on which dates.
 
-- **Calendar:** one per team. PMs and Leads assign people to days, record days off, and fill a whole month with one fair plan that they can check before saving. Members see who is on which day.
+- **Scheduler:** one calendar per team. PMs and Leads assign people to days, record days off, and fill a whole month with one fair plan that they can check before saving. Members see who is on which day.
+- **My Calendar:** everyone's own, with reminders and notes that nobody else can open, and their days from the Scheduler.
 - **Teams, Holidays, Users, Roles, System Config and Audit log** support it.
 
 | | |
@@ -43,7 +44,7 @@ npm --prefix frontend run dev
 
 Then open <http://localhost:5174>. The API listens on port 5081.
 
-**First steps:** add users, create a team with leads and members, add the usual holidays for the year, then open Calendar and choose `Auto-assign`.
+**First steps:** add users, create a team with leads and members, add the usual holidays for the year, then open Scheduler and choose `Auto-assign`.
 
 ## Checking a change
 
@@ -62,4 +63,4 @@ npm --prefix frontend test
 - [How the back end is organised](docs/architecture/backend.md)
 - [How the front end is organised](docs/architecture/frontend.md)
 - [Manual test plan](docs/testing/manual-test-plan.md)
-- [What it does and why](docs/superpowers/specs/2026-12-25-team-calendar-design.md)
+- [What it does and why](docs/superpowers/specs/2026-12-25-team-calendar-design.md), and [Scheduler and My Calendar](docs/superpowers/specs/2026-12-26-scheduler-and-my-calendar-design.md)

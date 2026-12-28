@@ -15,7 +15,7 @@ public sealed record TeamReach(Team Team, bool CanManage);
 /// </summary>
 public sealed class TeamAccess(IAppDbContext db, IPermissionStore permissions)
 {
-    public const string ViewOnly = "You can view this calendar but not change it.";
+    public const string ViewOnly = "You can view this schedule but not change it.";
 
     /// <summary>Null when the caller may not see the team or it does not exist: answer 404 either way, so neither is revealed.</summary>
     public async Task<TeamReach?> ForAsync(Guid teamId, CurrentUser caller) => (await FindAsync(caller, teamId)).SingleOrDefault();

@@ -1,8 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { PointerEvent as ReactPointerEvent } from 'react'
-import type { Picked } from './moves'
-
-export type Held = Picked & { name: string }
 
 /** Where the pointer is: on a day, and maybe on a name there. */
 export interface Over {
@@ -27,11 +24,11 @@ function lookUp(x: number, y: number): Over | null {
 }
 
 /**
- * Dragging a name with the mouse or a pen, followed by the page itself from press to release. The browser's own drag and drop is
- * not used: it hands the drag to the system, which on some computers ends it as soon as it starts. Escape puts the name back.
+ * Dragging something with a name to another day of a month, with the mouse or a pen, followed by the page itself from press to release. The browser's own drag and drop is
+ * not used: it hands the drag to the system, which on some computers ends it as soon as it starts. Escape puts it back.
  */
-export function useNameDrag(onDrop: (held: Held, over: Over) => void) {
-  const [held, setHeld] = useState<Held | null>(null)
+export function useDayDrag<T extends { name: string }>(onDrop: (held: T, over: Over) => void) {
+  const [held, setHeld] = useState<T | null>(null)
   const [over, setOver] = useState<Over | null>(null)
   /** The name that follows the pointer. */
   const ghost = useRef<HTMLDivElement>(null)
@@ -48,7 +45,7 @@ export function useNameDrag(onDrop: (held: Held, over: Over) => void) {
   useLayoutEffect(place, [held])
   useEffect(() => () => stop.current?.(), [])
 
-  function onPress(event: ReactPointerEvent, name: Held) {
+  function onPress(event: ReactPointerEvent, name: T) {
     if (event.button !== 0 || event.pointerType === 'touch') return
     stop.current?.()
     const start = { x: event.clientX, y: event.clientY }

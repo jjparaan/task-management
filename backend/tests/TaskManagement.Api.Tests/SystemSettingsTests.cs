@@ -136,7 +136,7 @@ public class SystemSettingsTests(ApiFactory factory) : IClassFixture<ApiFactory>
             Assert.True(row.ModifiedOn > DateTimeOffset.UtcNow.AddHours(-1));
             Assert.Equal(definition.DefaultValue, row.Value);
         }
-        Assert.Equal(7, SettingDefinitions.All.Count);
+        Assert.Equal(8, SettingDefinitions.All.Count);
         Assert.Equal(
             list.Select(s => s.Name.ToUpperInvariant()).OrderBy(n => n, StringComparer.Ordinal),
             list.Select(s => s.Name.ToUpperInvariant()));
@@ -189,7 +189,7 @@ public class SystemSettingsTests(ApiFactory factory) : IClassFixture<ApiFactory>
     {
         var superAdmin = await factory.ClientAsync(Roles.SuperAdmin);
 
-        var response = await superAdmin.PostJsonAsync(SettingsApi.Url, new { name = "CALENDAR_MEMBERS_PER_DAY", value = "5" });
+        var response = await superAdmin.PostJsonAsync(SettingsApi.Url, new { name = "SCHEDULER_MEMBERS_PER_DAY", value = "5" });
 
         var errors = await SettingsApi.ErrorsAsync(response);
         Assert.Contains("already exists", errors["name"][0]);
@@ -244,7 +244,7 @@ public class SystemSettingsTests(ApiFactory factory) : IClassFixture<ApiFactory>
     }
 
     [Theory]
-    [InlineData("calendar_members_per_day2")]
+    [InlineData("scheduler_members_per_day2")]
     [InlineData("a")]
     [InlineData("a9")]
     [InlineData("under_score_9")]
@@ -555,7 +555,7 @@ public class SystemSettingsTests(ApiFactory factory) : IClassFixture<ApiFactory>
 
         // A built-in that is missing is inserted again, with its default value; the others are untouched.
         await factory.WithDbAsync(async db =>
-            await db.SystemSettings.Where(s => s.NormalizedName == "CALENDAR_MEMBERS_PER_DAY").ExecuteDeleteAsync());
+            await db.SystemSettings.Where(s => s.NormalizedName == "SCHEDULER_MEMBERS_PER_DAY").ExecuteDeleteAsync());
         await SeedAsync();
         var reseeded = await SettingsApi.GetAsync(superAdmin, SettingNames.MembersPerDay);
         Assert.Equal("2", reseeded.Value);

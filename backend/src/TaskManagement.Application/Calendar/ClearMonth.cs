@@ -13,7 +13,7 @@ namespace TaskManagement.Application.Calendar;
 /// </summary>
 public sealed class ClearMonth(IAppDbContext db, TeamAccess access, IIdentityService identity, TimeProvider clock, IAuditLog audit)
 {
-    public const string Stale = "The calendar changed. Check the new number.";
+    public const string Stale = "The schedule changed. Check the new number.";
 
     public async Task<Result<MonthClearedDto>> ExecuteAsync(Guid teamId, ClearMonthRequest request, CurrentUser caller)
     {

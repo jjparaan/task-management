@@ -25,6 +25,6 @@ export function signedIn(role: Role, fullName = `Test ${role}`, permissions: Per
       permissions,
     }),
     // The bell in the top bar asks on every page.
-    'GET /api/notifications': () => ({ items: [], unreadCount: 0, totalCount: 0 }),
+    'GET /api/notifications': () => ({ items: [], reminders: [], unreadCount: 0, totalCount: 0 }),
   }
 }

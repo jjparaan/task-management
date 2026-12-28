@@ -17,6 +17,10 @@ public class AuditGuardTests
     {
         ["MarkNotificationRead"] = "which notifications a person has read is their own screen state, not a business change",
         ["MarkAllNotificationsRead"] = "the same, for all of them",
+        ["MarkReminderRead"] = "the same, for a person's own reminder",
+        ["AddMyEntry"] = "My Calendar is private: its reminders and notes are never recorded",
+        ["UpdateMyEntry"] = "the same",
+        ["DeleteMyEntry"] = "the same",
     };
 
     // A whole word, not just a prefix: GetSaleDraft and IsOverdue read, but IssueRefund, Isolate and Getaway do not.

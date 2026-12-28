@@ -7,6 +7,7 @@ using TaskManagement.Application.Abstractions;
 using TaskManagement.Domain.Audit;
 using TaskManagement.Domain.Auth;
 using TaskManagement.Domain.Calendar;
+using TaskManagement.Domain.MyCalendar;
 using TaskManagement.Domain.Notifications;
 using TaskManagement.Domain.Settings;
 using TaskManagement.Domain.Teams;
@@ -23,6 +24,9 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityDbCo
     public DbSet<DayOff> DaysOff => Set<DayOff>();
     public DbSet<MoveNote> MoveNotes => Set<MoveNote>();
     public DbSet<Holiday> Holidays => Set<Holiday>();
+    public DbSet<CalendarEntry> CalendarEntries => Set<CalendarEntry>();
+    public DbSet<CalendarEntrySkip> CalendarEntrySkips => Set<CalendarEntrySkip>();
+    public DbSet<ReminderRead> ReminderReads => Set<ReminderRead>();
     public DbSet<NotificationRead> NotificationReads => Set<NotificationRead>();
     public DbSet<SystemSetting> SystemSettings => Set<SystemSetting>();
     public DbSet<RolePermission> RolePermissions => Set<RolePermission>();
@@ -54,7 +58,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityDbCo
             e.HasIndex(t => t.NormalizedName).IsUnique();
         });
 
-        // Accounts and teams are never deleted, so nothing cascades, except read marks: screen state worth nothing alone.
+        // Accounts and teams are never deleted, so nothing cascades, except read marks and private entries, worth nothing without their owner.
         builder.Entity<TeamLead>(e =>
         {
             e.HasKey(l => new { l.TeamId, l.UserId });
@@ -103,6 +107,28 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityDbCo
         {
             e.Property(h => h.Name).HasMaxLength(100).IsRequired();
             e.HasIndex(h => h.Date).IsUnique();
+        });
+
+        builder.Entity<CalendarEntry>(e =>
+        {
+            e.Property(c => c.Kind).HasConversion<string>().HasMaxLength(10);
+            e.Property(c => c.Repeat).HasConversion<string>().HasMaxLength(10);
+            e.Property(c => c.Title).HasMaxLength(CalendarEntry.MaxTitle).IsRequired();
+            e.Property(c => c.Details).HasMaxLength(CalendarEntry.MaxDetails);
+            e.HasIndex(c => new { c.UserId, c.Date });
+            e.HasOne<AppUser>().WithMany().HasForeignKey(c => c.UserId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        builder.Entity<CalendarEntrySkip>(e =>
+        {
+            e.HasKey(s => new { s.EntryId, s.Date });
+            e.HasOne<CalendarEntry>().WithMany().HasForeignKey(s => s.EntryId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        builder.Entity<ReminderRead>(e =>
+        {
+            e.HasKey(r => new { r.EntryId, r.Date });
+            e.HasOne<CalendarEntry>().WithMany().HasForeignKey(r => r.EntryId).OnDelete(DeleteBehavior.Cascade);
         });
 
         builder.Entity<NotificationRead>(e =>

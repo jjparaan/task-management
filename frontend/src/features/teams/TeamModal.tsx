@@ -72,7 +72,7 @@ export function TeamModal({ team, people, returnFocusTo, onClose, onSaved }: Pro
       <form className="stack modal-fill" onSubmit={onSubmit} noValidate>
         <div>
           <h2 id="team-heading">{team ? `Edit ${team.name}` : 'Add a team'}</h2>
-          <p className="muted">Leads manage the calendar. Members take turns on it. Someone can be both.</p>
+          <p className="muted">Leads manage the schedule. Members take turns on it. Someone can be both.</p>
         </div>
         {formError && (
           <div role="alert" className="alert alert--error">

@@ -22,7 +22,7 @@ function serve(routes: Parameters<typeof mockApi>[0] = {}) {
 }
 
 async function options(user: User) {
-  renderApp('/calendar?team=t1&month=2027-01')
+  renderApp('/scheduler?team=t1&month=2027-01')
   await user.click(await screen.findByRole('button', { name: 'Auto-assign' }))
   return screen.findByRole('dialog', { name: 'Auto-assign January 2027' })
 }
@@ -137,13 +137,13 @@ describe('auto-assign', () => {
       [PREVIEW]: () => plan({ fingerprint: `fp-${++previews}` }),
       [SAVE]: (request) =>
         (request.body as { fingerprint: string }).fingerprint === 'fp-1'
-          ? jsonResponse(409, { title: 'The calendar changed. Check the new plan.' })
+          ? jsonResponse(409, { title: 'The schedule changed. Check the new plan.' })
           : { added: 1, removed: 1 },
     })
     const bar = await previewed(user)
     await user.click(within(bar).getByRole('button', { name: 'Save plan' }))
 
-    expect(await within(bar).findByRole('alert')).toHaveTextContent('The calendar changed. Check the new plan.')
+    expect(await within(bar).findByRole('alert')).toHaveTextContent('The schedule changed. Check the new plan.')
     await waitFor(() => expect(within(bar).getByRole('button', { name: 'Save plan' })).toBeEnabled())
     await user.click(within(bar).getByRole('button', { name: 'Save plan' }))
 

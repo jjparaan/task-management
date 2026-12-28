@@ -13,7 +13,7 @@ namespace TaskManagement.Application.Calendar;
 /// </summary>
 public sealed class AutoAssign(IAppDbContext db, TeamAccess access, AutoAssignBuilder builder, TimeProvider clock, IAuditLog audit)
 {
-    public const string Stale = "The calendar changed. Check the new plan.";
+    public const string Stale = "The schedule changed. Check the new plan.";
 
     public async Task<Result<AutoAssignSavedDto>> ExecuteAsync(Guid teamId, AutoAssignRequest request, CurrentUser caller)
     {

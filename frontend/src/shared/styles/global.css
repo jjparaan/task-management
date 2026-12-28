@@ -631,7 +631,7 @@ input[type='radio']:focus-visible { outline: 3px solid var(--color-primary); out
 .cal-count { margin-left: auto; white-space: nowrap; }
 .cal-count--over { background: #dfe7f5; color: #2b4478; }
 .cal-holiday { margin: 0.125rem 0; color: var(--color-warning-text); font-size: 0.8125rem; font-weight: 600; overflow-wrap: anywhere; }
-.cal-people { display: grid; gap: 0.25rem; margin-top: 0.25rem; }
+.cal-people { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.25rem; margin-top: 0.25rem; }
 .cal-person { display: flex; flex-wrap: wrap; align-items: center; gap: 0 0.375rem; min-width: 0; padding: 0.125rem 0.375rem; border-left: 3px solid #9db3b1; border-radius: 4px; background: #edf3f3; font-size: 0.875rem; }
 .cal-person__name { min-width: 0; overflow-wrap: anywhere; }
 .cal-person--mine { border-left-color: var(--color-primary); background: #cfe6e3; color: var(--color-text); font-weight: 700; }
@@ -652,6 +652,38 @@ input[type='radio']:focus-visible { outline: 3px solid var(--color-primary); out
 .cal-drop--no { background: var(--color-danger); }
 .cal-day--closed:has(> .cal-drop) { opacity: 1; }
 .cal-person__note { display: inline-flex; color: var(--color-primary-dark); }
+/* My Calendar: its own entries, and what the Scheduler says about the person. Each kind has a color and an icon. */
+.my-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 0.375rem 1rem; min-height: 44px; font-size: 0.875rem; }
+.my-legend li { display: inline-flex; align-items: center; gap: 0.375rem; }
+.my-legend__mark { display: inline-flex; padding: 0.25rem; border-radius: 4px; }
+.my-icon { flex: none; }
+.my-mark, .my-entry { display: flex; align-items: center; gap: 0.375rem; min-width: 0; padding: 0.125rem 0.375rem; border: 0; border-left: 3px solid; border-radius: 4px; font: inherit; font-size: 0.875rem; text-align: left; overflow-wrap: anywhere; }
+.my-entry { position: relative; z-index: 1; width: 100%; cursor: pointer; }
+.my-entry:hover { box-shadow: 0 0 0 1px currentColor; }
+.my-entry:focus-visible { outline: 3px solid var(--color-primary); outline-offset: 1px; }
+.my-entry--pick { cursor: grab; user-select: none; }
+/* Up to two lines, so that a time leaves room for the title. */
+.my-entry__title { display: -webkit-box; flex: 0 1 auto; min-width: 0; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.my-entry__time { font-weight: 700; }
+.my-entry__repeat { display: inline-flex; flex: none; margin-left: auto; }
+.my-mark--assigned, .my-legend__mark--assigned { border-color: var(--color-primary); background: #cfe6e3; color: #0b4f4a; }
+.my-mark--off, .my-legend__mark--off { border-color: #7b8a96; background: #e1e7eb; color: #3d4b57; }
+.my-entry--reminder, .my-legend__mark--reminder { border-color: #3b63b8; background: #dfe7f5; color: #2b4478; }
+.my-entry--note, .my-legend__mark--note { border-color: #7a5cc4; background: #ebe4f8; color: #4f3691; }
+.my-more { margin-top: 0.25rem; color: var(--color-muted); font-size: 0.8125rem; font-weight: 600; }
+/* A day's window, and the phone's list: room for a finger, and nothing cut short in the window. */
+.my-day { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.5rem; }
+.my-day .my-entry { flex-wrap: wrap; min-height: 44px; padding: 0.5rem 0.75rem; }
+.my-day .my-mark { padding: 0.5rem 0.75rem; }
+.my-day .my-entry__title { display: block; flex: 1 1 0; }
+.my-entry__details { flex: 1 0 100%; padding-left: 1.25rem; white-space: pre-line; }
+.cal-list .my-entry { min-height: 44px; }
+[data-sonner-toast][data-styled='true'] [data-button] { min-height: 32px; padding: 0 0.75rem; background: var(--color-primary); color: #fff; font-size: 0.875rem; }
+.my-delete { margin-right: auto; }
+.my-delete__what { overflow-wrap: anywhere; }
+.form-columns { display: grid; gap: 0.75rem 1.5rem; }
+@media (min-width: 720px) { .form-columns { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.link-button { min-height: 44px; padding: 0; border: 0; background: none; color: var(--color-primary-dark); font: inherit; font-weight: 600; text-decoration: underline; cursor: pointer; }
 .preview-bar__columns { display: grid; gap: 0.75rem 1.5rem; }
 .preview-bar__columns:not(:has(> .move-reasons, > .stack > *)), .preview-bar__columns > .stack:empty { display: none; }
 @media (min-width: 900px) { .preview-bar__columns:has(> .move-reasons):has(> .stack > *) { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); } }
@@ -676,7 +708,7 @@ input[type='radio']:focus-visible { outline: 3px solid var(--color-primary); out
 .cal-tag--today { color: var(--color-primary-dark); }
 .cal-off { margin-top: 0.25rem; color: var(--color-muted); font-size: 0.8125rem; overflow-wrap: anywhere; }
 .cal-off--leave { color: var(--color-danger); font-weight: 600; }
-.cal-list { display: grid; gap: 0.5rem; }
+.cal-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.5rem; }
 .cal-list__day { min-height: 44px; padding: 0.625rem 0.75rem; border: 1px solid var(--color-border); border-radius: var(--radius); }
 .cal-list__day .cal-day__open::after { border-radius: var(--radius); }
 .cal-totals { max-width: 48rem; }
@@ -693,7 +725,7 @@ input[type='radio']:focus-visible { outline: 3px solid var(--color-primary); out
 /* As tall as headings with a sort button. */
 .shapes-head > th { height: 45px; padding-block: 0; }
 .shapes-waiting:not(.framed), .shapes-waiting.framed .shape { visibility: hidden; }
-.fade-in:not(.framed), .fade-in.framed :is(.shape, .cal-people, .cal-count, .cal-holiday, .cal-off) { animation: fade-in 0.16s ease-out; }
+.fade-in:not(.framed), .fade-in.framed :is(.shape, .cal-people, .cal-count, .cal-holiday, .cal-off, .my-more) { animation: fade-in 0.16s ease-out; }
 .people__row--shape { justify-content: space-between; min-height: 44px; }
 .roles-shape { display: flex; flex-direction: column; justify-content: center; gap: 0.5rem; min-height: 3.75rem; padding: 0 0.75rem; }
 .roles-detail__head .roles-shape { width: 100%; min-height: 0; padding: 0.375rem 0; }

@@ -14,7 +14,7 @@ namespace TaskManagement.Application.Calendar;
 public sealed class MovePeople(
     IAppDbContext db, TeamAccess access, IIdentityService identity, ISystemSettings settings, TimeProvider clock, IAuditLog audit)
 {
-    public const string Stale = "Someone else changed this calendar. Check your moves and save again.";
+    public const string Stale = "Someone else changed this schedule. Check your moves and save again.";
 
     public async Task<Result<bool>> ExecuteAsync(Guid teamId, MovePeopleRequest request, CurrentUser caller)
     {

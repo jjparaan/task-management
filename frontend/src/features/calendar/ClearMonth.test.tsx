@@ -27,7 +27,7 @@ const emptyFrom = (day: number): Calendar => {
 }
 
 async function ask(user: ReturnType<typeof userEvent.setup>) {
-  renderApp('/calendar?team=t1&month=2027-01')
+  renderApp('/scheduler?team=t1&month=2027-01')
   const button = await screen.findByRole('button', { name: 'Clear January 2027' })
   await waitFor(() => expect(button).toBeEnabled())
   await user.click(button)
@@ -68,12 +68,12 @@ describe('clearing a month', () => {
     const api = serve({
       [MONTH]: () => (++loads === 1 ? calendar() : emptyFrom(14)),
       [CLEAR]: (request) =>
-        (request.body as { expected: number }).expected === 6 ? jsonResponse(409, { title: 'The calendar changed. Check the new number.' }) : { removed: 3 },
+        (request.body as { expected: number }).expected === 6 ? jsonResponse(409, { title: 'The schedule changed. Check the new number.' }) : { removed: 3 },
     })
     const dialog = await ask(user)
     await user.click(within(dialog).getByRole('button', { name: 'Clear month' }))
 
-    expect(await within(dialog).findByRole('alert')).toHaveTextContent('The calendar changed. Check the new number.')
+    expect(await within(dialog).findByRole('alert')).toHaveTextContent('The schedule changed. Check the new number.')
     expect(dialog).toHaveTextContent('This removes 3 assignments on 2 days')
     await user.click(within(dialog).getByRole('button', { name: 'Clear month' }))
 
@@ -92,14 +92,14 @@ describe('clearing a month', () => {
 
   it('is not offered for a month that has passed, nor to someone who may only view', async () => {
     serve({ [MONTH]: () => calendar({ month: '2026-12', days: [] }) })
-    const first = renderApp('/calendar?team=t1&month=2026-12')
+    const first = renderApp('/scheduler?team=t1&month=2026-12')
     const daysOff = await screen.findByRole('button', { name: 'Add days off' })
     await waitFor(() => expect(daysOff).toBeEnabled())
     expect(screen.queryByRole('button', { name: /^Clear/ })).not.toBeInTheDocument()
     first.unmount()
 
     serve({}, false)
-    renderApp('/calendar?team=t1&month=2027-01')
+    renderApp('/scheduler?team=t1&month=2027-01')
     expect(await screen.findByRole('table', { name: 'Alpha, January 2027' })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /^Clear/ })).not.toBeInTheDocument()
   })

@@ -45,7 +45,7 @@ export function ArchiveTeamModal({ team, returnFocusTo, onClose, onArchived }: P
       onConfirm={() => archive.mutate()}
       onClose={onClose}
     >
-      <p>Its calendar is closed and it can no longer be chosen. Its history is kept, and you can restore it later.</p>
+      <p>Its schedule is closed and it can no longer be chosen. Its history is kept, and you can restore it later.</p>
     </ConfirmModal>
   )
 }

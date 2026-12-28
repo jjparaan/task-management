@@ -5,11 +5,12 @@ namespace TaskManagement.Domain.Settings;
 /// <summary>Names of the built-in settings (the ones the code actually reads).</summary>
 public static class SettingNames
 {
-    public const string MembersPerDay = "calendar_members_per_day";
-    public const string FairnessMonths = "calendar_fairness_months";
-    public const string LeaveLowersShare = "calendar_leave_lowers_share";
-    public const string MaxMonthsAhead = "calendar_max_months_ahead";
+    public const string MembersPerDay = "scheduler_members_per_day";
+    public const string FairnessMonths = "scheduler_fairness_months";
+    public const string LeaveLowersShare = "scheduler_leave_lowers_share";
+    public const string MaxMonthsAhead = "scheduler_max_months_ahead";
     public const string EmptyMonthDays = "notification_empty_month_days";
+    public const string ReminderDaysBefore = "reminder_default_days_before";
     public const string NotificationReadHours = "notification_read_retention_hours";
     public const string AuditPageSize = "audit_page_size";
 }
@@ -122,6 +123,8 @@ public static class SettingDefinitions
             "How many months ahead people can be assigned."),
         new(SettingNames.EmptyMonthDays, "7", SettingKind.Integer, 0, 365,
             "Days before a month starts when the bell warns that nobody is assigned in it. 7 = January shows from Dec 25. 0 = only once the month has started."),
+        new(SettingNames.ReminderDaysBefore, "1", SettingKind.Integer, 0, 30,
+            "Days before its date that a new reminder in My Calendar shows in the bell, unless the person chooses otherwise. 0 = on the day."),
         new(SettingNames.NotificationReadHours, "48", SettingKind.Integer, 1, 720,
             "Hours a notification stays in the bell after it is read."),
         new(SettingNames.AuditPageSize, "25", SettingKind.Integer, 1, 100,

@@ -128,7 +128,7 @@ public class RbacMatrixTests(ApiFactory factory) : IClassFixture<ApiFactory>
         Assert.Equal(HttpStatusCode.Forbidden, (await client.GetAsync("/api/admin/users")).StatusCode);
     }
 
-    // Every /api/admin, /api/calendar and /api/notifications endpoint and the permission it requires ("a&b": it takes both). Adding an admin route without a row here, removing a row's
+    // Every endpoint but sign-in and health, and the permission it requires ("a&b": it takes both; "signed in": none, it keeps to what is the caller's own). Adding an admin route without a row here, removing a row's
     // route, or changing (or dropping) a route's permission makes the test below fail.
     private static readonly string[] ExpectedAdminRoutes =
     [
@@ -143,9 +143,14 @@ public class RbacMatrixTests(ApiFactory factory) : IClassFixture<ApiFactory>
         "POST /api/calendar/{teamId:guid}/auto-assign/preview => calendar_manage",
         "POST /api/calendar/{teamId:guid}/auto-assign => calendar_manage",
         "POST /api/calendar/{teamId:guid}/clear => calendar_manage",
-        "GET /api/notifications => calendar_manage",
-        "POST /api/notifications/read => calendar_manage",
-        "POST /api/notifications/read-all => calendar_manage",
+        "GET /api/my-calendar => signed in",
+        "POST /api/my-calendar/entries => signed in",
+        "PUT /api/my-calendar/entries/{id:guid} => signed in",
+        "DELETE /api/my-calendar/entries/{id:guid} => signed in",
+        "GET /api/notifications => signed in",
+        "POST /api/notifications/read => signed in",
+        "POST /api/notifications/reminders/read => signed in",
+        "POST /api/notifications/read-all => signed in",
         "GET /api/admin/teams => teams",
         "POST /api/admin/teams => teams",
         "PUT /api/admin/teams/{id:guid} => teams",
@@ -183,6 +188,7 @@ public class RbacMatrixTests(ApiFactory factory) : IClassFixture<ApiFactory>
             .OfType<Microsoft.AspNetCore.Routing.RouteEndpoint>()
             .Where(e => e.RoutePattern.RawText!.StartsWith("/api/admin", StringComparison.OrdinalIgnoreCase)
                 || e.RoutePattern.RawText!.StartsWith("/api/calendar", StringComparison.OrdinalIgnoreCase)
+                || e.RoutePattern.RawText!.StartsWith("/api/my-calendar", StringComparison.OrdinalIgnoreCase)
                 || e.RoutePattern.RawText!.StartsWith("/api/notifications", StringComparison.OrdinalIgnoreCase))
             .ToList();
 
@@ -191,12 +197,12 @@ public class RbacMatrixTests(ApiFactory factory) : IClassFixture<ApiFactory>
         {
             var pattern = endpoint.RoutePattern.RawText!.TrimEnd('/');
             var methods = endpoint.Metadata.GetMetadata<Microsoft.AspNetCore.Routing.HttpMethodMetadata>()?.HttpMethods ?? [];
-            var policies = endpoint.Metadata.GetOrderedMetadata<Microsoft.AspNetCore.Authorization.IAuthorizeData>()
-                .Select(a => a.Policy).Where(p => p is not null).ToList();
+            var required = endpoint.Metadata.GetOrderedMetadata<Microsoft.AspNetCore.Authorization.IAuthorizeData>();
+            var policies = required.Select(a => a.Policy).Where(p => p is not null).ToList();
             Assert.Empty(endpoint.Metadata.GetOrderedMetadata<Microsoft.AspNetCore.Authorization.IAllowAnonymous>());
-            Assert.NotEmpty(policies);
+            Assert.NotEmpty(required);
             Assert.All(policies, p => Assert.StartsWith("permission:", p)); // no old role policy stacked on top
-            var permission = string.Join("&", policies.Select(p => p!["permission:".Length..]));
+            var permission = policies.Count == 0 ? "signed in" : string.Join("&", policies.Select(p => p!["permission:".Length..]));
             foreach (var method in methods) actual.Add($"{method} {pattern} => {permission}");
         }
 

@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react'
 import type { CalendarViewProps } from './CalendarGrid'
 import { DayContent, DayCount } from './DayContent'
 import { canOpen, dayClass, dayView } from './dayView'
-import { monthLabel } from './month'
+import { monthLabel } from '@/shared/lib/month'
 import { formatDateOnly } from '@/shared/lib/format'
 
 /** The month as a list of days, for a phone. Opens with today in view. */

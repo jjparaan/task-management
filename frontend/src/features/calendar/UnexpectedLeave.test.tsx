@@ -42,7 +42,7 @@ function serve(routes: Parameters<typeof mockApi>[0] = {}) {
 }
 
 async function openIt(user: ReturnType<typeof userEvent.setup>, at = '2027-01') {
-  renderApp(`/calendar?team=t1&month=${at}`)
+  renderApp(`/scheduler?team=t1&month=${at}`)
   const button = await screen.findByRole('button', { name: 'Add unexpected leave' })
   await waitFor(() => expect(button).toBeEnabled())
   await user.click(button)
@@ -105,14 +105,14 @@ describe('unexpected leave', () => {
     let asked = 0
     serve({
       [`GET ${LEAVE}`]: () => (asked++ === 0 ? [today] : [{ ...today, free: [cara], suggestedUserId: 'u3' }]),
-      [`POST ${LEAVE}`]: () => jsonResponse(409, { title: 'The calendar changed in the meantime. Check who covers and save again.' }),
+      [`POST ${LEAVE}`]: () => jsonResponse(409, { title: 'The schedule changed in the meantime. Check who covers and save again.' }),
     })
     const dialog = await openIt(user)
     await user.selectOptions(within(dialog).getByLabelText('Member'), 'u1')
     await within(dialog).findByLabelText('Mon, Jan 11, 2027')
     await user.click(within(dialog).getByRole('button', { name: 'Add leave' }))
 
-    expect(await within(dialog).findByRole('alert')).toHaveTextContent('The calendar changed in the meantime.')
+    expect(await within(dialog).findByRole('alert')).toHaveTextContent('The schedule changed in the meantime.')
     await waitFor(() => expect(within(dialog).getByLabelText('Mon, Jan 11, 2027')).toHaveDisplayValue('Cara Lim, 3 days this month'))
   })
 
@@ -135,7 +135,7 @@ describe('unexpected leave', () => {
 
   it('is not offered for a month that has passed', async () => {
     serve({ 'GET /api/calendar/t1': () => ({ ...month(), month: '2026-12' }) })
-    renderApp('/calendar?team=t1&month=2026-12')
+    renderApp('/scheduler?team=t1&month=2026-12')
     const daysOff = await screen.findByRole('button', { name: 'Add days off' })
     await waitFor(() => expect(daysOff).toBeEnabled())
     expect(screen.queryByRole('button', { name: 'Add unexpected leave' })).not.toBeInTheDocument()

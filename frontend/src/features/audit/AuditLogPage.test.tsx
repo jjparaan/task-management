@@ -68,7 +68,7 @@ describe('AuditLogPage list', () => {
     expect(rows[0]).toHaveTextContent('Assigned Ana Cruz')
     expect(rows[0]).toHaveTextContent('Sam Santos')
     expect(rows[0]).toHaveTextContent(formatDateTime('2026-12-18T05:00:00Z'))
-    expect(within(rows[0]).getByText('Calendar')).toHaveClass('badge')
+    expect(within(rows[0]).getByText('Scheduler')).toHaveClass('badge')
     expect(rows[1]).toHaveTextContent('Added team Alpha')
     expect(rows[1]).toHaveTextContent('Test PM')
     expect(within(rows[1]).getByText('Teams')).toHaveClass('badge')
@@ -235,7 +235,7 @@ describe('AuditLogPage filters and paging', () => {
     expect(role.compareDocumentPosition(user) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
     const area = screen.getByRole('combobox', { name: 'Area' })
     expect(within(area).getAllByRole('option').map((o) => o.textContent)).toEqual([
-      'All areas', 'Calendar', 'Teams', 'Holidays', 'Users', 'Roles', 'Settings', 'Sign in',
+      'All areas', 'Scheduler', 'Teams', 'Holidays', 'Users', 'Roles', 'Settings', 'Sign in',
     ])
   })
 

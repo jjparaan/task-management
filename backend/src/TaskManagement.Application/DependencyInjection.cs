@@ -4,6 +4,7 @@ using TaskManagement.Application.Audit;
 using TaskManagement.Application.Auth;
 using TaskManagement.Application.Calendar;
 using TaskManagement.Application.Holidays;
+using TaskManagement.Application.MyCalendar;
 using TaskManagement.Application.Notifications;
 using TaskManagement.Application.Rbac;
 using TaskManagement.Application.Settings;
@@ -23,7 +24,7 @@ public static class DependencyInjection
         services.AddScoped<Login>();
         services.AddScoped<GetMe>();
 
-        // Calendar
+        // Scheduler
         services.AddScoped<TeamAccess>();
         services.AddScoped<GetCalendarTeams>();
         services.AddScoped<GetCalendar>();
@@ -40,7 +41,15 @@ public static class DependencyInjection
         services.AddScoped<ClearMonth>();
         services.AddScoped<FutureAssignments>();
 
+        // My Calendar
+        services.AddScoped<GetMyCalendar>();
+        services.AddScoped<AddMyEntry>();
+        services.AddScoped<UpdateMyEntry>();
+        services.AddScoped<DeleteMyEntry>();
+
         // Notifications
+        services.AddScoped<ReminderFeed>();
+        services.AddScoped<MarkReminderRead>();
         services.AddScoped<NotificationFeed>();
         services.AddScoped<GetNotifications>();
         services.AddScoped<MarkNotificationRead>();

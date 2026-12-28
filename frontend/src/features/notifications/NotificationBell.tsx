@@ -3,13 +3,12 @@ import { useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { notificationsApi } from './api'
-import type { NotificationItem, NotificationKey, Notifications } from './types'
-import { useAuth } from '@/features/auth'
+import type { NotificationKey, Notifications, ReminderItem, ReminderKey } from './types'
 import { Presence, useClosing } from '@/shared/components/Presence'
-import { formatMonth } from '@/shared/lib/format'
+import { formatDateOnly, formatMonth, formatTime, todayInManila } from '@/shared/lib/format'
 
 const PANEL_ID = 'notifications-panel'
-/** Under 'calendar', so whatever refreshes the calendar (a saved day, a team, a setting) refreshes the bell too. */
+/** Under 'calendar', so whatever refreshes a calendar (a saved day, a reminder, a team, a setting) refreshes the bell too. */
 const NOTIFICATIONS_KEY = ['calendar', 'notifications']
 
 const BellIcon = () => (
@@ -31,18 +30,30 @@ const EyeOffIcon = () => (
   </svg>
 )
 
-/** The list as the server will answer once these are read, so the row and the badge change before it does. */
-function withRead(data: Notifications, isRead: (item: NotificationItem) => boolean, unreadCount: number): Notifications {
-  return { ...data, unreadCount, items: data.items.map((item) => (!item.read && isRead(item) ? { ...item, read: true } : item)) }
+/** The rows as the server will answer once these are read, so the row and the badge change before it does. */
+const withRead = <T extends { read: boolean }>(rows: T[], isRead: (row: T) => boolean): T[] => rows.map((row) => (!row.read && isRead(row) ? { ...row, read: true } : row))
+const oneLess = (data: Notifications) => Math.max(0, data.unreadCount - 1)
+
+/** "Send report, tomorrow, 3:00 PM". */
+function reminderText({ title, date, time }: ReminderItem): string {
+  const days = (Date.parse(date) - Date.parse(todayInManila())) / 86_400_000
+  const day = days === 0 ? 'today' : days === 1 ? 'tomorrow' : formatDateOnly(date)
+  return [title, day, time && formatTime(time)].filter(Boolean).join(', ')
+}
+
+interface Row {
+  key: string
+  text: string
+  to: string
+  read: boolean
+  markRead: () => void
 }
 
 /**
- * The top bar's bell, for those who manage a calendar: one row per team and month in which nobody is assigned, unread ones
- * shaded and counted on the badge. Choosing a row marks it read and opens that month.
+ * The top bar's bell: a person's own reminders that are due and, for those who manage a team, one row per month in which nobody
+ * is assigned. Unread ones are shaded and counted on the badge. Choosing a row marks it read and opens its day or month.
  */
 export function NotificationBell() {
-  const { can } = useAuth()
-  const allowed = can('calendar_manage')
   const [open, setOpen] = useState(false)
   const buttonRef = useRef<HTMLButtonElement>(null)
   const rootRef = useRef<HTMLDivElement>(null)
@@ -51,12 +62,11 @@ export function NotificationBell() {
   const query = useQuery({
     queryKey: NOTIFICATIONS_KEY,
     queryFn: notificationsApi.get,
-    enabled: allowed,
     refetchInterval: 60_000,
     refetchOnWindowFocus: true,
   })
 
-  // Both writes change the list on screen first (a refetch in flight would overwrite it, so it is cancelled), then sync.
+  // Every write changes the list on screen first (a refetch in flight would overwrite it, so it is cancelled), then sync.
   const change = async (next: (data: Notifications) => Notifications) => {
     await queryClient.cancelQueries({ queryKey: NOTIFICATIONS_KEY })
     queryClient.setQueryData<Notifications>(NOTIFICATIONS_KEY, (current) => (current ? next(current) : current))
@@ -65,12 +75,18 @@ export function NotificationBell() {
   const markRead = useMutation({
     mutationFn: notificationsApi.markRead,
     onMutate: (key: NotificationKey) =>
-      change((data) => withRead(data, (item) => item.teamId === key.teamId && item.month === key.month, Math.max(0, data.unreadCount - 1))),
+      change((data) => ({ ...data, unreadCount: oneLess(data), items: withRead(data.items, (item) => item.teamId === key.teamId && item.month === key.month) })),
+    onSettled: sync,
+  })
+  const markReminderRead = useMutation({
+    mutationFn: notificationsApi.markReminderRead,
+    onMutate: (key: ReminderKey) =>
+      change((data) => ({ ...data, unreadCount: oneLess(data), reminders: withRead(data.reminders, (item) => item.entryId === key.entryId && item.date === key.date) })),
     onSettled: sync,
   })
   const markAllRead = useMutation({
     mutationFn: notificationsApi.markAllRead,
-    onMutate: () => change((data) => withRead(data, () => true, 0)),
+    onMutate: () => change((data) => ({ ...data, unreadCount: 0, items: withRead(data.items, () => true), reminders: withRead(data.reminders, () => true) })),
     onSettled: sync,
   })
 
@@ -93,8 +109,24 @@ export function NotificationBell() {
   }, [open])
 
   const data = query.data
-  if (!allowed || !data) return null
-  const { items, unreadCount, totalCount } = data
+  if (!data) return null
+  const { items, reminders, unreadCount, totalCount } = data
+  const rows: Row[] = [
+    ...reminders.map((item) => ({
+      key: `${item.entryId}:${item.date}`,
+      text: `Reminder: ${reminderText(item)}`,
+      to: `/my-calendar?month=${item.date.slice(0, 7)}&day=${item.date}`,
+      read: item.read,
+      markRead: () => markReminderRead.mutate(item),
+    })),
+    ...items.map((item) => ({
+      key: `${item.teamId}:${item.month}`,
+      text: `${item.teamName}: nobody is assigned in ${formatMonth(item.month)}`,
+      to: `/scheduler?team=${item.teamId}&month=${item.month}`,
+      read: item.read,
+      markRead: () => markRead.mutate(item),
+    })),
+  ].sort((a, b) => Number(a.read) - Number(b.read))
 
   // The button disables itself as it works, which would drop focus to the page: it moves to the heading first.
   function markAll() {
@@ -102,8 +134,8 @@ export function NotificationBell() {
     markAllRead.mutate()
   }
 
-  function follow(item: NotificationItem) {
-    if (!item.read) markRead.mutate(item)
+  function follow(row: Row) {
+    if (!row.read) row.markRead()
     setOpen(false)
   }
 
@@ -137,28 +169,28 @@ export function NotificationBell() {
                 Mark all as read
               </button>
             </div>
-            {items.length === 0 ? (
+            {rows.length === 0 ? (
               <div className="bell__empty">
                 <EyeOffIcon />
                 <p>No new notifications</p>
               </div>
             ) : (
               <ul className="bell__list">
-                {items.map((item) => (
-                  <li key={`${item.teamId}:${item.month}`} className={item.read ? 'bell__item' : 'bell__item bell__item--unread'}>
-                    <Link to={`/calendar?team=${item.teamId}&month=${item.month}`} className="bell__link" onClick={() => follow(item)}>
+                {rows.map((row) => (
+                  <li key={row.key} className={row.read ? 'bell__item' : 'bell__item bell__item--unread'}>
+                    <Link to={row.to} className="bell__link" onClick={() => follow(row)}>
                       <span className="bell__dot" aria-hidden="true" />
                       <span>
-                        {`${item.teamName}: nobody is assigned in ${formatMonth(item.month)}`}
+                        {row.text}
                         {/* Shading is not the only cue: screen readers hear it too. */}
-                        {!item.read && <span className="sr-only"> (unread)</span>}
+                        {!row.read && <span className="sr-only"> (unread)</span>}
                       </span>
                     </Link>
                   </li>
                 ))}
               </ul>
             )}
-            {totalCount > items.length && <p className="muted bell__more">{`Showing the first ${items.length} of ${totalCount}`}</p>}
+            {totalCount > rows.length && <p className="muted bell__more">{`Showing the first ${rows.length} of ${totalCount}`}</p>}
           </Panel>
         )}
       </Presence>

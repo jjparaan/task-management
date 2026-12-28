@@ -4,10 +4,10 @@ import { DayContent, DayCount } from './DayContent'
 import { canOpen, dayClass, dayView } from './dayView'
 import type { DayPerson } from './dayView'
 import type { Move, Picked } from './moves'
-import { WEEKDAYS, monthGrid, monthLabel } from './month'
+import { WEEKDAYS, monthGrid, monthLabel } from '@/shared/lib/month'
 import type { Calendar, CalendarDay, Plan } from './types'
-import { useNameDrag } from './useNameDrag'
 import { formatDateOnly } from '@/shared/lib/format'
+import { useDayDrag } from '@/shared/lib/useDayDrag'
 
 export interface CalendarViewProps {
   calendar: Calendar
@@ -30,7 +30,7 @@ export interface Moving {
  * names can be dragged to another day or onto another name. The day's window does the same without dragging.
  */
 export function CalendarGrid({ calendar, meId, preview, onOpenDay, moving }: CalendarViewProps & { moving?: Moving }) {
-  const { held, over, ghost, onPress } = useNameDrag(({ userId, from }, { date, swapWith }) => {
+  const { held, over, ghost, onPress } = useDayDrag<Picked & { name: string }>(({ userId, from }, { date, swapWith }) => {
     if (date !== from && moving?.check({ userId, from })(date, swapWith) === null) moving.onMove({ userId, from, to: date, swapWith })
   })
   const refusal = held && moving ? moving.check(held) : null

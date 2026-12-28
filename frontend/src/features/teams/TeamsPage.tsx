@@ -102,7 +102,7 @@ export function TeamsPage() {
             Could not load teams. Please try again.
           </div>
         )}
-        {query.data && shown.length === 0 && <p>{all.length === 0 ? 'No teams yet. Add one to start its calendar.' : 'No teams match.'}</p>}
+        {query.data && shown.length === 0 && <p>{all.length === 0 ? 'No teams yet. Add one to start its schedule.' : 'No teams match.'}</p>}
         {shown.length > 0 && (
           <table className="data-table" aria-label="Teams">
             <thead>

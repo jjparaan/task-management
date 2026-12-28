@@ -10,7 +10,7 @@ const Chevron = () => (
 )
 
 const item = (module: ModuleLink) => (
-  <li key={module.permission}>
+  <li key={module.path}>
     <NavLink to={module.path}>{module.label}</NavLink>
   </li>
 )
@@ -43,7 +43,7 @@ export function AdminNavList() {
 
   return (
     <ul className="admin-nav__list">
-      {sections(modulePaths.filter((module) => can(module.permission))).map(({ group, modules }) => {
+      {sections(modulePaths.filter(({ permission }) => !permission || can(permission))).map(({ group, modules }) => {
         // A group of one would only add a click.
         if (!group || modules.length === 1) return modules.map(item)
 

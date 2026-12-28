@@ -48,7 +48,7 @@ function renderAdmin(role: Role, url = '/', fullName?: string, routes: Parameter
           <Route element={<ProtectedRoute />}>
             <Route element={<AdminLayout />}>
               <Route index element={<p>Home page</p>} />
-              <Route path="calendar" element={<p>Calendar page</p>} />
+              <Route path="scheduler" element={<p>Scheduler page</p>} />
               <Route path="teams" element={<p>Teams page</p>} />
               <Route path="users" element={<p>Users page</p>} />
             </Route>
@@ -73,10 +73,10 @@ const sidebar = () => document.getElementById('admin-sidebar')!
 
 describe('sidebar on a wide screen', () => {
   it.each([
-    ['SuperAdmin', ['Calendar', 'Teams', 'Holidays', 'Users', 'System Config', 'Roles', 'Audit log']],
-    ['PM', ['Calendar', 'Teams', 'Holidays', 'Users', 'Audit log']],
-    ['Lead', ['Calendar']],
-    ['Member', ['Calendar']],
+    ['SuperAdmin', ['Scheduler', 'My Calendar', 'Teams', 'Holidays', 'Users', 'System Config', 'Roles', 'Audit log']],
+    ['PM', ['Scheduler', 'My Calendar', 'Teams', 'Holidays', 'Users', 'Audit log']],
+    ['Lead', ['Scheduler', 'My Calendar']],
+    ['Member', ['Scheduler', 'My Calendar']],
   ] as const)('shows exactly the links a %s may use, in order, and a Sign out button', async (role, expected) => {
     const user = userEvent.setup()
     stubViewport('desktop')
@@ -116,16 +116,16 @@ describe('sidebar on a wide screen', () => {
     const nav = await adminNav()
 
     expect(within(nav).getByRole('link', { name: 'Teams' })).toHaveAttribute('aria-current', 'page')
-    expect(within(nav).getByRole('link', { name: 'Calendar' })).not.toHaveAttribute('aria-current')
+    expect(within(nav).getByRole('link', { name: 'Scheduler' })).not.toHaveAttribute('aria-current')
   })
 
   it('keeps the page content next to the sidebar and works without matchMedia', async () => {
-    renderAdmin('PM', '/calendar') // no stub at all: treated as a wide screen
+    renderAdmin('PM', '/scheduler') // no stub at all: treated as a wide screen
 
     const nav = await adminNav()
 
     expect(nav).toBeVisible()
-    expect(screen.getByText('Calendar page')).toBeInTheDocument()
+    expect(screen.getByText('Scheduler page')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Menu' })).not.toBeInTheDocument()
   })
 
@@ -146,7 +146,7 @@ describe('collapsible menu groups', () => {
   it('starts closed away from its pages and opens and closes on a click', async () => {
     const user = userEvent.setup()
     stubViewport('desktop')
-    renderAdmin('PM', '/calendar')
+    renderAdmin('PM', '/scheduler')
     const nav = await adminNav()
     const administration = groupButton(nav, 'Administration')
 
@@ -189,12 +189,12 @@ describe('collapsible menu groups', () => {
   it('leaves an opened group open while moving between pages', async () => {
     const user = userEvent.setup()
     stubViewport('desktop')
-    renderAdmin('PM', '/calendar')
+    renderAdmin('PM', '/scheduler')
     const nav = await adminNav()
 
     await user.click(groupButton(nav, 'Administration'))
     await user.click(within(nav).getByRole('link', { name: 'Teams' }))
-    await user.click(within(nav).getByRole('link', { name: 'Calendar' }))
+    await user.click(within(nav).getByRole('link', { name: 'Scheduler' }))
 
     expect(groupButton(nav, 'Administration')).toHaveAttribute('aria-expanded', 'true')
   })
@@ -206,7 +206,7 @@ describe('collapsible menu groups', () => {
     })
     const nav = await adminNav()
 
-    expect(linkNames(nav)).toEqual(['Calendar', 'Holidays'])
+    expect(linkNames(nav)).toEqual(['Scheduler', 'My Calendar', 'Holidays'])
     expect(within(nav).queryByRole('button', { name: 'Administration' })).not.toBeInTheDocument()
   })
 
@@ -235,7 +235,7 @@ describe('menu drawer on a narrow screen', () => {
     expect(sidebar()).toHaveAttribute('hidden')
     expect(sidebar()).toHaveAttribute('data-open', 'false')
     expect(screen.queryByRole('navigation', { name: 'Main' })).not.toBeInTheDocument()
-    expect(screen.queryByRole('link', { name: 'Calendar' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Scheduler' })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Sign out' })).not.toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Task Management' })).toBeInTheDocument()
     expect(document.body.style.overflow).toBe('')
@@ -252,9 +252,9 @@ describe('menu drawer on a narrow screen', () => {
     expect(sidebar()).not.toHaveAttribute('hidden')
     expect(sidebar()).toHaveAttribute('data-open', 'true')
     const nav = screen.getByRole('navigation', { name: 'Main' })
-    expect(linkNames(nav)).toEqual(['Calendar'])
+    expect(linkNames(nav)).toEqual(['Scheduler', 'My Calendar'])
     expect(within(nav).getByRole('button', { name: 'Sign out' })).toBeInTheDocument()
-    expect(within(nav).getByRole('link', { name: 'Calendar' })).toHaveFocus()
+    expect(within(nav).getByRole('link', { name: 'Scheduler' })).toHaveFocus()
     expect(document.body.style.overflow).toBe('hidden')
   })
 
@@ -280,7 +280,7 @@ describe('menu drawer on a narrow screen', () => {
 
     expect(menuButton()).toHaveAttribute('aria-expanded', 'false')
     expect(sidebar()).toHaveAttribute('hidden')
-    expect(screen.queryByRole('link', { name: 'Calendar' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Scheduler' })).not.toBeInTheDocument()
     expect(menuButton()).toHaveFocus()
     expect(document.body.style.overflow).toBe('')
   })

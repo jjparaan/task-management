@@ -74,7 +74,7 @@ describe('SystemConfigPage', () => {
     expect(within(rows[0]).getByLabelText('Value for audit_page_size')).toHaveValue('20')
     expect(within(rows[0]).getByLabelText('Remarks for audit_page_size')).toHaveValue('Entries per page.')
     expect(within(rows[0]).getByText(formatLocalDateTime('2026-12-04T07:45:00Z'))).toBeInTheDocument()
-    expect(within(rows[2]).getByLabelText('Remarks for calendar_members_per_day')).toHaveValue('')
+    expect(within(rows[2]).getByLabelText('Remarks for scheduler_members_per_day')).toHaveValue('')
   })
 
   it('formats Modified On with the date and the time', async () => {
@@ -114,7 +114,7 @@ describe('SystemConfigPage', () => {
     expect(save()).toBeDisabled()
     expect(discard()).toBeDisabled()
 
-    await user.type(valueInput('calendar_members_per_day'), '1')
+    await user.type(valueInput('scheduler_members_per_day'), '1')
 
     expect(save()).toBeEnabled()
     expect(discard()).toBeEnabled()
@@ -127,7 +127,7 @@ describe('SystemConfigPage', () => {
     await openPage()
 
     await replace(user, valueInput('audit_page_size'), '30')
-    await replace(user, remarksInput('calendar_members_per_day'), '  Recent movements  ')
+    await replace(user, remarksInput('scheduler_members_per_day'), '  Recent movements  ')
     await user.click(save())
 
     expect(await screen.findByText('Saved 2 settings.')).toBeInTheDocument()
@@ -143,7 +143,7 @@ describe('SystemConfigPage', () => {
     await waitFor(() => expect(save()).toBeDisabled())
     expect(screen.queryByText('Modified')).not.toBeInTheDocument()
     expect(valueInput('audit_page_size')).toHaveValue('30')
-    expect(remarksInput('calendar_members_per_day')).toHaveValue('Recent movements')
+    expect(remarksInput('scheduler_members_per_day')).toHaveValue('Recent movements')
     // Both saved rows show the new timestamp; the untouched one keeps its own.
     expect(screen.getAllByText(formatLocalDateTime('2026-12-07T10:00:00Z'), { selector: 'time' })).toHaveLength(2)
     expect(screen.getByText(formatLocalDateTime('2026-12-05T01:00:00Z'), { selector: 'time' })).toBeInTheDocument()
@@ -154,7 +154,7 @@ describe('SystemConfigPage', () => {
     mockApi(settingsServer().routes)
     await openPage()
 
-    await user.type(valueInput('calendar_members_per_day'), '0')
+    await user.type(valueInput('scheduler_members_per_day'), '0')
     await user.click(save())
 
     expect(await screen.findByText('Saved 1 setting.')).toBeInTheDocument()
@@ -167,16 +167,16 @@ describe('SystemConfigPage', () => {
       ...settingsServer().routes,
       'GET /api/calendar/teams': teams,
     })
-    renderApp('/calendar')
+    renderApp('/scheduler')
     await screen.findByText(/There are no teams yet/)
     await user.click(screen.getByRole('button', { name: 'Administration' }))
     await user.click(screen.getByRole('link', { name: 'System Config' }))
     await screen.findByRole('table', { name: 'System settings' })
-    await replace(user, valueInput('calendar_members_per_day'), '3')
+    await replace(user, valueInput('scheduler_members_per_day'), '3')
     await user.click(save())
     expect(await screen.findByText('Saved 1 setting.')).toBeInTheDocument()
 
-    await user.click(screen.getByRole('link', { name: 'Calendar' }))
+    await user.click(screen.getByRole('link', { name: 'Scheduler' }))
 
     await waitFor(() => expect(teams).toHaveBeenCalledTimes(2))
   })
@@ -186,7 +186,7 @@ describe('SystemConfigPage', () => {
     const api = mockApi(settingsServer().routes)
     await openPage()
 
-    await replace(user, valueInput('calendar_fairness_months'), '12')
+    await replace(user, valueInput('scheduler_fairness_months'), '12')
     await user.type(remarksInput('audit_page_size'), '!{Enter}')
 
     expect(await screen.findByText('Saved 2 settings.')).toBeInTheDocument()
@@ -204,7 +204,7 @@ describe('SystemConfigPage', () => {
     const api = mockApi(settingsServer().routes)
     await openPage()
 
-    await user.click(valueInput('calendar_members_per_day'))
+    await user.click(valueInput('scheduler_members_per_day'))
     await user.keyboard('{Enter}')
 
     expect(api.callsTo(SAVE)).toHaveLength(0)
@@ -215,7 +215,7 @@ describe('SystemConfigPage', () => {
     mockApi(settingsServer().routes)
     await openPage()
 
-    await user.type(valueInput('calendar_members_per_day'), '  ')
+    await user.type(valueInput('scheduler_members_per_day'), '  ')
 
     expect(save()).toBeDisabled()
     expect(screen.queryByText('Modified')).not.toBeInTheDocument()
@@ -226,12 +226,12 @@ describe('SystemConfigPage', () => {
     const api = mockApi(settingsServer().routes)
     await openPage()
     await replace(user, valueInput('audit_page_size'), '99')
-    await replace(user, remarksInput('calendar_fairness_months'), 'changed')
+    await replace(user, remarksInput('scheduler_fairness_months'), 'changed')
 
     await user.click(discard())
 
     expect(valueInput('audit_page_size')).toHaveValue('20')
-    expect(remarksInput('calendar_fairness_months')).toHaveValue('Months looked back.')
+    expect(remarksInput('scheduler_fairness_months')).toHaveValue('Months looked back.')
     expect(save()).toBeDisabled()
     expect(discard()).toBeDisabled()
     expect(screen.queryByText('Modified')).not.toBeInTheDocument()
@@ -243,19 +243,19 @@ describe('SystemConfigPage', () => {
     mockApi(settingsServer().routes)
     await openPage()
 
-    await replace(user, valueInput('calendar_fairness_months'), '11')
+    await replace(user, valueInput('scheduler_fairness_months'), '11')
 
     const badges = screen.getAllByText('Modified')
     expect(badges).toHaveLength(1)
     expect(badges[0]).toHaveClass('settings-badge')
     expect(badges[0]).not.toHaveClass('badge--rx')
     const row = badges[0].closest('tr')!
-    expect(within(row).getByRole('rowheader')).toHaveTextContent('calendar_fairness_months')
+    expect(within(row).getByRole('rowheader')).toHaveTextContent('scheduler_fairness_months')
     expect(row).toHaveClass('settings-row--modified')
     const untouched = within(screen.getByRole('table')).getAllByRole('row').filter((r) => r !== row && r.classList.contains('settings-row'))
     for (const other of untouched) expect(other).not.toHaveClass('settings-row--modified')
 
-    await replace(user, valueInput('calendar_fairness_months'), '10')
+    await replace(user, valueInput('scheduler_fairness_months'), '10')
     expect(screen.queryByText('Modified')).not.toBeInTheDocument()
   })
 
@@ -269,14 +269,14 @@ describe('SystemConfigPage', () => {
       return original(input, init)
     })
     await openPage()
-    await replace(user, valueInput('calendar_members_per_day'), '300')
+    await replace(user, valueInput('scheduler_members_per_day'), '300')
 
     await user.click(save())
     await waitFor(() => expect(save()).toBeDisabled())
     expect(discard()).toBeDisabled()
-    await user.type(valueInput('calendar_members_per_day'), '9') // read-only while saving
+    await user.type(valueInput('scheduler_members_per_day'), '9') // read-only while saving
     await user.keyboard('{Enter}')
-    expect(valueInput('calendar_members_per_day')).toHaveValue('300')
+    expect(valueInput('scheduler_members_per_day')).toHaveValue('300')
 
     release()
     expect(await screen.findByText('Saved 1 setting.')).toBeInTheDocument()
@@ -298,18 +298,18 @@ describe('SystemConfigPage', () => {
       })
       await openPage()
       await replace(user, valueInput('audit_page_size'), '30')
-      await replace(user, valueInput('calendar_members_per_day'), '5000')
+      await replace(user, valueInput('scheduler_members_per_day'), '5000')
 
       await user.click(save())
 
-      const bad = valueInput('calendar_members_per_day')
+      const bad = valueInput('scheduler_members_per_day')
       await waitFor(() => expect(bad).toBeInvalid())
       expect(bad).toHaveAccessibleDescription('Enter a whole number from 1 to 1,000.')
       expect(remarksInput('audit_page_size')).toBeInvalid()
       expect(remarksInput('audit_page_size')).toHaveAccessibleDescription('Remarks must be 500 characters or fewer.')
       expect(valueInput('audit_page_size')).not.toBeInvalid()
-      expect(valueInput('calendar_fairness_months')).not.toBeInvalid()
-      expect(remarksInput('calendar_members_per_day')).not.toBeInvalid()
+      expect(valueInput('scheduler_fairness_months')).not.toBeInvalid()
+      expect(remarksInput('scheduler_members_per_day')).not.toBeInvalid()
       expect(screen.queryByRole('alert')).not.toBeInTheDocument()
       // The person's edits are kept so they can fix them and save again.
       expect(bad).toHaveValue('5000')
@@ -321,11 +321,11 @@ describe('SystemConfigPage', () => {
       const user = userEvent.setup()
       mockApi({ ...settingsServer().routes, [SAVE]: () => jsonResponse(500, { title: 'Boom' }) })
       await openPage()
-      await replace(user, valueInput('calendar_members_per_day'), '300')
+      await replace(user, valueInput('scheduler_members_per_day'), '300')
       await user.click(save())
       expect(await screen.findByRole('alert')).toBeInTheDocument()
 
-      await user.type(valueInput('calendar_members_per_day'), '1')
+      await user.type(valueInput('scheduler_members_per_day'), '1')
 
       expect(screen.queryByRole('alert')).not.toBeInTheDocument()
     })
@@ -342,12 +342,12 @@ describe('SystemConfigPage', () => {
             : server.routes[SAVE](request),
       })
       await openPage()
-      await replace(user, valueInput('calendar_members_per_day'), '5000')
+      await replace(user, valueInput('scheduler_members_per_day'), '5000')
       await user.click(save())
-      await waitFor(() => expect(valueInput('calendar_members_per_day')).toBeInvalid())
+      await waitFor(() => expect(valueInput('scheduler_members_per_day')).toBeInvalid())
 
-      await replace(user, valueInput('calendar_members_per_day'), '500')
-      expect(valueInput('calendar_members_per_day')).not.toBeInvalid()
+      await replace(user, valueInput('scheduler_members_per_day'), '500')
+      expect(valueInput('scheduler_members_per_day')).not.toBeInvalid()
       await user.click(save())
 
       expect(await screen.findByText('Saved 1 setting.')).toBeInTheDocument()
@@ -371,12 +371,12 @@ describe('SystemConfigPage', () => {
       const user = userEvent.setup()
       mockApi({ ...settingsServer().routes, [SAVE]: respond })
       await openPage()
-      await replace(user, valueInput('calendar_members_per_day'), '300')
+      await replace(user, valueInput('scheduler_members_per_day'), '300')
 
       await user.click(save())
 
       expect(await screen.findByRole('alert')).toHaveTextContent(message)
-      expect(valueInput('calendar_members_per_day')).toHaveValue('300')
+      expect(valueInput('scheduler_members_per_day')).toHaveValue('300')
       expect(screen.queryByText(/^Saved/)).not.toBeInTheDocument()
       expect(save()).toBeEnabled()
     })
@@ -385,18 +385,18 @@ describe('SystemConfigPage', () => {
       const user = userEvent.setup()
       const api = mockApi(settingsServer().routes)
       await openPage()
-      await replace(user, valueInput('calendar_members_per_day'), '   ')
+      await replace(user, valueInput('scheduler_members_per_day'), '   ')
       await user.click(remarksInput('audit_page_size'))
       await user.paste('x'.repeat(501))
-      await user.click(valueInput('calendar_fairness_months'))
+      await user.click(valueInput('scheduler_fairness_months'))
       await user.paste('v'.repeat(501))
 
       await user.click(save())
 
-      expect(valueInput('calendar_members_per_day')).toHaveAccessibleDescription('Value is required.')
-      expect(valueInput('calendar_members_per_day')).toBeInvalid()
+      expect(valueInput('scheduler_members_per_day')).toHaveAccessibleDescription('Value is required.')
+      expect(valueInput('scheduler_members_per_day')).toBeInvalid()
       expect(remarksInput('audit_page_size')).toHaveAccessibleDescription('Remarks must be 500 characters or fewer.')
-      expect(valueInput('calendar_fairness_months')).toHaveAccessibleDescription('Value must be 500 characters or fewer.')
+      expect(valueInput('scheduler_fairness_months')).toHaveAccessibleDescription('Value must be 500 characters or fewer.')
       expect(api.callsTo(SAVE)).toHaveLength(0)
     })
 
@@ -536,7 +536,7 @@ describe('SystemConfigPage', () => {
       })
       await openPage()
       const dialog = await openDialog(user)
-      await user.type(within(dialog).getByLabelText('Name'), 'calendar_members_per_day')
+      await user.type(within(dialog).getByLabelText('Name'), 'scheduler_members_per_day')
       await user.type(within(dialog).getByLabelText('Value'), '5')
 
       await user.click(within(dialog).getByRole('button', { name: 'Add' }))
@@ -546,7 +546,7 @@ describe('SystemConfigPage', () => {
       expect(name).toHaveAccessibleDescription(expect.stringContaining('A setting with this name already exists.'))
       expect(within(dialog).queryByRole('alert')).not.toBeInTheDocument()
       expect(screen.getByRole('dialog')).toBeInTheDocument()
-      expect(name).toHaveValue('calendar_members_per_day')
+      expect(name).toHaveValue('scheduler_members_per_day')
     })
 
     it('shows value and remarks server errors under their own fields', async () => {
@@ -608,7 +608,7 @@ describe('SystemConfigPage', () => {
       expect(api.callsTo(ADD)).toHaveLength(1)
       expect(api.callsTo(ADD)[0].body).toEqual({ name: 'Calendar_Banner', value: 'hello', remarks: null })
       const names = within(screen.getByRole('table')).getAllByRole('rowheader').map((h) => h.textContent)
-      expect(names).toEqual(['audit_page_size', 'calendar_banner', 'calendar_fairness_months', 'calendar_members_per_day'])
+      expect(names).toEqual(['audit_page_size', 'calendar_banner', 'scheduler_fairness_months', 'scheduler_members_per_day'])
       expect(valueInput('calendar_banner')).toHaveValue('hello')
     })
 
@@ -647,7 +647,7 @@ describe('SystemConfigPage', () => {
       const user = userEvent.setup()
       mockApi(settingsServer().routes)
       await openPage()
-      await replace(user, valueInput('calendar_members_per_day'), '300')
+      await replace(user, valueInput('scheduler_members_per_day'), '300')
       const dialog = await openDialog(user)
       await user.type(within(dialog).getByLabelText('Name'), 'my_setting')
       await user.type(within(dialog).getByLabelText('Value'), '1')
@@ -655,7 +655,7 @@ describe('SystemConfigPage', () => {
       await user.click(within(dialog).getByRole('button', { name: 'Add' }))
 
       await screen.findByText('Setting added.')
-      expect(valueInput('calendar_members_per_day')).toHaveValue('300')
+      expect(valueInput('scheduler_members_per_day')).toHaveValue('300')
       expect(save()).toBeEnabled()
     })
 
@@ -663,7 +663,7 @@ describe('SystemConfigPage', () => {
       const user = userEvent.setup()
       const api = mockApi(settingsServer().routes)
       await openPage()
-      await replace(user, valueInput('calendar_members_per_day'), '300') // a pending edit that must not be saved by the dialog's Enter
+      await replace(user, valueInput('scheduler_members_per_day'), '300') // a pending edit that must not be saved by the dialog's Enter
       const dialog = await openDialog(user)
       await user.type(within(dialog).getByLabelText('Name'), 'my_setting')
       await user.type(within(dialog).getByLabelText('Value'), '1{Enter}')

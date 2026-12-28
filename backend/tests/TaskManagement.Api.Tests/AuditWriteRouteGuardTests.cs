@@ -45,6 +45,12 @@ public class AuditWriteRouteGuardTests(ApiFactory factory) : IClassFixture<ApiFa
         // Not audited: a person's own read marks.
         "POST /api/notifications/read",
         "POST /api/notifications/read-all",
+        "POST /api/notifications/reminders/read",
+
+        // Not audited: a person's own calendar is private.
+        "POST /api/my-calendar/entries",
+        "PUT /api/my-calendar/entries/{id:guid}",
+        "DELETE /api/my-calendar/entries/{id:guid}",
     ];
 
     [Fact]

@@ -2,6 +2,7 @@ using TaskManagement.Application.Abstractions;
 using TaskManagement.Domain.Audit;
 using TaskManagement.Domain.Auth;
 using TaskManagement.Domain.Calendar;
+using TaskManagement.Domain.MyCalendar;
 using TaskManagement.Domain.Settings;
 using TaskManagement.Domain.Teams;
 using TaskManagement.Application.Calendar;
@@ -152,6 +153,9 @@ internal sealed class FakeAppDbContext : IAppDbContext
     public DbSet<Assignment> Assignments => throw new NotSupportedException();
     public DbSet<DayOff> DaysOff => throw new NotSupportedException();
     public DbSet<MoveNote> MoveNotes => throw new NotSupportedException();
+    public DbSet<CalendarEntry> CalendarEntries => throw new NotSupportedException();
+    public DbSet<CalendarEntrySkip> CalendarEntrySkips => throw new NotSupportedException();
+    public DbSet<ReminderRead> ReminderReads => throw new NotSupportedException();
     public DbSet<Holiday> Holidays => throw new NotSupportedException();
     public DbSet<TaskManagement.Domain.Notifications.NotificationRead> NotificationReads => throw new NotSupportedException();
     public DbSet<SystemSetting> SystemSettings => throw new NotSupportedException();

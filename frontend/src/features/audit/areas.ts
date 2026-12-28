@@ -1,2 +1,3 @@
-/** An area as the screen says it: the server's `SignIn` reads as two words. */
-export const areaLabel = (area: string): string => (area === 'SignIn' ? 'Sign in' : area)
+/** Areas the screen calls something else. The Scheduler was once named Calendar, and stored entries are never rewritten. */
+const labels: Record<string, string> = { SignIn: 'Sign in', Calendar: 'Scheduler' }
+export const areaLabel = (area: string): string => labels[area] ?? area

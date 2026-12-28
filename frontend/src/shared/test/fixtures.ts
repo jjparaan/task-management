@@ -23,8 +23,8 @@ export function systemSetting(overrides: Partial<SystemSetting> = {}): SystemSet
 export function systemSettings(): SystemSetting[] {
   return [
     systemSetting({ id: 's1', name: 'audit_page_size', value: '20', remarks: 'Entries per page.' }),
-    systemSetting({ id: 's2', name: 'calendar_fairness_months', value: '10', remarks: 'Months looked back.', modifiedOn: '2026-12-05T01:00:00Z' }),
-    systemSetting({ id: 's3', name: 'calendar_members_per_day', value: '200', remarks: null, modifiedOn: '2026-12-06T09:30:00Z' }),
+    systemSetting({ id: 's2', name: 'scheduler_fairness_months', value: '10', remarks: 'Months looked back.', modifiedOn: '2026-12-05T01:00:00Z' }),
+    systemSetting({ id: 's3', name: 'scheduler_members_per_day', value: '200', remarks: null, modifiedOn: '2026-12-06T09:30:00Z' }),
   ]
 }
 
@@ -33,11 +33,11 @@ export function rolesMatrix(): RolesMatrix {
   const open = { superAdminOnly: false, pmOrAbove: false }
   return {
     permissions: [
-      { key: 'calendar_view', label: 'Calendar', description: 'See the calendar of your own team and of teams you lead.', ...open },
-      { key: 'calendar_manage', label: 'Manage calendar', description: 'Assign people, auto-assign and record days off in teams you lead. Includes Calendar.', ...open },
-      { key: 'all_teams', label: 'All teams', description: 'Use the two calendar permissions on every team, not only your own.', ...open },
+      { key: 'calendar_view', label: 'Scheduler', description: 'See the schedule of your own team and of teams you lead.', ...open },
+      { key: 'calendar_manage', label: 'Manage Scheduler', description: 'Assign people, auto-assign and record days off in teams you lead. Includes Scheduler.', ...open },
+      { key: 'all_teams', label: 'All teams', description: 'Use the two Scheduler permissions on every team, not only your own.', ...open },
       { key: 'teams', label: 'Teams', description: 'Create teams and choose their leads and members.', ...open },
-      { key: 'holidays', label: 'Holidays', description: 'The holiday list every calendar uses.', ...open },
+      { key: 'holidays', label: 'Holidays', description: 'The holiday list the Scheduler and My Calendar use.', ...open },
       { key: 'users', label: 'Users', description: 'Accounts, their roles and passwords.', ...open, pmOrAbove: true },
       { key: 'system_config', label: 'System Config', description: 'System settings, such as members per day.', ...open, superAdminOnly: true },
       { key: 'roles', label: 'Roles', description: 'Which modules each role can open.', ...open, superAdminOnly: true },

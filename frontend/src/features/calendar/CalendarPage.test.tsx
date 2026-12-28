@@ -14,7 +14,7 @@ afterEach(() => vi.unstubAllGlobals())
 const MONTH = 'GET /api/calendar/t1'
 const DAY = 'PUT /api/calendar/t1/days/2027-01-13'
 const OFF = '/api/calendar/t1/days-off'
-const URL = '/calendar?team=t1&month=2027-01'
+const URL = '/scheduler?team=t1&month=2027-01'
 type Routes = Parameters<typeof mockApi>[0]
 
 function serve(role: 'SuperAdmin' | 'PM' | 'Lead' | 'Member' = 'Lead', routes: Routes = {}) {
@@ -104,7 +104,7 @@ describe('teams and months', () => {
       'GET /api/calendar/teams': () => [calendarTeam({ id: 't0', name: 'Aardvark', isMine: false }), calendarTeam()],
       'GET /api/calendar/t0': () => calendar({ teamId: 't0', teamName: 'Aardvark' }),
     })
-    renderApp('/calendar?month=2027-01')
+    renderApp('/scheduler?month=2027-01')
 
     await screen.findByRole('table', { name: 'Alpha, January 2027' })
     await user.selectOptions(screen.getByRole('combobox', { name: 'Team' }), 'Aardvark')
@@ -136,7 +136,7 @@ describe('teams and months', () => {
 
   it('offers no auto-assign for a month that has passed', async () => {
     serve('Lead', { [MONTH]: () => calendar({ month: '2026-12', days: [] }) })
-    renderApp('/calendar?team=t1&month=2026-12')
+    renderApp('/scheduler?team=t1&month=2026-12')
 
     // The buttons are in place before the month is, and wait for it.
     const daysOff = await screen.findByRole('button', { name: 'Add days off' })
@@ -146,21 +146,21 @@ describe('teams and months', () => {
 
   it('tells someone without a team what to do, and a PM without any team where to start', async () => {
     serve('Member', { 'GET /api/calendar/teams': () => [] })
-    const first = renderApp('/calendar')
+    const first = renderApp('/scheduler')
     expect(await screen.findByText('You are not in a team yet. Ask your PM to add you.')).toBeInTheDocument()
     first.unmount()
 
     serve('PM', { 'GET /api/calendar/teams': () => [] })
-    renderApp('/calendar')
+    renderApp('/scheduler')
     expect(await screen.findByRole('link', { name: 'Add a team' })).toHaveAttribute('href', '/teams')
   })
 
   it('shows no month until it is known that there is a team, so that someone without one never sees it flash by', async () => {
     let answer: (teams: ReturnType<typeof calendarTeam>[]) => void = () => {}
     const api = serve('PM', { 'GET /api/calendar/teams': () => new Promise<ReturnType<typeof calendarTeam>[]>((resolve) => (answer = resolve)) })
-    renderApp('/calendar')
+    renderApp('/scheduler')
 
-    expect(await screen.findByText('Loading the calendar…')).toBeInTheDocument()
+    expect(await screen.findByText('Loading the Scheduler…')).toBeInTheDocument()
     expect(document.querySelector('.cal-grid, .cal-list, .cal-toolbar__month')).toBeNull()
 
     // Before the request is out there is nobody to answer.
@@ -173,7 +173,7 @@ describe('teams and months', () => {
     serve('Lead', { [MONTH]: () => jsonResponse(500, {}) })
     renderApp(URL)
 
-    expect(await screen.findByRole('alert')).toHaveTextContent('Could not load the calendar. Please try again.')
+    expect(await screen.findByRole('alert')).toHaveTextContent('Could not load the schedule. Please try again.')
   })
 })
 

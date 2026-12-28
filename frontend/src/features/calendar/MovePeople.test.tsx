@@ -17,7 +17,7 @@ afterEach(() => {
 
 const MONTH = 'GET /api/calendar/t1'
 const SAVE = 'PUT /api/calendar/t1/days'
-const URL = '/calendar?team=t1&month=2027-01'
+const URL = '/scheduler?team=t1&month=2027-01'
 
 function serve(routes: Parameters<typeof mockApi>[0] = {}, canManage = true) {
   return mockApi({
@@ -156,7 +156,7 @@ describe('dragging names', () => {
 
   it('keeps the moves on fresh days when someone else changed the calendar, and shows why a save was refused', async () => {
     let month = calendar()
-    const answers = [jsonResponse(409, { title: 'Someone else changed this calendar. Check your moves and save again.' }), jsonResponse(400, { title: 'Invalid', errors: { days: ['Ana Cruz was assigned on Wed, Jan 13, 2027 in another team.'] } })]
+    const answers = [jsonResponse(409, { title: 'Someone else changed this schedule. Check your moves and save again.' }), jsonResponse(400, { title: 'Invalid', errors: { days: ['Ana Cruz was assigned on Wed, Jan 13, 2027 in another team.'] } })]
     const api = serve({
       [MONTH]: () => month,
       [SAVE]: () => {
@@ -171,7 +171,7 @@ describe('dragging names', () => {
     const bar = await screen.findByRole('region', { name: 'Changes to January 2027' })
 
     await user.click(within(bar).getByRole('button', { name: 'Save plan' }))
-    expect(await within(bar).findByRole('alert')).toHaveTextContent('Someone else changed this calendar.')
+    expect(await within(bar).findByRole('alert')).toHaveTextContent('Someone else changed this schedule.')
     expect(within(cell(13)).queryByText('Cara Lim')).not.toBeInTheDocument()
     expect(person(13, 'Ana Cruz')).toHaveTextContent('New')
 

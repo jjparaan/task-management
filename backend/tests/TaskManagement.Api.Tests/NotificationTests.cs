@@ -87,7 +87,7 @@ public class NotificationTests(ApiFactory factory) : IClassFixture<ApiFactory>
         Assert.Contains((team, NextMonth), all);
         Assert.Contains((joined.Id, ThisMonth), all);
         Assert.DoesNotContain(all, i => i.TeamId == noMembers.Id);
-        Assert.Equal(HttpStatusCode.Forbidden, (await (await factory.ClientAsync(Roles.Member)).GetAsync(Url)).StatusCode);
+        Assert.Equal(0, (await BellAsync(await factory.ClientAsync(Roles.Member))).TotalCount);
         Assert.Equal(HttpStatusCode.Unauthorized, (await factory.CreateClient().GetAsync(Url)).StatusCode);
     }
 
